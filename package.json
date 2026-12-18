@@ -1,7 +1,7 @@
 {
 	"name": "backlog",
 	"version": "0.1.0",
-	"description": "",
+	"description": "Local-first backlog tracker with a priority score",
 	"type": "module",
 	"scripts": {
 		"dev": "vite dev",
@@ -9,7 +9,8 @@
 		"preview": "vite preview",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-		"tauri": "tauri"
+		"tauri": "tauri",
+		"test": "bun test src"
 	},
 	"license": "MIT",
 	"dependencies": {

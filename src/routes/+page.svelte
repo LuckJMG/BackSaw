@@ -4,7 +4,6 @@ import SearchIcon from "@lucide/svelte/icons/search";
 import SettingsIcon from "@lucide/svelte/icons/settings";
 import XIcon from "@lucide/svelte/icons/x";
 import { onMount } from "svelte";
-import { columns } from "$lib/columns.js";
 import DataTable from "$lib/components/data-table.svelte";
 import EntryDialog from "$lib/components/entry-dialog.svelte";
 import SettingsDialog from "$lib/components/settings-dialog.svelte";
@@ -133,7 +132,6 @@ async function handleDelete(id: number) {
 	</div>
 	<DataTable
 		data={pagedRows}
-		{columns}
 		onDelete={handleDelete}
 		onEditRequest={(e) => {
 			editing = { ...e };

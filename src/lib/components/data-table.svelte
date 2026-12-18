@@ -1,3 +1,77 @@
+<script module lang="ts">
+import type { ColumnDef, RowData } from "@tanstack/table-core";
+import type { Component } from "svelte";
+import InterestBadge from "$lib/components/interest-badge.svelte";
+import RatingBadge from "$lib/components/rating-badge.svelte";
+import StatusBadge from "$lib/components/status-badge.svelte";
+import { renderComponent } from "$lib/components/ui/data-table/index.js";
+import { INTEREST_RANK, STATUS_RANK } from "$lib/db";
+import type { Entry } from "$lib/priority";
+
+declare module "@tanstack/table-core" {
+	interface ColumnMeta<TData extends RowData, TValue> {
+		headAlign?: "left" | "center" | "right";
+		align?: "left" | "center" | "right";
+	}
+}
+
+const columns: ColumnDef<Entry>[] = [
+	{ accessorKey: "title", header: "Title" },
+	{
+		accessorKey: "rating",
+		header: "Rating",
+		meta: { headAlign: "center", align: "center" },
+		accessorFn: (row) => row.rating ?? undefined,
+		sortUndefined: "last",
+		sortingFn: "basic",
+		cell: (c) =>
+			renderComponent(RatingBadge as Component<Record<string, unknown>>, {
+				rating: c.getValue(),
+			}),
+	},
+	{
+		accessorKey: "status",
+		header: "Status",
+		meta: { headAlign: "center", align: "center" },
+		sortingFn: (a, b) =>
+			STATUS_RANK[a.original.status] - STATUS_RANK[b.original.status],
+		cell: (c) =>
+			renderComponent(StatusBadge as Component<Record<string, unknown>>, {
+				status: c.row.original.status,
+			}),
+	},
+	{
+		accessorKey: "score",
+		header: "Score",
+		meta: { headAlign: "center", align: "right" },
+	},
+	{
+		accessorKey: "duration",
+		header: "Duration",
+		meta: { headAlign: "center", align: "right" },
+	},
+	{
+		accessorKey: "interest",
+		header: "Interest",
+		meta: { headAlign: "center", align: "center" },
+		sortingFn: (a, b) =>
+			INTEREST_RANK[a.original.interest] - INTEREST_RANK[b.original.interest],
+		cell: (c) =>
+			renderComponent(InterestBadge as Component<Record<string, unknown>>, {
+				interest: c.row.original.interest,
+			}),
+	},
+	{
+		accessorKey: "priority",
+		header: "Priority",
+		meta: { headAlign: "center", align: "right" },
+		sortUndefined: "last",
+		sortingFn: "basic",
+		cell: (c) => c.getValue() ?? "-",
+	},
+];
+</script>
+
 <script lang="ts">
 import ArrowDownIcon from "@lucide/svelte/icons/arrow-down";
 import ArrowUpIcon from "@lucide/svelte/icons/arrow-up";
@@ -5,7 +79,6 @@ import ChevronsUpDownIcon from "@lucide/svelte/icons/chevrons-up-down";
 import PencilIcon from "@lucide/svelte/icons/pencil";
 import Trash2Icon from "@lucide/svelte/icons/trash-2";
 import {
-	type ColumnDef,
 	getCoreRowModel,
 	getSortedRowModel,
 	type SortingState,
@@ -19,17 +92,15 @@ import {
 } from "$lib/components/ui/data-table/index.js";
 import * as Table from "$lib/components/ui/table/index.js";
 import { type DbEntry } from "$lib/db";
-import type { Entry } from "$lib/priority";
 import { cn } from "$lib/utils.js";
 
 type DataTableProps = {
-	columns: ColumnDef<Entry>[];
 	data: Entry[];
 	onDelete: (id: number) => void;
 	onEditRequest: (entry: DbEntry) => void;
 };
 
-let { data, columns, onDelete, onEditRequest }: DataTableProps = $props();
+let { data, onDelete, onEditRequest }: DataTableProps = $props();
 
 let pendingDelete = $state<DbEntry | null>(null);
 let deleteOpen = $state(false);

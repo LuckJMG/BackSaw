@@ -1,11 +1,18 @@
 {
-	"version": 1,
-	"skills": {
-		"shadcn-svelte": {
-			"source": "huntabyte/shadcn-svelte",
-			"sourceType": "github",
-			"skillPath": "skills/shadcn-svelte/SKILL.md",
-			"computedHash": "d4f3f983a71466a86649985a8a7fbce47da29f44de3a9d02540bbcf3167134e0"
-		}
-	}
+  "skills": {
+    "modern-web-guidance": {
+      "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
+      "computedHash": "cea4e1fd92b904de76fde0c8509b57ee371872d132aedcf67ba343579371d5f9",
+      "skillPath": "skills/modern-web-guidance/SKILL.md",
+      "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github"
+    },
+    "shadcn-svelte": {
+      "computedHash": "7bca977ccf6dbf602d838e2d6dad832c041945102aac154203abbad92b7cf11e",
+      "skillPath": "skills/shadcn-svelte/SKILL.md",
+      "source": "huntabyte/shadcn-svelte",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
 }

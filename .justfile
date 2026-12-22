@@ -12,6 +12,7 @@ setup:
 lint:
 	bunx --bun @biomejs/biome check --write
 	cargo fmt --manifest-path src-tauri/Cargo.toml
+	cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 
 # Check the Svelte and TypeScript types
 types:

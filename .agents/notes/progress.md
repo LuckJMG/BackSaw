@@ -1,10 +1,10 @@
 # Cobuild Progress
 
 ## Pending decision
-- Decision: design system, question 1: personality (font, corner radius, density). Later questions: color, light and dark surfaces, depth, main view.
+- Decision: design system, question 2: accent color with the temperature of the greys, and which meanings get color. Later questions: surfaces and depth, main view.
 - Stage: awaiting reasoning.
-- Proposed approach: the agent shows three grayscale directions (editorial, neutral, soft) in light and dark.
-- Awaited reply: the direction, or a mix, with a reason.
+- Proposed approach: the agent shows four palettes (ink, clay, indigo, pine) on the neutral direction in light and dark.
+- Awaited reply: the palette, and what keeps its own color (status, interest, rating).
 
 ## Stack
 - Decision (user, 2026-12-18): keep Tauri 2 + Rust + SvelteKit/Svelte 5. Reason: it is the stack that best meets the stated goals.
@@ -56,3 +56,5 @@ Not fixed at user request (2026-12-22), because many parts will change.
 
 ## Design system
 - Requirement (user, 2026-12-22): a clean look with a light mode and a dark mode, defined with the `ui-design` skill before more features.
+- Decision (user, 2026-12-22): neutral direction (sans-serif, small corners, compact). Reason: it is familiar to new users who come from other apps.
+- Decision (user, 2026-12-22): the app must feel personal and efficient. Personal, because it keeps the memory of everything in which the user invested time. Efficient, because its goal is to help the user get rid of the backlog.

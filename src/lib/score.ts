@@ -12,3 +12,9 @@ export function checkScore(value: () => number | null) {
 		return () => input.removeEventListener("input", check);
 	};
 }
+
+// A small score that would show as zero keeps all its decimals.
+export function formatScore(score: number, digits: number): string {
+	const text = score.toFixed(digits);
+	return Number(text) > 0 ? text : String(score);
+}

@@ -33,6 +33,7 @@ import {
 import { refocus } from "#lib/focus.ts";
 import { duration } from "#lib/motion.ts";
 import { endedRuns, shownStatus } from "#lib/runs.ts";
+import { formatScore } from "#lib/score.ts";
 import { searchTitles } from "#lib/search.ts";
 import {
 	focusedEntry,
@@ -430,7 +431,7 @@ function setFilters(next: Filters) {
 						{:else if column.key === "status"}
 							<StatusLabel status={shownStatus(entry)} />
 						{:else if column.key === "score"}
-							<span class="text-muted tabular-nums">{entry.score.toFixed(scoreDigits)}</span>
+							<span class="text-muted tabular-nums">{formatScore(entry.score, scoreDigits)}</span>
 						{:else if column.key === "duration"}
 							<span class="text-muted tabular-nums">{entry.duration} {unit}</span>
 						{:else if column.key === "interest"}

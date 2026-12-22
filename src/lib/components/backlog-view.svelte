@@ -32,7 +32,7 @@ import { NO_FILTERS } from "#lib/filters.ts";
 import { refocus, returnFocus } from "#lib/focus.ts";
 import { duration, finishTransitions } from "#lib/motion.ts";
 import { loadWidth } from "#lib/panels.ts";
-import { besideGone, titleOf } from "#lib/selection.ts";
+import { besideGone, shownIds, tabStopTitle, titleOf } from "#lib/selection.ts";
 import { MOD, shortcut } from "#lib/shortcuts.ts";
 import type { Sort } from "#lib/sort.ts";
 import { writeQueue } from "#lib/writes.ts";
@@ -153,12 +153,7 @@ function close(focusId = selectedId) {
 
 // The row can be in a different view or on a different page.
 function focusRow(id: number | null) {
-	refocus(
-		() =>
-			titleOf(id) ??
-			main.querySelector("[data-entry][tabindex='0']") ??
-			addButton,
-	);
+	refocus(() => titleOf(id) ?? tabStopTitle() ?? addButton);
 }
 
 function write(changed: DbEntry[]) {
@@ -475,11 +470,7 @@ function onkeydown(e: KeyboardEvent) {
 			error = { text: `Nothing was deleted. ${e}`, canRetry: false };
 			return;
 		}
-		const rows = [...main.querySelectorAll<HTMLElement>("[data-entry]")];
-		const beside = besideGone(
-			rows.map((row) => Number(row.dataset.entry)),
-			ids,
-		);
+		const beside = besideGone(shownIds(), ids);
 		entries = (entries ?? []).filter((e) => !ids.includes(e.id));
 		undo = null;
 		queue.forget(ids);

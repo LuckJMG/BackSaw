@@ -49,6 +49,16 @@ export function besideGone(ids: number[], gone: number[]): number | null {
 export const titleOf = (id: number | null) =>
 	document.querySelector<HTMLElement>(`[data-entry="${id}"]`);
 
+// The title that Tab reaches in the list.
+export const tabStopTitle = () =>
+	document.querySelector<HTMLElement>("[data-entry][tabindex='0']");
+
+// The entries of the rows that the list shows.
+export const shownIds = () =>
+	[...document.querySelectorAll<HTMLElement>("[data-entry]")].map((title) =>
+		Number(title.dataset.entry),
+	);
+
 const rowOf = (target: EventTarget | null) =>
 	(target as Element).closest("li, tr");
 

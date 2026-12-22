@@ -1,4 +1,5 @@
 import { tick } from "svelte";
+import { tabStopTitle } from "./selection.ts";
 
 // The focused element is gone, disabled, or in a panel that slides out.
 function isFocusLost(): boolean {
@@ -29,10 +30,6 @@ export function returnFocus(message: HTMLElement) {
 	});
 	message.addEventListener("outrostart", () => {
 		if (!message.contains(document.activeElement)) return;
-		refocus(() =>
-			before?.isConnected
-				? before
-				: document.querySelector("[data-entry][tabindex='0']"),
-		);
+		refocus(() => (before?.isConnected ? before : tabStopTitle()));
 	});
 }

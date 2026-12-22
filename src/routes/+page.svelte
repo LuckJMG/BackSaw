@@ -3,11 +3,16 @@ import PanelLeftIcon from "@lucide/svelte/icons/panel-left";
 import PlusIcon from "@lucide/svelte/icons/plus";
 import SettingsIcon from "@lucide/svelte/icons/settings";
 import { onMount } from "svelte";
-import BacklogDialog from "$lib/components/backlog-dialog.svelte";
-import BacklogList from "$lib/components/backlog-list.svelte";
-import BacklogView from "$lib/components/backlog-view.svelte";
-import SettingsDialog from "$lib/components/settings-dialog.svelte";
-import { type Backlog, initDb, listBacklogs, reorderBacklogs } from "$lib/db";
+import BacklogDialog from "#lib/components/backlog-dialog.svelte";
+import BacklogList from "#lib/components/backlog-list.svelte";
+import BacklogView from "#lib/components/backlog-view.svelte";
+import SettingsDialog from "#lib/components/settings-dialog.svelte";
+import {
+	type Backlog,
+	initDb,
+	listBacklogs,
+	reorderBacklogs,
+} from "#lib/db.ts";
 
 let backlogs = $state.raw<Backlog[] | null>(null);
 let selectedId = $state(Number(localStorage.getItem("selectedBacklog")));

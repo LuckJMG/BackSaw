@@ -2,7 +2,7 @@
 import ChevronLeftIcon from "@lucide/svelte/icons/chevron-left";
 import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
 import { tick, untrack } from "svelte";
-import { formatDate, monthGrid, today } from "$lib/dates";
+import { formatDate, monthGrid, today } from "#lib/dates.ts";
 
 type Props = {
 	value: string | null;

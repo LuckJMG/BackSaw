@@ -1,8 +1,8 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import RunCount from "$lib/components/run-count.svelte";
-import { type DbEntry, isEnded } from "$lib/db";
-import { firstSentence } from "$lib/text";
+import RunCount from "#lib/components/run-count.svelte";
+import { type DbEntry, isEnded } from "#lib/db.ts";
+import { firstSentence } from "#lib/text.ts";
 
 type Props = {
 	entry: DbEntry;

@@ -66,7 +66,7 @@ function place(node: HTMLElement) {
 	{@render trigger()}
 	{#if open}
 		<div
-			use:place
+			{@attach place}
 			data-popover
 			class={[
 				"fixed top-0 left-0 z-20 animate-pop-in rounded-md border border-border bg-surface font-normal shadow-lg",

@@ -1,11 +1,11 @@
 <script lang="ts">
 import { flip } from "svelte/animate";
-import EntryRow from "$lib/components/entry-row.svelte";
-import InterestLabel from "$lib/components/interest-label.svelte";
-import StatusIcon from "$lib/components/status-icon.svelte";
-import type { DbEntry } from "$lib/db";
-import { duration } from "$lib/motion";
-import { byPriority } from "$lib/priority";
+import EntryRow from "#lib/components/entry-row.svelte";
+import InterestLabel from "#lib/components/interest-label.svelte";
+import StatusIcon from "#lib/components/status-icon.svelte";
+import type { DbEntry } from "#lib/db.ts";
+import { duration } from "#lib/motion.ts";
+import { byPriority } from "#lib/priority.ts";
 
 type Props = {
 	entries: DbEntry[];

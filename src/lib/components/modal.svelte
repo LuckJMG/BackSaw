@@ -2,7 +2,7 @@
 import XIcon from "@lucide/svelte/icons/x";
 import type { Snippet } from "svelte";
 import type { HTMLDialogAttributes } from "svelte/elements";
-import { duration } from "$lib/motion";
+import { duration } from "#lib/motion.ts";
 
 type Props = Omit<HTMLDialogAttributes, "open"> & {
 	open: boolean;

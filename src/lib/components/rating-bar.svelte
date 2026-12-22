@@ -1,6 +1,6 @@
 <script lang="ts">
 import BanIcon from "@lucide/svelte/icons/ban";
-import { type EntryRating, RATING_LABELS, RATING_VALUES } from "$lib/db";
+import { type EntryRating, RATING_LABELS, RATING_VALUES } from "#lib/db.ts";
 
 type Props = {
 	value: EntryRating | null;

@@ -1,7 +1,7 @@
 <script lang="ts" generics="T extends string">
 import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
 import { type Snippet, tick } from "svelte";
-import Popover from "$lib/components/popover.svelte";
+import Popover from "#lib/components/popover.svelte";
 
 type Props = {
 	label: string;

@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { EntryStatus } from "$lib/db";
+import type { EntryStatus } from "#lib/db.ts";
 
 let { status }: { status: EntryStatus } = $props();
 </script>

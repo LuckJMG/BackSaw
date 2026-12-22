@@ -1,11 +1,11 @@
 <script lang="ts">
-import EntryRow from "$lib/components/entry-row.svelte";
-import RatingChip from "$lib/components/rating-chip.svelte";
-import StatusLabel from "$lib/components/status-label.svelte";
-import { formatDate } from "$lib/dates";
-import type { DbEntry } from "$lib/db";
-import { asEnded, endedRuns } from "$lib/runs";
-import { sortEntries } from "$lib/sort";
+import EntryRow from "#lib/components/entry-row.svelte";
+import RatingChip from "#lib/components/rating-chip.svelte";
+import StatusLabel from "#lib/components/status-label.svelte";
+import { formatDate } from "#lib/dates.ts";
+import type { DbEntry } from "#lib/db.ts";
+import { asEnded, endedRuns } from "#lib/runs.ts";
+import { sortEntries } from "#lib/sort.ts";
 
 type Props = {
 	entries: DbEntry[];

@@ -1,6 +1,6 @@
 <script lang="ts">
-import StatusIcon from "$lib/components/status-icon.svelte";
-import type { EntryStatus } from "$lib/db";
+import StatusIcon from "#lib/components/status-icon.svelte";
+import type { EntryStatus } from "#lib/db.ts";
 
 let { status }: { status: EntryStatus } = $props();
 </script>

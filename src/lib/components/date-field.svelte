@@ -1,8 +1,8 @@
 <script lang="ts">
 import CalendarIcon from "@lucide/svelte/icons/calendar";
-import Calendar from "$lib/components/calendar.svelte";
-import Popover from "$lib/components/popover.svelte";
-import { parseDate } from "$lib/dates";
+import Calendar from "#lib/components/calendar.svelte";
+import Popover from "#lib/components/popover.svelte";
+import { parseDate } from "#lib/dates.ts";
 
 type Props = {
 	label: string;

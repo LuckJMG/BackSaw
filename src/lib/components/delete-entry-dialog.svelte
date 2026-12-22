@@ -1,6 +1,6 @@
 <script lang="ts">
-import ConfirmDialog from "$lib/components/confirm-dialog.svelte";
-import type { DbEntry } from "$lib/db";
+import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
+import type { DbEntry } from "#lib/db.ts";
 
 type Props = {
 	entry: DbEntry | null;

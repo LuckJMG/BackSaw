@@ -3,10 +3,10 @@ import Trash2Icon from "@lucide/svelte/icons/trash-2";
 import BacklogIcon, {
 	BACKLOG_ICONS,
 	type BacklogIconName,
-} from "$lib/components/backlog-icon.svelte";
-import Modal from "$lib/components/modal.svelte";
-import OptionGroup from "$lib/components/option-group.svelte";
-import { addBacklog, type Backlog, updateBacklog } from "$lib/db";
+} from "#lib/components/backlog-icon.svelte";
+import Modal from "#lib/components/modal.svelte";
+import OptionGroup from "#lib/components/option-group.svelte";
+import { addBacklog, type Backlog, updateBacklog } from "#lib/db.ts";
 
 type Props = {
 	open: boolean;

@@ -6,12 +6,12 @@ import SunIcon from "@lucide/svelte/icons/sun";
 import UploadIcon from "@lucide/svelte/icons/upload";
 import { open as openFileDialog, save } from "@tauri-apps/plugin-dialog";
 import { readTextFile, writeTextFile } from "@tauri-apps/plugin-fs";
-import ConfirmImportDialog from "$lib/components/confirm-import-dialog.svelte";
-import Modal from "$lib/components/modal.svelte";
-import OptionGroup from "$lib/components/option-group.svelte";
-import { type Backlog, exportBacklogs, importBacklogs } from "$lib/db";
-import { loadMotion, MOTIONS, saveMotion } from "$lib/motion";
-import { applyTheme, loadTheme, THEMES } from "$lib/theme";
+import ConfirmImportDialog from "#lib/components/confirm-import-dialog.svelte";
+import Modal from "#lib/components/modal.svelte";
+import OptionGroup from "#lib/components/option-group.svelte";
+import { type Backlog, exportBacklogs, importBacklogs } from "#lib/db.ts";
+import { loadMotion, MOTIONS, saveMotion } from "#lib/motion.ts";
+import { applyTheme, loadTheme, THEMES } from "#lib/theme.ts";
 
 type Props = {
 	open?: boolean;

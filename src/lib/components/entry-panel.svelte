@@ -6,22 +6,22 @@ import RepeatIcon from "@lucide/svelte/icons/repeat";
 import Trash2Icon from "@lucide/svelte/icons/trash-2";
 import XIcon from "@lucide/svelte/icons/x";
 import { onDestroy, untrack } from "svelte";
-import DateField from "$lib/components/date-field.svelte";
-import EarlierRuns from "$lib/components/earlier-runs.svelte";
-import InterestLabel from "$lib/components/interest-label.svelte";
-import OptionGroup from "$lib/components/option-group.svelte";
-import RatingBar from "$lib/components/rating-bar.svelte";
-import Select from "$lib/components/select.svelte";
-import StatusLabel from "$lib/components/status-label.svelte";
-import { today } from "$lib/dates";
+import DateField from "#lib/components/date-field.svelte";
+import EarlierRuns from "#lib/components/earlier-runs.svelte";
+import InterestLabel from "#lib/components/interest-label.svelte";
+import OptionGroup from "#lib/components/option-group.svelte";
+import RatingBar from "#lib/components/rating-bar.svelte";
+import Select from "#lib/components/select.svelte";
+import StatusLabel from "#lib/components/status-label.svelte";
+import { today } from "#lib/dates.ts";
 import {
 	type DbEntry,
 	ENTRY_INTERESTS,
 	ENTRY_STATUSES,
 	type EntryInput,
 	isEnded,
-} from "$lib/db";
-import { cancelRun, startAgain } from "$lib/runs";
+} from "#lib/db.ts";
+import { cancelRun, startAgain } from "#lib/runs.ts";
 
 type Props = {
 	entry: DbEntry;

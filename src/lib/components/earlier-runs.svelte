@@ -1,14 +1,14 @@
 <script lang="ts">
 import Trash2Icon from "@lucide/svelte/icons/trash-2";
 import { slide } from "svelte/transition";
-import DateField from "$lib/components/date-field.svelte";
-import RatingBar from "$lib/components/rating-bar.svelte";
-import RatingChip from "$lib/components/rating-chip.svelte";
-import Select from "$lib/components/select.svelte";
-import StatusLabel from "$lib/components/status-label.svelte";
-import { formatDate } from "$lib/dates";
-import { RUN_STATUSES, type Run } from "$lib/db";
-import { duration } from "$lib/motion";
+import DateField from "#lib/components/date-field.svelte";
+import RatingBar from "#lib/components/rating-bar.svelte";
+import RatingChip from "#lib/components/rating-chip.svelte";
+import Select from "#lib/components/select.svelte";
+import StatusLabel from "#lib/components/status-label.svelte";
+import { formatDate } from "#lib/dates.ts";
+import { RUN_STATUSES, type Run } from "#lib/db.ts";
+import { duration } from "#lib/motion.ts";
 
 type Props = {
 	runs: Run[];
@@ -30,7 +30,7 @@ function period({ started, ended }: Run): string {
 	<h3 class="mb-1 font-medium">Earlier runs</h3>
 	<ul class="-mx-2 divide-y divide-line">
 		{#each runs as run, i (i)}
-			{@const change = (part: Partial<Run>) =>
+			{const change = (part: Partial<Run>) =>
 				onChange(runs.with(i, { ...run, ...part }))}
 			<li>
 				<button

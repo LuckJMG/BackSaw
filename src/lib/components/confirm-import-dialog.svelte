@@ -1,5 +1,5 @@
 <script lang="ts">
-import ConfirmDialog from "$lib/components/confirm-dialog.svelte";
+import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 
 type Props = {
 	path: string | null;

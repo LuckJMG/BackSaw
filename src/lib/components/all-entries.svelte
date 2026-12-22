@@ -5,23 +5,23 @@ import ListFilterIcon from "@lucide/svelte/icons/list-filter";
 import SearchIcon from "@lucide/svelte/icons/search";
 import XIcon from "@lucide/svelte/icons/x";
 import { slide } from "svelte/transition";
-import EntryFilters from "$lib/components/entry-filters.svelte";
-import InterestLabel from "$lib/components/interest-label.svelte";
-import Pagination from "$lib/components/pagination.svelte";
-import RatingChip from "$lib/components/rating-chip.svelte";
-import RunCount from "$lib/components/run-count.svelte";
-import StatusLabel from "$lib/components/status-label.svelte";
-import { formatDate } from "$lib/dates";
-import { type DbEntry, isEnded } from "$lib/db";
+import EntryFilters from "#lib/components/entry-filters.svelte";
+import InterestLabel from "#lib/components/interest-label.svelte";
+import Pagination from "#lib/components/pagination.svelte";
+import RatingChip from "#lib/components/rating-chip.svelte";
+import RunCount from "#lib/components/run-count.svelte";
+import StatusLabel from "#lib/components/status-label.svelte";
+import { formatDate } from "#lib/dates.ts";
+import { type DbEntry, isEnded } from "#lib/db.ts";
 import {
 	countFilters,
 	type Filters,
 	matchesFilters,
 	NO_FILTERS,
-} from "$lib/filters";
-import { duration } from "$lib/motion";
-import { endedRuns, shownStatus } from "$lib/runs";
-import { nextSort, type Sort, type SortKey, sortEntries } from "$lib/sort";
+} from "#lib/filters.ts";
+import { duration } from "#lib/motion.ts";
+import { endedRuns, shownStatus } from "#lib/runs.ts";
+import { nextSort, type Sort, type SortKey, sortEntries } from "#lib/sort.ts";
 
 type Props = {
 	entries: DbEntry[];
@@ -133,7 +133,7 @@ function setFilters(next: Filters) {
 	<thead>
 		<tr class="border-b">
 			{#each COLUMNS as column (column.key)}
-				{@const active = sort?.key === column.key ? sort : null}
+				{const active = $derived(sort?.key === column.key ? sort : null)}
 				<th
 					class={["h-8 px-2", column.class]}
 					aria-sort={active ? (active.desc ? "descending" : "ascending") : "none"}
@@ -188,7 +188,7 @@ function setFilters(next: Filters) {
 								<InterestLabel interest={entry.interest} />
 							{/if}
 						{:else if column.key !== "rating"}
-							{@const date = entry[column.key]}
+							{const date = $derived(entry[column.key])}
 							<span class="text-muted tabular-nums">{date ? formatDate(date) : ""}</span>
 						{:else if entry.rating}
 							<RatingChip rating={entry.rating} />

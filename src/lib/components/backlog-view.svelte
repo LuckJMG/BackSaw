@@ -4,15 +4,15 @@ import PlusIcon from "@lucide/svelte/icons/plus";
 import UndoIcon from "@lucide/svelte/icons/undo-2";
 import { onDestroy, onMount } from "svelte";
 import { fly } from "svelte/transition";
-import AllEntries from "$lib/components/all-entries.svelte";
-import BacklogDialog from "$lib/components/backlog-dialog.svelte";
-import DeleteBacklogDialog from "$lib/components/delete-backlog-dialog.svelte";
-import DeleteEntryDialog from "$lib/components/delete-entry-dialog.svelte";
-import EntryDialog from "$lib/components/entry-dialog.svelte";
-import EntryPanel from "$lib/components/entry-panel.svelte";
-import History from "$lib/components/history.svelte";
-import UpNext from "$lib/components/up-next.svelte";
-import { datesAfter, today } from "$lib/dates";
+import AllEntries from "#lib/components/all-entries.svelte";
+import BacklogDialog from "#lib/components/backlog-dialog.svelte";
+import DeleteBacklogDialog from "#lib/components/delete-backlog-dialog.svelte";
+import DeleteEntryDialog from "#lib/components/delete-entry-dialog.svelte";
+import EntryDialog from "#lib/components/entry-dialog.svelte";
+import EntryPanel from "#lib/components/entry-panel.svelte";
+import History from "#lib/components/history.svelte";
+import UpNext from "#lib/components/up-next.svelte";
+import { datesAfter, today } from "#lib/dates.ts";
 import {
 	type Backlog,
 	type DbEntry,
@@ -21,8 +21,8 @@ import {
 	isEnded,
 	listEntries,
 	updateEntry,
-} from "$lib/db";
-import { duration } from "$lib/motion";
+} from "#lib/db.ts";
+import { duration } from "#lib/motion.ts";
 
 type Props = {
 	backlog: Backlog;

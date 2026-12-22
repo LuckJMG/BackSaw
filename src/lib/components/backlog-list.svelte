@@ -1,9 +1,9 @@
 <script lang="ts">
 import { tick } from "svelte";
 import { flip } from "svelte/animate";
-import BacklogIcon from "$lib/components/backlog-icon.svelte";
-import type { Backlog } from "$lib/db";
-import { duration } from "$lib/motion";
+import BacklogIcon from "#lib/components/backlog-icon.svelte";
+import type { Backlog } from "#lib/db.ts";
+import { duration } from "#lib/motion.ts";
 
 type Props = {
 	backlogs: Backlog[];

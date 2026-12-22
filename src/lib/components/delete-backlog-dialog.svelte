@@ -1,6 +1,6 @@
 <script lang="ts">
-import Modal from "$lib/components/modal.svelte";
-import { type Backlog, deleteBacklog } from "$lib/db";
+import Modal from "#lib/components/modal.svelte";
+import { type Backlog, deleteBacklog } from "#lib/db.ts";
 
 type Props = {
 	open: boolean;

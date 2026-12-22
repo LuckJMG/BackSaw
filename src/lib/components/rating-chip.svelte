@@ -1,5 +1,5 @@
 <script lang="ts">
-import { type EntryRating, RATING_LABELS } from "$lib/db";
+import { type EntryRating, RATING_LABELS } from "#lib/db.ts";
 
 let { rating }: { rating: EntryRating } = $props();
 </script>

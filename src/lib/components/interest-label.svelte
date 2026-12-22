@@ -1,7 +1,7 @@
 <script lang="ts">
 import ArrowDownIcon from "@lucide/svelte/icons/arrow-down";
 import ArrowUpIcon from "@lucide/svelte/icons/arrow-up";
-import type { EntryInterest } from "$lib/db";
+import type { EntryInterest } from "#lib/db.ts";
 
 let { interest }: { interest: EntryInterest } = $props();
 </script>

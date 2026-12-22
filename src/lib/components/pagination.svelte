@@ -2,7 +2,7 @@
 import ChevronLeftIcon from "@lucide/svelte/icons/chevron-left";
 import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
 import MoreHorizontalIcon from "@lucide/svelte/icons/more-horizontal";
-import { pageItems } from "$lib/pagination";
+import { pageItems } from "#lib/pagination.ts";
 
 type Props = {
 	count: number;

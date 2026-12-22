@@ -1,7 +1,7 @@
 <script lang="ts">
 import "../app.css";
-import { applyMotion, loadMotion } from "$lib/motion";
-import { applyTheme, loadTheme } from "$lib/theme";
+import { applyMotion, loadMotion } from "#lib/motion.ts";
+import { applyTheme, loadTheme } from "#lib/theme.ts";
 
 let { children } = $props();
 

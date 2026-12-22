@@ -1,10 +1,10 @@
 <script lang="ts">
 import BanIcon from "@lucide/svelte/icons/ban";
 import type { Snippet } from "svelte";
-import DateField from "$lib/components/date-field.svelte";
-import InterestLabel from "$lib/components/interest-label.svelte";
-import RatingChip from "$lib/components/rating-chip.svelte";
-import StatusLabel from "$lib/components/status-label.svelte";
+import DateField from "#lib/components/date-field.svelte";
+import InterestLabel from "#lib/components/interest-label.svelte";
+import RatingChip from "#lib/components/rating-chip.svelte";
+import StatusLabel from "#lib/components/status-label.svelte";
 import {
 	ENTRY_INTERESTS,
 	ENTRY_STATUSES,
@@ -12,8 +12,8 @@ import {
 	type EntryRating,
 	type EntryStatus,
 	RATING_VALUES,
-} from "$lib/db";
-import type { Choice, Filters } from "$lib/filters";
+} from "#lib/db.ts";
+import type { Choice, Filters } from "#lib/filters.ts";
 
 type Props = {
 	filters: Filters;
@@ -63,8 +63,8 @@ function next<T>({ include, exclude }: Choice<T>, item: T): Choice<T> {
 		<span class="w-24 shrink-0 py-1.5 text-muted" aria-hidden="true">{label}</span>
 		<div class="flex flex-wrap gap-1">
 			{#each options as option (option)}
-				{@const included = choice.include.includes(option)}
-				{@const excluded = choice.exclude.includes(option)}
+				{const included = $derived(choice.include.includes(option))}
+				{const excluded = $derived(choice.exclude.includes(option))}
 				<button
 					type="button"
 					class={[

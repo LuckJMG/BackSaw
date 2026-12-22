@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import Modal from "$lib/components/modal.svelte";
+import Modal from "#lib/components/modal.svelte";
 
 type Props = {
 	open: boolean;

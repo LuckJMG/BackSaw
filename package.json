@@ -3,6 +3,9 @@
 	"version": "0.1.0",
 	"description": "Local-first backlog tracker with a priority score",
 	"type": "module",
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	},
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
@@ -14,26 +17,27 @@
 	},
 	"license": "MIT",
 	"dependencies": {
-		"@tauri-apps/api": "^2.11.1",
-		"@tauri-apps/plugin-fs": "^2.5.1",
-		"tailwindcss": "^4.3.2"
+		"@tauri-apps/api": "^2.13.0",
+		"@tauri-apps/plugin-fs": "^2.8.0",
+		"tailwindcss": "^4.3.5"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.5.4",
+		"@biomejs/biome": "2.6.11",
 		"@fontsource-variable/noto-sans": "^5.3.1",
 		"@fontsource-variable/noto-serif": "^5.3.1",
-		"@lucide/svelte": "^1.25.0",
-		"@sveltejs/adapter-static": "^3.0.10",
-		"@sveltejs/kit": "^2.69.3",
-		"@sveltejs/vite-plugin-svelte": "^5.1.1",
-		"@tailwindcss/vite": "^4.3.3",
-		"@tauri-apps/cli": "^2.11.4",
-		"@tauri-apps/plugin-dialog": "^2",
-		"@types/bun": "latest",
-		"svelte": "^5.56.5",
-		"svelte-check": "^4.7.3",
-		"typescript": "~5.6.3",
-		"vite": "^6.4.3"
+		"@lucide/svelte": "^1.95.0",
+		"@sveltejs/adapter-static": "^4.0.2",
+		"@sveltejs/kit": "^3.6.0",
+		"@sveltejs/ts-content-mapper": "^0.2.2",
+		"@sveltejs/vite-plugin-svelte": "^7.4.0",
+		"@tailwindcss/vite": "^4.3.5",
+		"@tauri-apps/cli": "^2.13.1",
+		"@tauri-apps/plugin-dialog": "^2.9.0",
+		"@types/bun": "^1.5.0",
+		"svelte": "^5.63.0",
+		"svelte-check": "^4.8.2",
+		"typescript": "^7.1.2",
+		"vite": "^8.4.5"
 	},
 	"private": true
 }

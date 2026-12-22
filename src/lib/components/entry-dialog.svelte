@@ -1,13 +1,13 @@
 <script lang="ts">
 import CheckIcon from "@lucide/svelte/icons/check";
 import PlusIcon from "@lucide/svelte/icons/plus";
-import DateField from "$lib/components/date-field.svelte";
-import InterestLabel from "$lib/components/interest-label.svelte";
-import Modal from "$lib/components/modal.svelte";
-import OptionGroup from "$lib/components/option-group.svelte";
-import RatingBar from "$lib/components/rating-bar.svelte";
-import StatusLabel from "$lib/components/status-label.svelte";
-import { today } from "$lib/dates";
+import DateField from "#lib/components/date-field.svelte";
+import InterestLabel from "#lib/components/interest-label.svelte";
+import Modal from "#lib/components/modal.svelte";
+import OptionGroup from "#lib/components/option-group.svelte";
+import RatingBar from "#lib/components/rating-bar.svelte";
+import StatusLabel from "#lib/components/status-label.svelte";
+import { today } from "#lib/dates.ts";
 import {
 	addEntry,
 	type Backlog,
@@ -18,7 +18,7 @@ import {
 	type EntryRating,
 	type EntryStatus,
 	isEnded,
-} from "$lib/db";
+} from "#lib/db.ts";
 
 type Props = {
 	backlog: Backlog;

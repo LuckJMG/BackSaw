@@ -50,11 +50,11 @@ test("a new run keeps the old one with its rating", () => {
 	});
 });
 
-test("canceling goes back to the last run by date", () => {
-	const earlier = [run({ ended: "2024" }), run({ ended: "2013" }), run({})];
-	const change = cancelRun(entry({ status: "active", earlier }));
-	expect(change?.ended).toBe("2024");
-	expect(change?.earlier).toEqual([earlier[1], earlier[2]]);
+test("canceling brings back the run before it, also without dates", () => {
+	const earlier = [run({ status: "dropped", ended: "2019" })];
+	const first = entry({ status: "finished", earlier });
+	const again = { ...first, ...startAgain(first, NOW) };
+	expect({ ...again, ...cancelRun(again) }).toEqual(first);
 	expect(cancelRun(entry({ status: "active" }))).toBeNull();
 });
 

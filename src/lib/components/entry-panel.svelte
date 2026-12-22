@@ -287,9 +287,10 @@ function onkeydown(e: KeyboardEvent) {
 				type="button"
 				class="btn btn-outline px-2"
 				onclick={() => {
-					openRun = entry.earlier.length;
+					// The last run is the one that "Cancel run" brings back.
+					openRun = 0;
 					const run = { status: "finished", started: null, ended: null, rating: null } as const;
-					save({ earlier: [...entry.earlier, run] });
+					save({ earlier: [run, ...entry.earlier] });
 				}}
 			>
 				<PlusIcon />

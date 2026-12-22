@@ -68,7 +68,7 @@ export type EntryInput = {
 	added: string | null;
 	started: string | null;
 	ended: string | null;
-	// The runs before the current one, in no order. The other fields hold the current run.
+	// The runs before the current one. The last one is the newest. The other fields hold the current run.
 	earlier: Run[];
 };
 

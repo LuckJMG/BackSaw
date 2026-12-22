@@ -9,13 +9,6 @@ import {
 // The fields of an entry that belong to its current run.
 type CurrentRun = Pick<DbEntry, "status" | "started" | "ended" | "earlier">;
 
-// The text order of a date is its date order, and an unknown date goes first.
-const lastDate = (run: Run) => run.ended ?? run.started ?? "";
-
-function byLastDate(runs: Run[]): Run[] {
-	return runs.toSorted((a, b) => (lastDate(a) < lastDate(b) ? -1 : 1));
-}
-
 export function endedRuns(entry: DbEntry): Run[] {
 	const { status, started, ended, rating, earlier } = entry;
 	if (!isEnded(status)) return earlier;
@@ -57,11 +50,11 @@ export function startAgain(entry: DbEntry, now: string): CurrentRun {
 
 // The opposite of startAgain: the last earlier run is the current one again.
 export function cancelRun(entry: DbEntry): CurrentRun | null {
-	const last = byLastDate(entry.earlier).at(-1);
+	const last = entry.earlier.at(-1);
 	if (!last) return null;
 	const { status, started, ended } = last;
 	return {
-		earlier: entry.earlier.filter((run) => run !== last),
+		earlier: entry.earlier.slice(0, -1),
 		status,
 		started,
 		ended,

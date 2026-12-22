@@ -32,6 +32,7 @@ import {
 } from "#lib/filters.ts";
 import { duration } from "#lib/motion.ts";
 import { endedRuns, shownStatus } from "#lib/runs.ts";
+import { searchTitles } from "#lib/search.ts";
 import { followOpen, pick, stepTarget } from "#lib/selection.ts";
 import { MOD, shortcut } from "#lib/shortcuts.ts";
 import { nextSort, type Sort, type SortKey, sortEntries } from "#lib/sort.ts";
@@ -96,11 +97,7 @@ let page = $state(1);
 
 const rows = $derived(
 	sortEntries(
-		entries.filter(
-			(e) =>
-				matchesFilters(e, filters) &&
-				e.title.toLowerCase().includes(query.trim().toLowerCase()),
-		),
+		searchTitles(entries, query).filter((e) => matchesFilters(e, filters)),
 		sort,
 	),
 );

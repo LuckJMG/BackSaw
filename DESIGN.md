@@ -94,6 +94,7 @@ A review line has a maximum width of 36 em.
 
 - Text goes to the left. A value with a symbol, such as a status or an interest, also goes to the left, with the symbol first.
 - Numbers go to the right, with digits of equal width. A duration shows its unit in each row: `25 h`. Use the unit as the user wrote it, and suggest abbreviations. If the backlog has no unit, show only the number.
+- Dates go to the right too, so that the years align. A date shows only the parts that it has: `5 Mar 2024`, `Mar 2024`, or `2024`. A date field uses `2024-03-05`.
 - A value with no symbol, such as a rating chip, is centered.
 - A column title aligns like its content.
 
@@ -102,13 +103,13 @@ A review line has a maximum width of 36 em.
 Tabs next to the name of the backlog switch the view. The ranking and the statistics can become tabs later.
 
 - Up next: what to do now. Active entries come first, with their symbol and no position. Pending entries follow in priority order, with their position (1, 2, 3) before the title. The order is fixed.
-- History: what the user tried. Each row has the title, an extract of the review, the end date, and the rating. The end date does not exist in the data yet.
+- History: what the user tried. Each row has the title, an extract of the review, the end date, and the rating. The last entry that ended goes first, and entries without an end date go last.
 - All: every entry of the backlog, to explore. It has search, a status filter, and sorting by any column.
 
 ## An open entry
 
 - A selected entry opens in a panel at the right of the list. The panel is for a look and for quick edits. The list stays visible and keeps the entry selected.
-- When the list is narrow, it hides the score, the duration, and the interest in All. The open entry shows them.
+- When the list is narrow, it hides the score, the duration, the interest, and the dates in All. The open entry shows them.
 - Each edit saves on its own. A message with an Undo button appears for 8 seconds.
 - The user can expand the panel to the full main area for deep edits, such as the review.
 - A new entry uses a dialog, because it has only short values.

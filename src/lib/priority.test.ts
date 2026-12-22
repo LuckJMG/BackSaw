@@ -11,6 +11,9 @@ const entry = (over: Partial<DbEntry>): DbEntry => ({
 	duration: 10,
 	interest: "neutral",
 	comments: null,
+	added: null,
+	started: null,
+	ended: null,
 	...over,
 });
 

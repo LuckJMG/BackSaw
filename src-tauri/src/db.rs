@@ -55,6 +55,9 @@ pub struct EntryInput {
     pub duration: i64,
     pub interest: String,
     pub comments: Option<String>,
+    pub added: Option<String>,
+    pub started: Option<String>,
+    pub ended: Option<String>,
 }
 
 impl EntryInput {
@@ -79,8 +82,41 @@ impl EntryInput {
         if !INTERESTS.contains(&self.interest.as_str()) {
             return Err(format!("invalid interest: {}", self.interest));
         }
+        for date in [&self.added, &self.started, &self.ended]
+            .into_iter()
+            .flatten()
+        {
+            if !is_date(date) {
+                return Err(format!("invalid date: {date}"));
+            }
+        }
         Ok(())
     }
+}
+
+// A date can be a year, a year and a month, or a full date: 2024, 2024-03, 2024-03-15.
+fn is_date(s: &str) -> bool {
+    let shape = matches!(s.len(), 4 | 7 | 10)
+        && s.bytes().enumerate().all(|(i, b)| match i {
+            4 | 7 => b == b'-',
+            _ => b.is_ascii_digit(),
+        });
+    if !shape {
+        return false;
+    }
+    let mut parts = s.split('-').map(|p| p.parse::<u32>().unwrap_or(0));
+    let year = parts.next().unwrap_or(0);
+    let month = parts.next().unwrap_or(1);
+    let day = parts.next().unwrap_or(1);
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let days = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if leap => 29,
+        2 => 28,
+        _ => 0,
+    };
+    (1..=days).contains(&day)
 }
 
 const STATUSES: &[&str] = &["pending", "active", "dropped", "finished", "completed"];
@@ -102,10 +138,13 @@ CREATE TABLE IF NOT EXISTS entries (
     score REAL NOT NULL,
     duration INTEGER NOT NULL,
     interest TEXT NOT NULL DEFAULT 'neutral',
-    comments TEXT
+    comments TEXT,
+    added TEXT,
+    started TEXT,
+    ended TEXT
 )";
 
-const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, comments) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)";
+const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, comments, added, started, ended) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)";
 
 fn sql_err(e: rusqlite::Error) -> String {
     e.to_string()
@@ -134,7 +173,10 @@ fn insert(conn: &Connection, backlog_id: i64, input: EntryInput) -> Result<Entry
             input.score,
             input.duration,
             input.interest,
-            input.comments
+            input.comments,
+            input.added,
+            input.started,
+            input.ended
         ],
     )
     .map_err(sql_err)?;
@@ -202,7 +244,7 @@ fn remove_backlog(conn: &Connection, id: i64) -> Result<(), String> {
 fn list(conn: &Connection, backlog_id: i64) -> Result<Vec<Entry>, String> {
     let mut stmt = conn
         .prepare(
-            "SELECT id, title, rating, status, score, duration, interest, comments FROM entries WHERE backlog_id = ?1 ORDER BY id",
+            "SELECT id, title, rating, status, score, duration, interest, comments, added, started, ended FROM entries WHERE backlog_id = ?1 ORDER BY id",
         )
         .map_err(sql_err)?;
     let rows = stmt
@@ -217,6 +259,9 @@ fn list(conn: &Connection, backlog_id: i64) -> Result<Vec<Entry>, String> {
                     duration: r.get(5)?,
                     interest: r.get(6)?,
                     comments: r.get(7)?,
+                    added: r.get(8)?,
+                    started: r.get(9)?,
+                    ended: r.get(10)?,
                 },
             })
         })
@@ -228,7 +273,7 @@ fn update(conn: &Connection, id: i64, input: EntryInput) -> Result<Entry, String
     input.verify()?;
     let rows = conn
         .execute(
-            "UPDATE entries SET title = ?2, rating = ?3, status = ?4, score = ?5, duration = ?6, interest = ?7, comments = ?8 WHERE id = ?1",
+            "UPDATE entries SET title = ?2, rating = ?3, status = ?4, score = ?5, duration = ?6, interest = ?7, comments = ?8, added = ?9, started = ?10, ended = ?11 WHERE id = ?1",
             params![
                 id,
                 input.title,
@@ -237,7 +282,10 @@ fn update(conn: &Connection, id: i64, input: EntryInput) -> Result<Entry, String
                 input.score,
                 input.duration,
                 input.interest,
-                input.comments
+                input.comments,
+                input.added,
+                input.started,
+                input.ended
             ],
         )
         .map_err(sql_err)?;
@@ -377,6 +425,9 @@ mod tests {
             duration: 30,
             interest: "neutral".to_string(),
             comments: Some("great".to_string()),
+            added: Some("2024-03-15".to_string()),
+            started: Some("2024-03".to_string()),
+            ended: Some("2024".to_string()),
         }
     }
 
@@ -416,6 +467,40 @@ mod tests {
         for input in invalid {
             assert!(input.verify().is_err());
         }
+    }
+
+    #[test]
+    fn dates_can_be_partial_but_must_exist() {
+        for date in ["2024", "2024-03", "2024-03-15", "2024-02-29"] {
+            assert!(is_date(date), "{date}");
+        }
+        for date in [
+            "",
+            "24",
+            "2024-3",
+            "2024-13",
+            "2024-00",
+            "2024-04-31",
+            "2023-02-29",
+            "2024-03-00",
+            "2024/03",
+            "20é4",
+        ] {
+            assert!(!is_date(date), "{date}");
+        }
+        let input = EntryInput {
+            ended: Some("bogus".into()),
+            ..valid()
+        };
+        assert!(input.verify().is_err());
+    }
+
+    #[test]
+    fn import_accepts_entries_without_dates() {
+        let mut c = conn();
+        let json = r#"{"backlogs":[{"name":"A","unit":null,"entries":[{"title":"T","rating":null,"status":"finished","score":1,"duration":1,"interest":"low","comments":null}]}]}"#;
+        let id = import(&mut c, json).unwrap()[0].id;
+        assert_eq!(list(&c, id).unwrap()[0].input.ended, None);
     }
 
     #[test]

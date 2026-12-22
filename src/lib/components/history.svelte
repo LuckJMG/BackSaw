@@ -2,7 +2,9 @@
 import EntryRow from "$lib/components/entry-row.svelte";
 import RatingChip from "$lib/components/rating-chip.svelte";
 import StatusLabel from "$lib/components/status-label.svelte";
+import { formatDate } from "$lib/dates";
 import { type DbEntry, isEnded } from "$lib/db";
+import { sortEntries } from "$lib/sort";
 
 type Props = {
 	entries: DbEntry[];
@@ -12,8 +14,13 @@ type Props = {
 
 let { entries, selectedId, onSelect }: Props = $props();
 
-// Entries have no end date yet, so the last added one goes first.
-const ended = $derived(entries.filter((e) => isEnded(e.status)).toReversed());
+// Entries without an end date go last, and the last added one goes first.
+const ended = $derived(
+	sortEntries(entries.filter((e) => isEnded(e.status)).toReversed(), {
+		key: "ended",
+		desc: true,
+	}),
+);
 </script>
 
 {#if ended.length > 0}
@@ -21,6 +28,9 @@ const ended = $derived(entries.filter((e) => isEnded(e.status)).toReversed());
 		{#each ended as entry (entry.id)}
 			<EntryRow {entry} selected={entry.id === selectedId} {onSelect}>
 				<span class="hidden w-28 @xl:block"><StatusLabel status={entry.status} /></span>
+				<span class="w-24 text-right text-muted tabular-nums">
+					{entry.ended ? formatDate(entry.ended) : ""}
+				</span>
 				<span class="flex w-24 justify-center">
 					{#if entry.rating}
 						<RatingChip rating={entry.rating} />

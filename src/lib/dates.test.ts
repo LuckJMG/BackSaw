@@ -1,0 +1,53 @@
+import { expect, test } from "bun:test";
+import { datesAfter, formatDate, parseDate } from "./dates";
+
+const NOW = "2026-12-22";
+
+test("a date can have only a year, or a year and a month", () => {
+	expect(parseDate(" 2024 ")).toBe("2024");
+	expect(parseDate("2024-3")).toBe("2024-03");
+	expect(parseDate("2024/3/5")).toBe("2024-03-05");
+	expect(parseDate("2024-02-29")).toBe("2024-02-29");
+	for (const text of [
+		"",
+		"24",
+		"2024-13",
+		"2024-00",
+		"2023-02-29",
+		"March 2024",
+	])
+		expect(parseDate(text)).toBeNull();
+});
+
+test("a date shows only the parts that it has", () => {
+	expect(["2024", "2024-03", "2024-03-05"].map(formatDate)).toEqual([
+		"2024",
+		"Mar 2024",
+		"5 Mar 2024",
+	]);
+});
+
+test("a status change sets the dates that are empty", () => {
+	const pending = { status: "pending", started: null, ended: null } as const;
+	expect(datesAfter(pending, "active", NOW)).toEqual({
+		started: NOW,
+		ended: null,
+	});
+	expect(datesAfter(pending, "finished", NOW)).toEqual({
+		started: null,
+		ended: NOW,
+	});
+	const active = { status: "active", started: "2025", ended: null } as const;
+	expect(datesAfter(active, "dropped", NOW)).toEqual({
+		started: "2025",
+		ended: NOW,
+	});
+});
+
+test("a change between ended statuses does not invent a date", () => {
+	const unknown = { status: "finished", started: null, ended: null } as const;
+	expect(datesAfter(unknown, "completed", NOW).ended).toBeNull();
+	const known = { ...unknown, ended: "2020" };
+	expect(datesAfter(known, "completed", NOW).ended).toBe("2020");
+	expect(datesAfter(known, "active", NOW).ended).toBeNull();
+});

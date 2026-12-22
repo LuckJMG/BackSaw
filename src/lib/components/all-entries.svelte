@@ -8,6 +8,7 @@ import InterestLabel from "$lib/components/interest-label.svelte";
 import Pagination from "$lib/components/pagination.svelte";
 import RatingChip from "$lib/components/rating-chip.svelte";
 import StatusLabel from "$lib/components/status-label.svelte";
+import { formatDate } from "$lib/dates";
 import {
 	type DbEntry,
 	ENTRY_STATUSES,
@@ -41,6 +42,21 @@ const COLUMNS: { key: SortKey; label: string; class: string }[] = [
 		key: "interest",
 		label: "Interest",
 		class: "hidden text-left @2xl:table-cell",
+	},
+	{
+		key: "added",
+		label: "Added",
+		class: "hidden text-right @3xl:table-cell",
+	},
+	{
+		key: "started",
+		label: "Started",
+		class: "hidden text-right @5xl:table-cell",
+	},
+	{
+		key: "ended",
+		label: "Ended",
+		class: "hidden text-right @3xl:table-cell",
 	},
 	{ key: "rating", label: "Rating", class: "text-center" },
 ];
@@ -150,6 +166,9 @@ const shownPage = $derived(Math.min(page, lastPage));
 							{#if entry.interest !== "neutral" && !isEnded(entry.status)}
 								<InterestLabel interest={entry.interest} />
 							{/if}
+						{:else if column.key !== "rating"}
+							{@const date = entry[column.key]}
+							<span class="text-muted tabular-nums">{date ? formatDate(date) : ""}</span>
 						{:else if entry.rating}
 							<RatingChip rating={entry.rating} />
 						{/if}

@@ -60,6 +60,10 @@ export type EntryInput = {
 	duration: number;
 	interest: EntryInterest;
 	comments: string | null;
+	// A year, a year and a month, or a full date. See dates.ts.
+	added: string | null;
+	started: string | null;
+	ended: string | null;
 };
 
 export type DbEntry = EntryInput & { id: number };

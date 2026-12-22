@@ -11,6 +11,9 @@ const entry = (over: Partial<DbEntry>): DbEntry => ({
 	duration: 1,
 	interest: "neutral",
 	comments: null,
+	added: null,
+	started: null,
+	ended: null,
 	...over,
 });
 
@@ -25,6 +28,17 @@ test("entries without a value go last in both directions", () => {
 	];
 	expect(ids(entries, "rating", true)).toEqual([3, 2, 1]);
 	expect(ids(entries, "rating", false)).toEqual([2, 3, 1]);
+});
+
+test("a date with a month goes before its year alone, from new to old", () => {
+	const entries = [
+		entry({ id: 1, ended: "2024" }),
+		entry({ id: 2, ended: null }),
+		entry({ id: 3, ended: "2024-03-15" }),
+		entry({ id: 4, ended: "2025-01" }),
+		entry({ id: 5, ended: "2024-03" }),
+	];
+	expect(ids(entries, "ended", true)).toEqual([4, 3, 5, 1, 2]);
 });
 
 test("status sorts by rank and titles sort numbers by value", () => {

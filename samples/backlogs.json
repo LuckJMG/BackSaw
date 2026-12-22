@@ -11,7 +11,10 @@
 					"duration": 7,
 					"interest": "high",
 					"rating": 7,
-					"comments": "No maté a nadie, y aun así me sentí culpable. La música sigue en mi cabeza."
+					"comments": "No maté a nadie, y aun así me sentí culpable. La música sigue en mi cabeza.",
+					"added": "2025-01-10",
+					"started": "2019",
+					"ended": "2019"
 				},
 				{
 					"title": "Mighty No. 9",
@@ -20,7 +23,10 @@
 					"duration": 9,
 					"interest": "low",
 					"rating": 1,
-					"comments": "Me arrepiento de cada minuto."
+					"comments": "Me arrepiento de cada minuto.",
+					"added": "2025-01-10",
+					"started": null,
+					"ended": "2016"
 				},
 				{
 					"title": "Anthem",
@@ -29,7 +35,10 @@
 					"duration": 15,
 					"interest": "low",
 					"rating": 2,
-					"comments": "Volar es entretenido. Todo lo demás sobra."
+					"comments": "Volar es entretenido. Todo lo demás sobra.",
+					"added": "2025-01-10",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "No Man's Sky",
@@ -38,7 +47,10 @@
 					"duration": 30,
 					"interest": "neutral",
 					"rating": 3,
-					"comments": "Mucho espacio y poco que hacer. Quizás le dé otra oportunidad."
+					"comments": "Mucho espacio y poco que hacer. Quizás le dé otra oportunidad.",
+					"added": "2025-01-10",
+					"started": "2021-06",
+					"ended": "2021-08"
 				},
 				{
 					"title": "Assassin's Creed Odyssey",
@@ -47,7 +59,10 @@
 					"duration": 45,
 					"interest": "neutral",
 					"rating": 4,
-					"comments": "Bonito y eterno. A la mitad ya no me importaba la historia."
+					"comments": "Bonito y eterno. A la mitad ya no me importaba la historia.",
+					"added": "2025-02-03",
+					"started": "2025-02-20",
+					"ended": "2025-05-11"
 				},
 				{
 					"title": "Journey",
@@ -56,7 +71,10 @@
 					"duration": 2,
 					"interest": "high",
 					"rating": 5,
-					"comments": null
+					"comments": null,
+					"added": "2025-02-03",
+					"started": "2025-06-01",
+					"ended": "2025-06-01"
 				},
 				{
 					"title": "Hollow Knight",
@@ -65,7 +83,10 @@
 					"duration": 40,
 					"interest": "high",
 					"rating": 6,
-					"comments": "Me costó al principio, y después no pude soltarlo."
+					"comments": "Me costó al principio, y después no pude soltarlo.",
+					"added": "2025-02-03",
+					"started": "2025-07-04",
+					"ended": "2025-11"
 				},
 				{
 					"title": "Portal 2",
@@ -74,7 +95,10 @@
 					"duration": 9,
 					"interest": "high",
 					"rating": 7,
-					"comments": "Corto, gracioso y sin nada de relleno."
+					"comments": "Corto, gracioso y sin nada de relleno.",
+					"added": "2025-01-10",
+					"started": "2013",
+					"ended": "2013"
 				},
 				{
 					"title": "Outer Wilds",
@@ -83,7 +107,10 @@
 					"duration": 16,
 					"interest": "high",
 					"rating": 7,
-					"comments": "El mejor final que he jugado. Partí sin saber nada y cada planeta me dejó una pregunta nueva.\n\nMe costó soltarlo: después de los créditos me quedé 10 minutos mirando la pantalla. Ojalá pudiera olvidarlo para jugarlo de nuevo."
+					"comments": "El mejor final que he jugado. Partí sin saber nada y cada planeta me dejó una pregunta nueva.\n\nMe costó soltarlo: después de los créditos me quedé 10 minutos mirando la pantalla. Ojalá pudiera olvidarlo para jugarlo de nuevo.",
+					"added": "2025-08-15",
+					"started": "2026-03-02",
+					"ended": "2026-04-18"
 				},
 				{
 					"title": "Disco Elysium",
@@ -92,7 +119,10 @@
 					"duration": 25,
 					"interest": "high",
 					"rating": null,
-					"comments": "Voy en el tercer día. No sé quién soy, y el juego tampoco."
+					"comments": "Voy en el tercer día. No sé quién soy, y el juego tampoco.",
+					"added": "2025-08-15",
+					"started": "2026-12-01",
+					"ended": null
 				},
 				{
 					"title": "Baldur's Gate 3",
@@ -101,7 +131,10 @@
 					"duration": 75,
 					"interest": "neutral",
 					"rating": 6,
-					"comments": null
+					"comments": null,
+					"added": "2026-01-07",
+					"started": "2026-09",
+					"ended": null
 				},
 				{
 					"title": "Hades",
@@ -110,7 +143,10 @@
 					"duration": 22,
 					"interest": "high",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-01-28",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "Celeste",
@@ -119,7 +155,10 @@
 					"duration": 8,
 					"interest": "neutral",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-02-05",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "The Witcher 3: Wild Hunt",
@@ -128,7 +167,10 @@
 					"duration": 52,
 					"interest": "neutral",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-03-10",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "Starfield",
@@ -137,7 +179,10 @@
 					"duration": 60,
 					"interest": "low",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-04-15",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "Inside",
@@ -146,7 +191,10 @@
 					"duration": 4,
 					"interest": "high",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-05-20",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "Return of the Obra Dinn",
@@ -155,7 +203,10 @@
 					"duration": 9,
 					"interest": "high",
 					"rating": null,
-					"comments": "Me lo recomendaron por parecerse a Outer Wilds."
+					"comments": "Me lo recomendaron por parecerse a Outer Wilds.",
+					"added": "2026-06-25",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "Elden Ring",
@@ -164,7 +215,10 @@
 					"duration": 60,
 					"interest": "high",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-07-02",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "Persona 5 Royal",
@@ -173,7 +227,10 @@
 					"duration": 103,
 					"interest": "low",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-08-07",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "Stardew Valley",
@@ -182,7 +239,10 @@
 					"duration": 53,
 					"interest": "neutral",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-09-12",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "Tunic",
@@ -191,7 +251,10 @@
 					"duration": 12,
 					"interest": "neutral",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-10-17",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "Dark Souls",
@@ -200,7 +263,10 @@
 					"duration": 43,
 					"interest": "neutral",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-11-22",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "Papers, Please",
@@ -209,7 +275,10 @@
 					"duration": 5,
 					"interest": "neutral",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-01-27",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "Red Dead Redemption 2",
@@ -218,7 +287,10 @@
 					"duration": 51,
 					"interest": "low",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-02-04",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "NieR: Automata",
@@ -227,7 +299,10 @@
 					"duration": 22,
 					"interest": "high",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-03-09",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "Slay the Spire",
@@ -236,7 +311,10 @@
 					"duration": 20,
 					"interest": "neutral",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-04-14",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "大神 (Ōkami)",
@@ -245,7 +323,10 @@
 					"duration": 34,
 					"interest": "neutral",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-05-19",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "The Stanley Parable: Ultra Deluxe, con un título muy largo para ver cómo se corta en la lista cuando no cabe",
@@ -254,7 +335,10 @@
 					"duration": 6,
 					"interest": "low",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-06-24",
+					"started": null,
+					"ended": null
 				}
 			]
 		},
@@ -269,7 +353,10 @@
 					"duration": 370,
 					"interest": "low",
 					"rating": 2,
-					"comments": "Lo dejé en el capítulo 6."
+					"comments": "Lo dejé en el capítulo 6.",
+					"added": "2025-03-01",
+					"started": "2025-03-20",
+					"ended": "2025-04-02"
 				},
 				{
 					"title": "1984",
@@ -278,7 +365,10 @@
 					"duration": 328,
 					"interest": "neutral",
 					"rating": 6,
-					"comments": "Más actual de lo que me gustaría."
+					"comments": "Más actual de lo que me gustaría.",
+					"added": "2025-03-01",
+					"started": "2025-05",
+					"ended": "2025-06"
 				},
 				{
 					"title": "El principito",
@@ -287,7 +377,10 @@
 					"duration": 96,
 					"interest": "neutral",
 					"rating": 7,
-					"comments": null
+					"comments": null,
+					"added": "2025-03-01",
+					"started": null,
+					"ended": "2009"
 				},
 				{
 					"title": "Rayuela",
@@ -296,7 +389,10 @@
 					"duration": 600,
 					"interest": "high",
 					"rating": null,
-					"comments": "Lo leo en el orden del tablero."
+					"comments": "Lo leo en el orden del tablero.",
+					"added": "2025-03-01",
+					"started": "2026-11-08",
+					"ended": null
 				},
 				{
 					"title": "Dune",
@@ -305,7 +401,10 @@
 					"duration": 688,
 					"interest": "high",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-08-21",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "Cien años de soledad",
@@ -314,7 +413,10 @@
 					"duration": 417,
 					"interest": "high",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-09-26",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "Project Hail Mary",
@@ -323,7 +425,10 @@
 					"duration": 476,
 					"interest": "neutral",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-10-03",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "La invención de Morel",
@@ -332,7 +437,10 @@
 					"duration": 126,
 					"interest": "neutral",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-11-08",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "Ulises",
@@ -341,7 +449,10 @@
 					"duration": 730,
 					"interest": "low",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-01-13",
+					"started": null,
+					"ended": null
 				}
 			]
 		},
@@ -356,7 +467,10 @@
 					"duration": 110,
 					"interest": "low",
 					"rating": 1,
-					"comments": "No."
+					"comments": "No.",
+					"added": "2025-04-12",
+					"started": "2025-04-12",
+					"ended": "2025-04-12"
 				},
 				{
 					"title": "El viaje de Chihiro",
@@ -365,7 +479,10 @@
 					"duration": 125,
 					"interest": "high",
 					"rating": 7,
-					"comments": "La veo una vez al año."
+					"comments": "La veo una vez al año.",
+					"added": "2025-04-12",
+					"started": null,
+					"ended": "2005"
 				},
 				{
 					"title": "Interstellar",
@@ -374,7 +491,10 @@
 					"duration": 169,
 					"interest": "high",
 					"rating": 6,
-					"comments": null
+					"comments": null,
+					"added": "2025-04-12",
+					"started": null,
+					"ended": "2014-11"
 				},
 				{
 					"title": "Joker: Folie à Deux",
@@ -383,7 +503,10 @@
 					"duration": 138,
 					"interest": "neutral",
 					"rating": 3,
-					"comments": null
+					"comments": null,
+					"added": "2025-04-12",
+					"started": "2025-08-30",
+					"ended": "2025-08-30"
 				},
 				{
 					"title": "Whiplash",
@@ -392,7 +515,10 @@
 					"duration": 106,
 					"interest": "neutral",
 					"rating": 5,
-					"comments": "Terminé con las manos transpiradas."
+					"comments": "Terminé con las manos transpiradas.",
+					"added": "2025-04-12",
+					"started": "2026-10-17",
+					"ended": "2026-10-17"
 				},
 				{
 					"title": "Stalker",
@@ -401,7 +527,10 @@
 					"duration": 162,
 					"interest": "low",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-01-26",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "Perfect Blue",
@@ -410,7 +539,10 @@
 					"duration": 81,
 					"interest": "high",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-02-03",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "Parasite",
@@ -419,7 +551,10 @@
 					"duration": 132,
 					"interest": "neutral",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-03-08",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "12 Angry Men",
@@ -428,7 +563,10 @@
 					"duration": 96,
 					"interest": "neutral",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-04-13",
+					"started": null,
+					"ended": null
 				}
 			]
 		},
@@ -443,7 +581,10 @@
 					"duration": 62,
 					"interest": "neutral",
 					"rating": 7,
-					"comments": null
+					"comments": null,
+					"added": "2026-02-01",
+					"started": "2017",
+					"ended": "2018"
 				},
 				{
 					"title": "Severance",
@@ -452,7 +593,10 @@
 					"duration": 19,
 					"interest": "high",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-02-01",
+					"started": "2026-12-14",
+					"ended": null
 				},
 				{
 					"title": "Arcane",
@@ -461,7 +605,10 @@
 					"duration": 18,
 					"interest": "high",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-01-11",
+					"started": null,
+					"ended": null
 				},
 				{
 					"title": "The Wire",
@@ -470,7 +617,10 @@
 					"duration": 60,
 					"interest": "neutral",
 					"rating": null,
-					"comments": null
+					"comments": null,
+					"added": "2026-02-16",
+					"started": null,
+					"ended": null
 				}
 			]
 		},

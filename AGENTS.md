@@ -17,14 +17,14 @@ The owner made these decisions. Ask before you change one.
 
 ## State
 
-The app is a prototype with no users. Several backlogs in a sidebar that the user can hide, three views for each backlog (Up next, History, All), an entry panel with automatic save and undo, a theme setting, and JSON import and export work. `DESIGN.md` defines the look, the views, and the open entry.
+The app is a prototype with no users. Several backlogs in a sidebar that the user can hide, three views for each backlog (Up next, History, All), an entry panel with automatic save and undo, dates for added, started, and ended, a theme setting, and JSON import and export work. `DESIGN.md` defines the look, the views, and the open entry.
 
 Build one feature at a time, and add only the structure that the feature needs. These features are planned and do not exist in the code:
 
 - A list of common duration units next to the free text of each backlog.
 - A personal ranking for each backlog, separate from the rating. A binary search of "better or worse" questions places each entry, with animation.
 - Markdown reviews with live editing.
-- Dates for added, started, and ended, and statistics from them.
+- Statistics from the dates.
 - Score, duration, and cover art from external sources.
 - More inputs for the priority, such as the time in the backlog.
 
@@ -37,6 +37,7 @@ A replay uses the same entry. How to store several runs of one entry is an open 
 - `score`: how good the entry is expected to be, before the user tries it. It feeds the priority.
 - `rating`: the opinion of the user afterwards. It does not feed the priority.
 - `finished`: the user reached the end. `completed`: the user did everything in it (100%).
+- `added`, `started`, `ended`: dates that the app sets when the status changes, and that the user can correct. Each one can be empty, a year, a year and a month, or a full date. Never invent the missing part, also not in statistics.
 - `priority`: only an order among the pending or the active entries of one backlog. Nothing stores it.
 
 ## Rules

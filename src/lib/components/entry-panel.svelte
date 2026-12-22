@@ -6,6 +6,7 @@ import MinimizeIcon from "@lucide/svelte/icons/minimize-2";
 import Trash2Icon from "@lucide/svelte/icons/trash-2";
 import XIcon from "@lucide/svelte/icons/x";
 import { onDestroy, untrack } from "svelte";
+import DateField from "$lib/components/date-field.svelte";
 import InterestLabel from "$lib/components/interest-label.svelte";
 import OptionGroup from "$lib/components/option-group.svelte";
 import RatingBar from "$lib/components/rating-bar.svelte";
@@ -181,6 +182,16 @@ function onkeydown(e: KeyboardEvent) {
 					onchange={(e) => saveField(e, (input) => ({ duration: input.valueAsNumber }))}
 				/>
 			</label>
+			<DateField label="Added" value={entry.added} onChange={(added) => save({ added })} />
+			{#if entry.status !== "pending"}
+				<DateField label="Started" value={entry.started} onChange={(started) => save({ started })} />
+			{/if}
+			{#if isEnded(entry.status)}
+				<DateField label="Ended" value={entry.ended} onChange={(ended) => save({ ended })} />
+			{/if}
+			<p class="col-span-full -mt-2 text-xs text-muted">
+				The month and the day are optional.
+			</p>
 		</div>
 		{#if !isEnded(entry.status)}
 			<OptionGroup

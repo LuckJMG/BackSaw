@@ -1,10 +1,12 @@
 <script lang="ts">
 import PlusIcon from "@lucide/svelte/icons/plus";
+import DateField from "$lib/components/date-field.svelte";
 import InterestLabel from "$lib/components/interest-label.svelte";
 import Modal from "$lib/components/modal.svelte";
 import OptionGroup from "$lib/components/option-group.svelte";
 import RatingBar from "$lib/components/rating-bar.svelte";
 import StatusLabel from "$lib/components/status-label.svelte";
+import { today } from "$lib/dates";
 import {
 	addEntry,
 	type Backlog,
@@ -14,6 +16,7 @@ import {
 	type EntryInterest,
 	type EntryRating,
 	type EntryStatus,
+	isEnded,
 } from "$lib/db";
 
 type Props = {
@@ -32,6 +35,7 @@ const EMPTY = {
 	duration: null as number | null,
 	rating: null as EntryRating | null,
 	comments: "",
+	ended: null as string | null,
 };
 
 const id = $props.id();
@@ -58,12 +62,17 @@ async function submit() {
 			score: form.score,
 			duration: form.duration,
 			comments: form.comments.trim() || null,
+			added: today(),
+			started: form.status === "active" ? today() : null,
+			// The entry can have ended long ago, so only the user knows the date.
+			ended: isEnded(form.status) ? form.ended : null,
 		});
 		onAdded(entry);
 		if (bulk) {
 			form.title = "";
 			form.rating = null;
 			form.comments = "";
+			form.ended = null;
 			titleInput.focus();
 		} else open = false;
 	} catch (e) {
@@ -129,6 +138,12 @@ async function submit() {
 					bind:value={form.duration}
 				/>
 			</label>
+			{#if isEnded(form.status)}
+				<DateField label="Ended" value={form.ended} onChange={(ended) => (form.ended = ended)} />
+				<p class="self-end pb-1.5 text-xs text-muted">
+					The year is enough. If you do not remember it, leave it empty.
+				</p>
+			{/if}
 		</div>
 		{#if bulk}
 			<div>

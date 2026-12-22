@@ -81,3 +81,8 @@ None.
 - Decision (user, 2026-12-22): the rating keeps red to green, and does not use the teal and orange of the interest. Reason: they are different kinds of value, and both already go from warm (negative) to cool (positive).
 - Decision (user, 2026-12-22): titles in scripts that Noto Sans does not include, such as Japanese, use the fonts of the system. Reason: the app stays light.
 - Decision (user, 2026-12-22): the panel of an open entry uses Noto Serif for all its text, and the rest of the app uses Noto Sans. The agent agreed: the open entry is the page of the user, and the rest is the app.
+
+## Dates
+- Decision (user, 2026-12-22): the app sets the dates by itself, and the user can correct them.
+- Decision (user, 2026-12-22): a date can be empty, only a year, or a year and a month.
+- Implemented (2026-12-22). Agent choices: `started` is set when an entry becomes active, and `ended` when it ends, only if they are empty. An entry that goes back to pending or active loses its end date. An entry that the user adds as already ended gets no end date, because it can have ended long ago. A change between ended statuses keeps the end date. History goes from the last end date to the first.

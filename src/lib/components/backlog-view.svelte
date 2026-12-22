@@ -11,6 +11,7 @@ import EntryDialog from "$lib/components/entry-dialog.svelte";
 import EntryPanel from "$lib/components/entry-panel.svelte";
 import History from "$lib/components/history.svelte";
 import UpNext from "$lib/components/up-next.svelte";
+import { datesAfter, today } from "$lib/dates";
 import {
 	type Backlog,
 	type DbEntry,
@@ -83,7 +84,8 @@ function save(id: number, change: Partial<EntryInput>) {
 	if (!continues) undo = { previous: current, field };
 	clearTimeout(undoTimer);
 	undoTimer = setTimeout(() => (undo = null), UNDO_MS);
-	write({ ...current, ...change });
+	const dates = change.status && datesAfter(current, change.status, today());
+	write({ ...current, ...change, ...dates });
 }
 
 function revert() {

@@ -1,12 +1,12 @@
-export const MOTIONS = ["off", "slow", "normal", "fast"] as const;
+export const MOTIONS = ["slow", "normal", "fast", "off"] as const;
 export type Motion = (typeof MOTIONS)[number];
 
 // How long an animation takes, compared with its normal time.
 const FACTOR: Record<Motion, number> = {
-	off: 0,
 	slow: 2,
 	normal: 1,
 	fast: 0.5,
+	off: 0,
 };
 
 let factor = 1;

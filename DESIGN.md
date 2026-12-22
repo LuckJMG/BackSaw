@@ -89,7 +89,7 @@ A review is Markdown, and the user edits the formatted text directly. The marks,
 - A title of the third level or lower has the size of the text and weight 600.
 - A quote has a line of 2 px in `border` at its left, and its text is `muted`.
 - Code has the background `selected` and the font of the review.
-- A link has an underline. A click edits its text, and Ctrl and a click open the page in the browser. On macOS, the key is Cmd. With the keyboard, Ctrl+Enter opens the link at the cursor.
+- A link has an underline. A click edits its text, and Ctrl and a click open the page in the browser. While the user holds the key, the pointer over a link is a hand. On macOS, the key is Cmd. With the keyboard, Ctrl+Enter opens the link at the cursor.
 - A list marker is `muted`, and the lines of a long item align with its text.
 - A rule is a line of 1 px in `border`.
 - Images and tables stay as the user wrote them.
@@ -146,7 +146,7 @@ Tabs next to the name of the backlog switch the view. When the list is narrow, "
 - An animation shows where a thing comes from or where it goes. Do not add one only for decoration.
 - Content stays solid during an animation, and moves without jumps. Do not fade content over other content, and do not crush text. Only the backdrop of a dialog and the text of a column that folds can fade.
 - A dialog closes with the reverse of its opening. It has a border, so that its edge is clear while the backdrop fades. Its content does not change until it is closed.
-- The user selects the speed in Settings: off, slow, normal, or fast. If the system asks for less motion, the default is off.
+- The user selects the speed in Settings: slow, normal, fast, or off, from the longest time to none. If the system asks for less motion, the default is off.
 - In CSS, use the default transition time or multiply by `--motion`. In a Svelte transition, use `duration()` from `src/lib/motion.ts`.
 
 ## Sidebar

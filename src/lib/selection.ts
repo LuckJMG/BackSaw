@@ -35,3 +35,24 @@ export function followOpen(isOpen: () => boolean) {
 			node.focus({ preventScroll: true });
 	};
 }
+
+// Shift and a click give the entries from the last one to this one the same state.
+export function pick(
+	picked: ReadonlySet<number>,
+	ids: number[],
+	id: number,
+	from: number | null,
+): Set<number> {
+	const end = ids.indexOf(id);
+	const start = from === null ? -1 : ids.indexOf(from);
+	const range =
+		start < 0
+			? [id]
+			: ids.slice(Math.min(start, end), Math.max(start, end) + 1);
+	const next = new Set(picked);
+	for (const each of range) {
+		if (picked.has(id)) next.delete(each);
+		else next.add(each);
+	}
+	return next;
+}

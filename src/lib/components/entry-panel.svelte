@@ -70,6 +70,7 @@ onDestroy(saveReview);
 
 function onkeydown(e: KeyboardEvent) {
 	if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
+	e.preventDefault();
 	// A blur saves the field that the user edits.
 	(document.activeElement as HTMLElement | null)?.blur();
 	if (expanded) expanded = false;

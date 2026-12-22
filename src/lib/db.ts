@@ -128,15 +128,13 @@ export async function addEntry(
 	return invoke<DbEntry>("add_entry", { backlogId, input });
 }
 
-export async function updateEntry(
-	id: number,
-	input: EntryInput,
-): Promise<DbEntry> {
-	return invoke<DbEntry>("update_entry", { id, input });
+// All of them change, or none.
+export async function updateEntries(entries: DbEntry[]): Promise<void> {
+	await invoke("update_entries", { entries });
 }
 
-export async function deleteEntry(id: number): Promise<void> {
-	await invoke("delete_entry", { id });
+export async function deleteEntries(ids: number[]): Promise<void> {
+	await invoke("delete_entries", { ids });
 }
 
 export async function importBacklogs(json: string): Promise<Backlog[]> {

@@ -5,7 +5,7 @@ use tauri::{Manager, State};
 
 pub struct Db(pub Mutex<Connection>);
 
-#[derive(Serialize)]
+#[derive(Deserialize, Serialize)]
 pub struct Entry {
     pub id: i64,
     #[serde(flatten)]
@@ -349,10 +349,21 @@ fn update(conn: &Connection, id: i64, input: EntryInput) -> Result<Entry, String
     Ok(Entry { id, input })
 }
 
-fn delete(conn: &Connection, id: i64) -> Result<(), String> {
-    conn.execute("DELETE FROM entries WHERE id = ?1", params![id])
-        .map_err(sql_err)?;
-    Ok(())
+fn update_all(conn: &mut Connection, entries: Vec<Entry>) -> Result<(), String> {
+    let tx = conn.transaction().map_err(sql_err)?;
+    for entry in entries {
+        update(&tx, entry.id, entry.input)?;
+    }
+    tx.commit().map_err(sql_err)
+}
+
+fn delete_all(conn: &mut Connection, ids: &[i64]) -> Result<(), String> {
+    let tx = conn.transaction().map_err(sql_err)?;
+    for id in ids {
+        tx.execute("DELETE FROM entries WHERE id = ?1", params![id])
+            .map_err(sql_err)?;
+    }
+    tx.commit().map_err(sql_err)
 }
 
 fn import(conn: &mut Connection, json: &str) -> Result<Vec<Backlog>, String> {
@@ -427,13 +438,13 @@ pub fn add_entry(db: State<'_, Db>, backlog_id: i64, input: EntryInput) -> Resul
 }
 
 #[tauri::command]
-pub fn update_entry(db: State<'_, Db>, id: i64, input: EntryInput) -> Result<Entry, String> {
-    update(&*db.0.lock().map_err(|e| e.to_string())?, id, input)
+pub fn update_entries(db: State<'_, Db>, entries: Vec<Entry>) -> Result<(), String> {
+    update_all(&mut *db.0.lock().map_err(|e| e.to_string())?, entries)
 }
 
 #[tauri::command]
-pub fn delete_entry(db: State<'_, Db>, id: i64) -> Result<(), String> {
-    delete(&*db.0.lock().map_err(|e| e.to_string())?, id)
+pub fn delete_entries(db: State<'_, Db>, ids: Vec<i64>) -> Result<(), String> {
+    delete_all(&mut *db.0.lock().map_err(|e| e.to_string())?, &ids)
 }
 
 #[tauri::command]
@@ -669,6 +680,36 @@ mod tests {
             rename_backlog(&c, 99, named("Games")).err().unwrap(),
             "backlog not found"
         );
+    }
+
+    #[test]
+    fn a_failed_group_update_changes_nothing() {
+        let mut c = conn();
+        let games = add_backlog_named(&c, "Games");
+        let id = insert(&c, games, valid()).unwrap().id;
+        let changed = |id| Entry {
+            id,
+            input: EntryInput {
+                status: "active".to_string(),
+                ..valid()
+            },
+        };
+        assert!(update_all(&mut c, vec![changed(id), changed(99)]).is_err());
+        assert_eq!(list(&c, games).unwrap()[0].input.status, "pending");
+        update_all(&mut c, vec![changed(id)]).unwrap();
+        assert_eq!(list(&c, games).unwrap()[0].input.status, "active");
+    }
+
+    #[test]
+    fn delete_all_deletes_only_its_entries() {
+        let mut c = conn();
+        let games = add_backlog_named(&c, "Games");
+        let ids: Vec<i64> = (0..3)
+            .map(|_| insert(&c, games, valid()).unwrap().id)
+            .collect();
+        delete_all(&mut c, &ids[..2]).unwrap();
+        let left: Vec<i64> = list(&c, games).unwrap().iter().map(|e| e.id).collect();
+        assert_eq!(left, ids[2..]);
     }
 
     #[test]

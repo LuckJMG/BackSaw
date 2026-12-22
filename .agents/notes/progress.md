@@ -121,3 +121,10 @@
 
 - Requirement (user, 2026-12-22): the user can resize the panels, a double click brings back the first width, and the widths stay after the app closes.
 - Agent choice: the widths are in `localStorage` with the other settings of the view, not in the export.
+
+## Quick changes without the panel
+
+- Decision (user, 2026-12-22): a button moves an entry between "Up next" and "In progress", not a drag. Reason: the priority sets the order, and a drag looks like a manual order.
+- Decision (user, 2026-12-22): in All, the user can select several entries to change the status or the interest, or to delete them. A group that ends keeps an unknown end date empty.
+- Decision (user, 2026-12-22): no edits inside the table for now. The arrow keys open the next entry in the panel. If this is not enough, edit only the score and the duration in the table.
+- Agent choice: an entry that goes back to pending loses a start date of today, because the start was a mistake.

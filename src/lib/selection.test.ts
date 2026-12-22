@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { neighbor } from "./selection";
+import { neighbor, pick } from "./selection";
 
 test("the step stops at the ends and needs the open entry in the list", () => {
 	expect(neighbor([5, 3, 9], 3, 1)).toBe(9);
@@ -7,4 +7,13 @@ test("the step stops at the ends and needs the open entry in the list", () => {
 	expect(neighbor([5, 3, 9], 9, 1)).toBeNull();
 	expect(neighbor([5, 3, 9], 5, -1)).toBeNull();
 	expect(neighbor([5, 3, 9], 7, -1)).toBeNull();
+});
+
+test("a range takes the new state of the last entry", () => {
+	const ids = [5, 3, 9, 7];
+	expect([...pick(new Set(), ids, 3, null)]).toEqual([3]);
+	expect([...pick(new Set([3]), ids, 7, 3)]).toEqual([3, 9, 7]);
+	expect([...pick(new Set([5, 3, 9, 7]), ids, 5, 9)]).toEqual([7]);
+	// The first entry of the range can be gone after a filter.
+	expect([...pick(new Set(), ids, 9, 1)]).toEqual([9]);
 });

@@ -17,11 +17,11 @@ import { datesAfter, today } from "#lib/dates.ts";
 import {
 	type Backlog,
 	type DbEntry,
-	deleteEntry,
+	deleteEntries,
 	type EntryInput,
 	isEnded,
 	listEntries,
-	updateEntry,
+	updateEntries,
 } from "#lib/db.ts";
 import { duration } from "#lib/motion.ts";
 import { loadWidth } from "#lib/panels.ts";
@@ -47,9 +47,10 @@ let addOpen = $state(false);
 let editOpen = $state(false);
 let deleteOpen = $state(false);
 let deleteEntryOpen = $state(false);
+let entriesToDelete = $state.raw<DbEntry[]>([]);
 let error = $state<string | null>(null);
-// The entry before the last change, and the field that changed.
-let undo = $state<{ previous: DbEntry; field: string } | null>(null);
+// The entries before the last change, and the field that changed.
+let undo = $state<{ previous: DbEntry[]; field: string } | null>(null);
 let undoTimer: ReturnType<typeof setTimeout> | undefined;
 
 const selected = $derived(entries?.find((e) => e.id === selectedId) ?? null);
@@ -97,12 +98,12 @@ function close() {
 	expanded = false;
 }
 
-async function write(entry: DbEntry) {
+async function write(changed: DbEntry[]) {
 	error = null;
-	entries = (entries ?? []).map((e) => (e.id === entry.id ? entry : e));
+	const byId = new Map(changed.map((e) => [e.id, e]));
+	entries = (entries ?? []).map((e) => byId.get(e.id) ?? e);
 	try {
-		const { id, ...input } = entry;
-		await updateEntry(id, input);
+		await updateEntries(changed);
 	} catch (e) {
 		error = `The change was not saved: ${e}`;
 		undo = null;
@@ -110,17 +111,33 @@ async function write(entry: DbEntry) {
 	}
 }
 
-function save(id: number, change: Partial<EntryInput>) {
-	const current = entries?.find((e) => e.id === id);
+function save(ids: number[], change: Partial<EntryInput>) {
 	const field = Object.keys(change)[0] as keyof EntryInput;
-	if (!current || current[field] === change[field]) return;
+	const wanted = new Set(ids);
+	const previous = (entries ?? []).filter(
+		(e) => wanted.has(e.id) && e[field] !== change[field],
+	);
+	if (previous.length === 0) return;
 	// Several changes to one field in a row are one step to undo.
-	const continues = undo?.previous.id === id && undo.field === field;
-	if (!continues) undo = { previous: current, field };
+	const key = (list?: DbEntry[]) => list?.map((e) => e.id).join();
+	const continues =
+		undo?.field === field && key(undo.previous) === key(previous);
+	if (!continues) undo = { previous, field };
 	clearTimeout(undoTimer);
 	undoTimer = setTimeout(() => (undo = null), UNDO_MS);
-	const dates = change.status && datesAfter(current, change.status, today());
-	write({ ...current, ...dates, ...change });
+	write(
+		previous.map((e) => {
+			const dates = change.status && datesAfter(e, change.status, today());
+			// The entries of a group did not all end today, so only the user knows the date.
+			if (dates && ids.length > 1) dates.ended &&= e.ended;
+			return { ...e, ...dates, ...change };
+		}),
+	);
+}
+
+function askToDelete(ids: number[]) {
+	entriesToDelete = (entries ?? []).filter((e) => ids.includes(e.id));
+	deleteEntryOpen = true;
 }
 
 function revert() {
@@ -187,12 +204,19 @@ function revert() {
 				unit={backlog.unit}
 				{selectedId}
 				onSelect={select}
-				onStatus={(id, status) => save(id, { status })}
+				onStatus={(id, status) => save([id], { status })}
 			/>
 		{:else if view === "History"}
 			<History {entries} {selectedId} onSelect={select} />
 		{:else}
-			<AllEntries {entries} unit={backlog.unit} {selectedId} onSelect={select} />
+			<AllEntries
+				{entries}
+				unit={backlog.unit}
+				{selectedId}
+				onSelect={select}
+				onChange={save}
+				onDelete={askToDelete}
+			/>
 		{/if}
 	{/if}
 </main>
@@ -215,8 +239,8 @@ function revert() {
 				entry={selected}
 				unit={backlog.unit}
 				bind:expanded
-				onSave={save}
-				onDelete={() => (deleteEntryOpen = true)}
+				onSave={(id, change) => save([id], change)}
+				onDelete={() => askToDelete([selected.id])}
 				onClose={close}
 			/>
 		{/key}
@@ -239,7 +263,8 @@ function revert() {
 		<p transition:fly={{ y: 80, opacity: 1, duration: duration(150) }} class="rounded-md bg-danger px-4 py-2 text-on-solid shadow-lg">{error}</p>
 	{:else if undo}
 		<p transition:fly={{ y: 80, opacity: 1, duration: duration(150) }} class="flex items-center gap-2 rounded-md bg-text py-1 pr-1 pl-4 text-on-solid shadow-lg">
-			<span class="capitalize">{undo.field === "earlier" ? "runs" : undo.field}</span> saved
+			<span class="capitalize">{undo.field === "earlier" ? "runs" : undo.field}</span>
+			saved{undo.previous.length > 1 ? ` for ${undo.previous.length} entries` : ""}
 			<button type="button" class="btn hover:bg-on-solid/15" onclick={revert}>
 				<UndoIcon />
 				Undo
@@ -258,12 +283,12 @@ function revert() {
 />
 <DeleteEntryDialog
 	bind:open={deleteEntryOpen}
-	entry={selected}
-	onConfirm={async (id) => {
-		await deleteEntry(id);
-		entries = (entries ?? []).filter((e) => e.id !== id);
+	entries={entriesToDelete}
+	onConfirm={async (ids) => {
+		await deleteEntries(ids);
+		entries = (entries ?? []).filter((e) => !ids.includes(e.id));
 		undo = null;
-		close();
+		if (!selected) close();
 	}}
 />
 <BacklogDialog

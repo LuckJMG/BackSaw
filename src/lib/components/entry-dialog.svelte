@@ -1,6 +1,6 @@
 <script lang="ts">
-import CheckIcon from "@lucide/svelte/icons/check";
 import PlusIcon from "@lucide/svelte/icons/plus";
+import Checkbox from "#lib/components/checkbox.svelte";
 import DateField from "#lib/components/date-field.svelte";
 import InterestLabel from "#lib/components/interest-label.svelte";
 import Modal from "#lib/components/modal.svelte";
@@ -157,17 +157,7 @@ async function submit() {
 		{/if}
 		<div class="flex items-center justify-between gap-2">
 			<label class="flex items-center gap-2">
-				<span class="relative flex">
-					<input
-						type="checkbox"
-						class="peer size-4 cursor-pointer appearance-none rounded-sm border border-muted checked:border-text checked:bg-text"
-						bind:checked={bulk}
-					/>
-					<CheckIcon
-						class="pointer-events-none absolute inset-0.5 hidden size-3 text-on-solid peer-checked:block"
-						strokeWidth={3}
-					/>
-				</span>
+				<Checkbox bind:checked={bulk} />
 				Add several
 			</label>
 			<button type="submit" class="btn btn-primary" disabled={submitting}>

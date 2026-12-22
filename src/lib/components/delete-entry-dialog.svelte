@@ -3,24 +3,24 @@ import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 import type { DbEntry } from "#lib/db.ts";
 
 type Props = {
-	entry: DbEntry | null;
+	entries: DbEntry[];
 	open: boolean;
-	onConfirm: (id: number) => void;
+	onConfirm: (ids: number[]) => void;
 };
 
-let { entry, open = $bindable(false), onConfirm }: Props = $props();
+let { entries, open = $bindable(false), onConfirm }: Props = $props();
 </script>
 
 <ConfirmDialog
 	bind:open
-	title="Delete entry?"
+	title={entries.length === 1 ? "Delete entry?" : `Delete ${entries.length} entries?`}
 	confirmLabel="Delete"
-	onConfirm={() => {
-		if (entry) onConfirm(entry.id);
-	}}
+	onConfirm={() => onConfirm(entries.map((entry) => entry.id))}
 >
-	{#if entry}
-		<span class="italic">"{entry.title}"</span> will
-		permanently be removed. <span class="font-bold">This cannot be undone.</span>
+	{#if entries.length === 1}
+		<span class="italic">"{entries[0].title}"</span>
+	{:else}
+		{entries.length} entries
 	{/if}
+	will permanently be removed. <span class="font-bold">This cannot be undone.</span>
 </ConfirmDialog>

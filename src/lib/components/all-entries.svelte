@@ -1,18 +1,28 @@
 <script lang="ts">
 import ArrowDownIcon from "@lucide/svelte/icons/arrow-down";
 import ArrowUpIcon from "@lucide/svelte/icons/arrow-up";
+import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
 import ListFilterIcon from "@lucide/svelte/icons/list-filter";
 import SearchIcon from "@lucide/svelte/icons/search";
+import Trash2Icon from "@lucide/svelte/icons/trash-2";
 import XIcon from "@lucide/svelte/icons/x";
 import { slide } from "svelte/transition";
+import Checkbox from "#lib/components/checkbox.svelte";
 import EntryFilters from "#lib/components/entry-filters.svelte";
 import InterestLabel from "#lib/components/interest-label.svelte";
+import Menu from "#lib/components/menu.svelte";
 import Pagination from "#lib/components/pagination.svelte";
 import RatingChip from "#lib/components/rating-chip.svelte";
 import RunCount from "#lib/components/run-count.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
 import { formatDate } from "#lib/dates.ts";
-import { type DbEntry, isEnded } from "#lib/db.ts";
+import {
+	type DbEntry,
+	ENTRY_INTERESTS,
+	ENTRY_STATUSES,
+	type EntryInput,
+	isEnded,
+} from "#lib/db.ts";
 import {
 	countFilters,
 	type Filters,
@@ -21,7 +31,7 @@ import {
 } from "#lib/filters.ts";
 import { duration } from "#lib/motion.ts";
 import { endedRuns, shownStatus } from "#lib/runs.ts";
-import { followOpen, stepTarget } from "#lib/selection.ts";
+import { followOpen, pick, stepTarget } from "#lib/selection.ts";
 import { nextSort, type Sort, type SortKey, sortEntries } from "#lib/sort.ts";
 
 type Props = {
@@ -29,9 +39,12 @@ type Props = {
 	unit: string | null;
 	selectedId: number | null;
 	onSelect: (id: number) => void;
+	onChange: (ids: number[], change: Partial<EntryInput>) => void;
+	onDelete: (ids: number[]) => void;
 };
 
-let { entries, unit, selectedId, onSelect }: Props = $props();
+let { entries, unit, selectedId, onSelect, onChange, onDelete }: Props =
+	$props();
 
 const PER_PAGE = 20;
 
@@ -92,6 +105,19 @@ const filterCount = $derived(countFilters(filters));
 const lastPage = $derived(Math.max(1, Math.ceil(rows.length / PER_PAGE)));
 const shownPage = $derived(Math.min(page, lastPage));
 
+let picked = $state.raw<ReadonlySet<number>>(new Set());
+let lastPicked: number | null = null;
+// An entry that the filters hide does not change, because the user does not see it.
+const chosen = $derived(
+	rows.filter((entry) => picked.has(entry.id)).map((entry) => entry.id),
+);
+const allChosen = $derived(rows.length > 0 && chosen.length === rows.length);
+
+function clearPicked() {
+	picked = new Set();
+	lastPicked = null;
+}
+
 function setFilters(next: Filters) {
 	filters = next;
 	page = 1;
@@ -101,12 +127,72 @@ function setFilters(next: Filters) {
 <svelte:window
 	onkeydown={(e) => {
 		const next = stepTarget(e, rows.map((entry) => entry.id), selectedId);
+		const closes = e.key === "Escape" && !e.defaultPrevented && selectedId === null;
+		if (closes && !document.querySelector("dialog[open]")) clearPicked();
 		if (next === null) return;
 		page = Math.floor(rows.findIndex((entry) => entry.id === next) / PER_PAGE) + 1;
 		onSelect(next);
 	}}
 />
 
+{#snippet actionLabel(text: string)}
+	{text}
+	<ChevronDownIcon class="hidden @lg:block" />
+{/snippet}
+
+{#if chosen.length > 0}
+	<!-- It takes the place of the search, and stays in sight while the list scrolls. -->
+	<div
+		role="group"
+		aria-label="Selected entries"
+		class="sticky top-0 z-10 -mx-2 -mt-2 flex items-center gap-2 bg-surface p-2"
+	>
+		<button
+			type="button"
+			class="btn btn-ghost w-8 px-0"
+			aria-label="Clear selection"
+			title="Clear selection"
+			onclick={clearPicked}
+		>
+			<XIcon />
+		</button>
+		<span class="mr-auto font-medium whitespace-nowrap tabular-nums" role="status">
+			{chosen.length} selected
+		</span>
+		<Menu
+			label="Status"
+			options={ENTRY_STATUSES}
+			onPick={(status) => onChange(chosen, { status })}
+			triggerProps={{ class: "btn btn-outline" }}
+		>
+			{#snippet render(status)}
+				<StatusLabel {status} />
+			{/snippet}
+			{@render actionLabel("Status")}
+		</Menu>
+		<Menu
+			label="Interest"
+			options={ENTRY_INTERESTS}
+			onPick={(interest) => onChange(chosen, { interest })}
+			triggerProps={{ class: "btn btn-outline" }}
+		>
+			{#snippet render(interest)}
+				<InterestLabel {interest} />
+			{/snippet}
+			{@render actionLabel("Interest")}
+		</Menu>
+		<button
+			type="button"
+			class="btn btn-outline px-2 @lg:px-3"
+			aria-label="Delete"
+			title="Delete"
+			onclick={() => onDelete(chosen)}
+		>
+			<Trash2Icon class="text-danger" />
+			<span class="hidden @lg:inline">Delete</span>
+		</button>
+	</div>
+{:else}
 <div class="mb-2 flex gap-2">
 	<div class="relative flex-1">
 		<SearchIcon class="pointer-events-none absolute top-2 left-2.5 size-4 text-muted" />
@@ -135,6 +221,7 @@ function setFilters(next: Filters) {
 		Filter{filterCount > 0 ? ` (${filterCount})` : ""}
 	</button>
 </div>
+{/if}
 {#if filtersOpen}
 	<div transition:slide={{ duration: duration(150) }}>
 		<EntryFilters {filters} {unit} onChange={setFilters} />
@@ -146,6 +233,19 @@ function setFilters(next: Filters) {
 <table class="w-full whitespace-nowrap">
 	<thead>
 		<tr class="border-b">
+			<th
+				class="w-6 pl-2"
+				onclick={() => {
+					if (allChosen) clearPicked();
+					else picked = new Set(rows.map((entry) => entry.id));
+				}}
+			>
+				<Checkbox
+					checked={allChosen}
+					partial={chosen.length > 0 && !allChosen}
+					label="Select all {rows.length} entries"
+				/>
+			</th>
 			{#each COLUMNS as column (column.key)}
 				{const active = $derived(sort?.key === column.key ? sort : null)}
 				<th
@@ -177,9 +277,34 @@ function setFilters(next: Filters) {
 		{#each rows.slice((shownPage - 1) * PER_PAGE, shownPage * PER_PAGE) as entry (entry.id)}
 			<!-- The title button gives keyboard access to the same action. -->
 			<tr
-				class={["h-10 cursor-pointer", entry.id === selectedId ? "bg-selected" : "hover:bg-hover"]}
+				class={[
+					"group h-10 cursor-pointer",
+					entry.id === selectedId ? "bg-selected" : "hover:bg-hover",
+				]}
 				onclick={() => onSelect(entry.id)}
 			>
+				<td
+					class="pl-2"
+					onmousedown={(e) => {
+						// Shift and a click must not select text.
+						if (e.shiftKey) e.preventDefault();
+					}}
+					onclick={(e) => {
+						e.stopPropagation();
+						const ids = rows.map((row) => row.id);
+						picked = pick(picked, ids, entry.id, e.shiftKey ? lastPicked : null);
+						lastPicked = entry.id;
+					}}
+				>
+					<Checkbox
+						checked={picked.has(entry.id)}
+						label="Select {entry.title}"
+						class={[
+							chosen.length === 0 &&
+								"opacity-0 group-hover:opacity-100 has-focus-visible:opacity-100",
+						]}
+					/>
+				</td>
 				{#each COLUMNS as column (column.key)}
 					<td class={column.class}>
 						{#if column.key === "title"}
@@ -214,7 +339,7 @@ function setFilters(next: Filters) {
 			</tr>
 		{:else}
 			<tr>
-				<td colspan={COLUMNS.length} class="py-16 text-center text-muted">
+				<td colspan={COLUMNS.length + 1} class="py-16 text-center text-muted">
 					{entries.length === 0 ? "This backlog is empty." : "No entry matches."}
 				</td>
 			</tr>

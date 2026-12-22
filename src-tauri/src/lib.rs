@@ -30,8 +30,8 @@ pub fn run() {
             db::delete_backlog,
             db::list_entries,
             db::add_entry,
-            db::update_entry,
-            db::delete_entry,
+            db::update_entries,
+            db::delete_entries,
             db::import_backlogs,
             db::export_backlogs
         ])

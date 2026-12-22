@@ -1,11 +1,10 @@
 <script lang="ts">
 import "../app.css";
 import { applyMotion, loadMotion } from "#lib/motion.ts";
-import { applyTheme, loadTheme } from "#lib/theme.ts";
 
 let { children } = $props();
 
-applyTheme(loadTheme());
+// `app.html` applies the theme before the first paint.
 applyMotion(loadMotion());
 </script>
 

@@ -2,7 +2,7 @@
 
 ## Pending decision
 - Decision: design system, question 3: form of status, interest, and rating (badges for all, or one form for each), and the two ends of the rating gradient (red to green, or orange to teal).
-- Stage: awaiting reasoning. The user asked for the opinion of the agent, who recommended one form for each and orange to teal.
+- Stage: awaiting reasoning. The user asked for the opinion of the agent, who recommended one form for each and red to green, because orange already means high interest and every rating shows its label.
 - Awaited reply: the user's choice on both. Later questions: surfaces and depth, main view.
 
 ## Stack

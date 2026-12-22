@@ -1,6 +1,7 @@
 mod db;
+mod window_size;
 
-use tauri::Manager;
+use tauri::{Manager, RunEvent, WindowEvent};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -22,6 +23,7 @@ pub fn run() {
                     &window.gtk_window()?,
                     None::<&gtk::Widget>,
                 );
+                window_size::restore(window)?;
                 window.show()?;
             }
             Ok(())
@@ -40,6 +42,23 @@ pub fn run() {
             db::import_backlogs,
             db::export_backlogs
         ])
-        .run(context)
-        .expect("error while running tauri application");
+        .build(context)
+        .expect("error while running tauri application")
+        .run(|app, event| {
+            // On macOS, Cmd+Q exits with no request to close the window.
+            let closes = matches!(
+                event,
+                RunEvent::Exit
+                    | RunEvent::WindowEvent {
+                        event: WindowEvent::CloseRequested { .. },
+                        ..
+                    }
+            );
+            if closes {
+                for window in app.webview_windows().values() {
+                    // A lost size is not worth an error while the app closes.
+                    let _ = window_size::save(window);
+                }
+            }
+        });
 }

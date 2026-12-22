@@ -148,6 +148,10 @@ Tabs next to the name of the backlog switch the view. When the list is narrow, "
 - A double click on the edge brings back the first width. With the keyboard, the arrow keys move the edge, and Enter brings back the first width.
 - The app remembers both widths. The sidebar goes from 160 to 400 px, and starts at 208 px. The entry panel goes from 352 to 720 px, and starts at 352 px, because its two columns of fields need that space.
 
+## Window
+
+The app remembers the size of the window, and if it was maximized. The desktop decides the position.
+
 ## Animation
 
 - An animation shows where a thing comes from or where it goes. Do not add one only for decoration.

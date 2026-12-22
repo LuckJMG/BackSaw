@@ -2,6 +2,10 @@
 import PencilIcon from "@lucide/svelte/icons/pencil";
 import PlusIcon from "@lucide/svelte/icons/plus";
 import UndoIcon from "@lucide/svelte/icons/undo-2";
+import {
+	type CloseRequestedEvent,
+	getCurrentWindow,
+} from "@tauri-apps/api/window";
 import { onDestroy, onMount, tick, untrack } from "svelte";
 import { fly } from "svelte/transition";
 import AllEntries from "#lib/components/all-entries.svelte";
@@ -24,20 +28,36 @@ import {
 	listEntries,
 	updateEntries,
 } from "#lib/db.ts";
+import { NO_FILTERS } from "#lib/filters.ts";
+import { refocus, returnFocus } from "#lib/focus.ts";
 import { duration } from "#lib/motion.ts";
 import { loadWidth } from "#lib/panels.ts";
+import { besideGone, titleOf } from "#lib/selection.ts";
 import { MOD, shortcut } from "#lib/shortcuts.ts";
+import type { Sort } from "#lib/sort.ts";
+import { writeQueue } from "#lib/writes.ts";
 
 type Props = {
 	backlog: Backlog;
 	onChanged: (backlog: Backlog) => void;
 	onDeleted: () => void;
+	// Runs if a change was not saved and this view is not there any more to show it.
+	onLost: (backlogId: number, reason: string) => void;
 };
 
-let { backlog, onChanged, onDeleted }: Props = $props();
+let { backlog, onChanged, onDeleted, onLost }: Props = $props();
 
 const VIEWS = ["Up next", "History", "All"] as const;
 const UNDO_MS = 8000;
+const ADDED_MS = 4000;
+// The longest time that a closed window waits for the last save.
+const CLOSE_WAIT_MS = 2000;
+
+// After the view closes, the props can already hold the next backlog.
+const backlogId = untrack(() => backlog.id);
+const queue = writeQueue(updateEntries);
+let destroyed = false;
+let closeWarned = false;
 
 let entries = $state.raw<DbEntry[] | null>(null);
 let view = $state<(typeof VIEWS)[number]>("Up next");
@@ -47,14 +67,25 @@ let panelWidth = $state(loadWidth("entry"));
 let dragging = $state(false);
 let addOpen = $state(false);
 let all = $state<AllEntries>();
+let query = $state("");
+let filters = $state.raw(NO_FILTERS);
+let sort = $state<Sort | null>({ key: "title", desc: false });
+let page = $state(1);
 let editOpen = $state(false);
 let deleteOpen = $state(false);
 let deleteEntryOpen = $state(false);
 let entriesToDelete = $state.raw<DbEntry[]>([]);
+let loadError = $state<string | null>(null);
 let error = $state<string | null>(null);
+let canRetry = $state(false);
+// Fields that lost their value. It is apart from `error`, which goes away after a save.
+let invalid = $state<string | null>(null);
 // The entries before the last change, and the field that changed.
 let undo = $state<{ previous: DbEntry[]; field: string } | null>(null);
 let undoTimer: ReturnType<typeof setTimeout> | undefined;
+// The title of the entry that the user added last.
+let added = $state<string | null>(null);
+let addedTimer: ReturnType<typeof setTimeout> | undefined;
 
 const selected = $derived(entries?.find((e) => e.id === selectedId) ?? null);
 
@@ -63,6 +94,7 @@ const selected = $derived(entries?.find((e) => e.id === selectedId) ?? null);
 const panelOpen = $derived(selected !== null);
 let space: HTMLElement;
 let main: HTMLElement;
+let addButton: HTMLButtonElement;
 let spaceBefore = 0;
 $effect.pre(() => {
 	panelOpen;
@@ -85,14 +117,26 @@ $effect(() => {
 	);
 });
 
-onMount(async () => {
+async function load() {
 	try {
-		entries = await listEntries(backlog.id);
+		entries = await listEntries(backlogId);
+		loadError = null;
 	} catch (e) {
-		error = `The entries did not load. ${e}`;
+		loadError = String(e);
 	}
+}
+
+onMount(load);
+onMount(() => {
+	const listening = getCurrentWindow().onCloseRequested(saveBeforeClose);
+	return () => listening.then((unlisten) => unlisten());
 });
-onDestroy(() => clearTimeout(undoTimer));
+onDestroy(() => {
+	destroyed = true;
+	clearTimeout(undoTimer);
+	clearTimeout(addedTimer);
+	flush();
+});
 
 // A second click on the open entry closes it.
 function select(id: number) {
@@ -100,22 +144,58 @@ function select(id: number) {
 	else selectedId = id;
 }
 
-function close() {
+function close(focusId = selectedId) {
 	selectedId = null;
 	expanded = false;
+	focusRow(focusId);
 }
 
-async function write(changed: DbEntry[]) {
-	error = null;
+// The row can be in a different view or on a different page.
+function focusRow(id: number | null) {
+	refocus(
+		() =>
+			titleOf(id) ??
+			main.querySelector("[data-entry][tabindex='0']") ??
+			addButton,
+	);
+}
+
+function write(changed: DbEntry[]) {
 	const byId = new Map(changed.map((e) => [e.id, e]));
 	entries = (entries ?? []).map((e) => byId.get(e.id) ?? e);
-	try {
-		await updateEntries(changed);
-	} catch (e) {
-		error = `The change was not saved. ${e}`;
-		undo = null;
-		entries = await listEntries(backlog.id);
+	queue.add(changed);
+	flush();
+}
+
+// Sends every change that is not saved yet. Gives false if one of them failed.
+async function flush(): Promise<boolean> {
+	const reason = await queue.flush();
+	if (reason === null) {
+		error = null;
+		closeWarned = false;
+		return true;
 	}
+	if (destroyed) onLost(backlogId, reason);
+	// The list keeps the change, so that the user does not lose the text.
+	error = `The change was not saved. ${reason}`;
+	canRetry = true;
+	undo = null;
+	return false;
+}
+
+async function saveBeforeClose(e: CloseRequestedEvent) {
+	// A blur saves the field that the user edits.
+	(document.activeElement as HTMLElement | null)?.blur();
+	const saved = await Promise.race([
+		flush(),
+		new Promise<boolean>((resolve) =>
+			setTimeout(() => resolve(true), CLOSE_WAIT_MS),
+		),
+	]);
+	// The first time, the user sees the error. The second time, the window closes.
+	if (saved || closeWarned) return;
+	closeWarned = true;
+	e.preventDefault();
 }
 
 function save(ids: number[], change: Partial<EntryInput>) {
@@ -125,6 +205,7 @@ function save(ids: number[], change: Partial<EntryInput>) {
 		(e) => wanted.has(e.id) && e[field] !== change[field],
 	);
 	if (previous.length === 0) return;
+	invalid = null;
 	// Several changes to one field in a row are one step to undo.
 	const key = (list?: DbEntry[]) => list?.map((e) => e.id).join();
 	const continues =
@@ -140,6 +221,24 @@ function save(ids: number[], change: Partial<EntryInput>) {
 			return { ...e, ...dates, ...change };
 		}),
 	);
+}
+
+async function warnInvalid(id: number, fields: string[]) {
+	// The whole view can go away together with the panel.
+	await tick();
+	// A deleted entry has nothing to save.
+	if (!entries?.some((e) => e.id === id)) return;
+	if (destroyed)
+		onLost(
+			backlogId,
+			`The value of the ${fields.join(" and the ")} is not valid.`,
+		);
+	else
+		invalid = fields
+			.map(
+				(name) => `The ${name} was not saved, because its value is not valid.`,
+			)
+			.join(" ");
 }
 
 function askToDelete(ids: number[]) {
@@ -167,7 +266,7 @@ async function search() {
 
 function onkeydown(e: KeyboardEvent) {
 	const pressed = shortcut(e);
-	if (pressed === "Mod+n") addOpen = true;
+	if (pressed === "Mod+n") addOpen = entries !== null;
 	else if (pressed === "Mod+f") search();
 	else if (pressed === "Mod+1") show("Up next");
 	else if (pressed === "Mod+2") show("History");
@@ -222,9 +321,11 @@ function onkeydown(e: KeyboardEvent) {
 		</div>
 		<button
 			type="button"
+			bind:this={addButton}
 			class="btn btn-primary ml-auto px-2 @lg:px-3"
 			aria-label="Add entry"
 			title="Add entry ({MOD}+N)"
+			disabled={!entries}
 			onclick={() => (addOpen = true)}
 		>
 			<PlusIcon />
@@ -253,8 +354,19 @@ function onkeydown(e: KeyboardEvent) {
 				onSelect={select}
 				onChange={save}
 				onDelete={askToDelete}
+				bind:query
+				bind:filters
+				bind:sort
+				bind:page
 			/>
 		{/if}
+	{:else if loadError}
+		<div class="flex flex-col items-center gap-2 py-16 text-center">
+			<h2 class="text-2xl font-semibold">The entries did not load</h2>
+			<p class="max-w-xl text-balance wrap-anywhere whitespace-pre-line text-muted select-text">{loadError}</p>
+			<!-- "Add entry" is the primary button of the view. -->
+			<button type="button" class="btn btn-outline mt-4" onclick={load}>Try again</button>
+		</div>
 	{/if}
 </main>
 </div>
@@ -279,7 +391,8 @@ function onkeydown(e: KeyboardEvent) {
 				bind:expanded
 				onSave={(id, change) => save([id], change)}
 				onDelete={() => askToDelete([selected.id])}
-				onClose={close}
+				onInvalid={warnInvalid}
+				onClose={() => close()}
 			/>
 		{/key}
 	</aside>
@@ -296,9 +409,14 @@ function onkeydown(e: KeyboardEvent) {
 {/if}
 </div>
 
-<div class="fixed bottom-4 left-1/2 z-20 -translate-x-1/2" role="status">
-	{#if undo && !error}
-		<p transition:fly={{ y: 80, opacity: 1, duration: duration(150) }} class="flex items-center gap-2 rounded-md bg-text py-1 pr-1 pl-4 text-on-solid shadow-lg">
+<div class="fixed bottom-4 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-2" role="status">
+	{#if added !== null && !error && !invalid}
+		<p transition:fly={{ y: 80, opacity: 1, duration: duration(150) }} class="rounded-md bg-text px-4 py-2.5 text-on-solid shadow-lg wrap-anywhere">
+			Added "{added}"
+		</p>
+	{/if}
+	{#if undo && !error && !invalid}
+		<p {@attach returnFocus} transition:fly={{ y: 80, opacity: 1, duration: duration(150) }} class="flex items-center gap-2 rounded-md bg-text py-1 pr-1 pl-4 text-on-solid shadow-lg">
 			<span class="capitalize">{undo.field === "earlier" ? "runs" : undo.field}</span>
 			saved{undo.previous.length > 1 ? ` for ${undo.previous.length} entries` : ""}
 			<button type="button" class="btn hover:bg-on-solid/15" title="Undo ({MOD}+Z)" onclick={revert}>
@@ -309,7 +427,21 @@ function onkeydown(e: KeyboardEvent) {
 	{/if}
 </div>
 
-<ErrorMessage bind:message={error} />
+<ErrorMessage
+	bind:message={
+		() => error ?? invalid,
+		() => {
+			if (error) error = null;
+			else invalid = null;
+		}
+	}
+	onRetry={error && canRetry
+		? () => {
+				error = null;
+				flush();
+			}
+		: undefined}
+/>
 
 <EntryDialog
 	bind:open={addOpen}
@@ -317,6 +449,9 @@ function onkeydown(e: KeyboardEvent) {
 	onAdded={(entry) => {
 		entries = [...(entries ?? []), entry];
 		if (view !== "All") view = isEnded(entry.status) ? "History" : "Up next";
+		added = entry.title;
+		clearTimeout(addedTimer);
+		addedTimer = setTimeout(() => (added = null), ADDED_MS);
 	}}
 />
 <ConfirmDialog
@@ -330,11 +465,20 @@ function onkeydown(e: KeyboardEvent) {
 			await deleteEntries(ids);
 		} catch (e) {
 			error = `Nothing was deleted. ${e}`;
+			canRetry = false;
 			return;
 		}
+		const rows = [...main.querySelectorAll<HTMLElement>("[data-entry]")];
+		const beside = besideGone(
+			rows.map((row) => Number(row.dataset.entry)),
+			ids,
+		);
 		entries = (entries ?? []).filter((e) => !ids.includes(e.id));
 		undo = null;
-		if (!selected) close();
+		queue.forget(ids);
+		flush();
+		if (selected) focusRow(beside);
+		else close(beside);
 	}}
 >
 	{#if entriesToDelete.length === 1}
@@ -356,6 +500,6 @@ function onkeydown(e: KeyboardEvent) {
 <DeleteBacklogDialog
 	bind:open={deleteOpen}
 	{backlog}
-	entryCount={entries?.length ?? 0}
+	entryCount={entries?.length ?? null}
 	{onDeleted}
 />

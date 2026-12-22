@@ -5,7 +5,7 @@ import PlusIcon from "@lucide/svelte/icons/plus";
 import RepeatIcon from "@lucide/svelte/icons/repeat";
 import Trash2Icon from "@lucide/svelte/icons/trash-2";
 import XIcon from "@lucide/svelte/icons/x";
-import { onDestroy, untrack } from "svelte";
+import { onDestroy, onMount, untrack } from "svelte";
 import DateField from "#lib/components/date-field.svelte";
 import EarlierRuns from "#lib/components/earlier-runs.svelte";
 import InterestLabel from "#lib/components/interest-label.svelte";
@@ -23,9 +23,15 @@ import {
 	isEnded,
 	RATING_VALUES,
 } from "#lib/db.ts";
+import { refocus } from "#lib/focus.ts";
 import { cancelRun, startAgain } from "#lib/runs.ts";
-import { shortcut } from "#lib/shortcuts.ts";
+import { checkScore } from "#lib/score.ts";
+import { isComposing, shortcut } from "#lib/shortcuts.ts";
 import { reviewToStore } from "#lib/text.ts";
+
+const PAUSE_MS = 800;
+// The longest time that the text stays unsaved while the user types with no pause.
+const MAX_UNSAVED_MS = 5000;
 
 type Props = {
 	entry: DbEntry;
@@ -34,6 +40,8 @@ type Props = {
 	template: string | null;
 	expanded: boolean;
 	onSave: (id: number, change: Partial<EntryInput>) => void;
+	// Runs if the panel goes away while a field has a value that is not valid.
+	onInvalid: (id: number, fields: string[]) => void;
 	onDelete: () => void;
 	onClose: () => void;
 };
@@ -44,6 +52,7 @@ let {
 	template,
 	expanded = $bindable(false),
 	onSave,
+	onInvalid,
 	onDelete,
 	onClose,
 }: Props = $props();
@@ -58,6 +67,25 @@ const hasRating = $derived(
 );
 
 let openRun = $state<number | null>(null);
+let root: HTMLElement;
+let runButtons: HTMLElement;
+// An import can bring a value that is not valid here, and the user did not lose that one.
+const edited = new Set<HTMLInputElement>();
+
+onMount(() => {
+	// The binding can be empty when the panel goes away.
+	const panel = root;
+	return () => {
+		const invalid = [...edited].filter(
+			(input) => panel.contains(input) && !input.validity.valid,
+		);
+		if (invalid.length > 0)
+			onInvalid(
+				id,
+				invalid.map((input) => input.name),
+			);
+	};
+});
 
 // Saves a field when the user leaves it. An invalid value shows the reason and stays unsaved.
 function saveField(
@@ -70,6 +98,14 @@ function saveField(
 // A pause also saves the review, so that a closed window does not lose the text.
 let typing: ReturnType<typeof setTimeout> | undefined;
 let unsaved: string | null = null;
+let unsavedSince = 0;
+function typeReview(text: string) {
+	if (unsaved === null) unsavedSince = Date.now();
+	unsaved = text;
+	clearTimeout(typing);
+	const left = unsavedSince + MAX_UNSAVED_MS - Date.now();
+	typing = setTimeout(saveReview, Math.min(PAUSE_MS, left));
+}
 function saveReview() {
 	clearTimeout(typing);
 	if (unsaved === null) return;
@@ -80,6 +116,8 @@ function saveReview() {
 onDestroy(saveReview);
 
 function onkeydown(e: KeyboardEvent) {
+	// Escape also cancels a text composition.
+	if (isComposing(e)) return;
 	const pressed = shortcut(e);
 	const rating = RATING_VALUES.find((value) => String(value) === pressed);
 	if (hasRating && (rating || pressed === "0"))
@@ -87,15 +125,24 @@ function onkeydown(e: KeyboardEvent) {
 	if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
 	e.preventDefault();
 	// A blur saves the field that the user edits.
-	(document.activeElement as HTMLElement | null)?.blur();
-	if (expanded) expanded = false;
-	else onClose();
+	const active = document.activeElement as HTMLElement | null;
+	active?.blur();
+	if (expanded) {
+		expanded = false;
+		refocus(() => active);
+	} else onClose();
 }
 </script>
 
 <svelte:window {onkeydown} />
 
-<div class="px-6 py-4 font-serif">
+<div
+	bind:this={root}
+	class="px-6 py-4 font-serif"
+	oninput={(e) => {
+		if (e.target instanceof HTMLInputElement) edited.add(e.target);
+	}}
+>
 	<!-- The buttons keep their place when the panel expands. -->
 	<div class="mb-4 -mr-2 flex justify-end gap-1">
 		<button
@@ -126,6 +173,7 @@ function onkeydown(e: KeyboardEvent) {
 		<input
 			class="-mx-2 rounded-md border border-transparent bg-transparent px-2 py-1 text-2xl font-semibold hover:border-border focus:bg-surface"
 			aria-label="Title"
+			name="title"
 			value={entry.title}
 			required
 			pattern=".*\S.*"
@@ -151,9 +199,10 @@ function onkeydown(e: KeyboardEvent) {
 				Score
 				<input
 					class="field font-normal"
+					name="score"
 					type="number"
 					step="any"
-					min="0.01"
+					{@attach checkScore(() => entry.score)}
 					required
 					value={entry.score}
 					onchange={(e) => saveField(e, (input) => ({ score: input.valueAsNumber }))}
@@ -163,6 +212,7 @@ function onkeydown(e: KeyboardEvent) {
 				Duration{unit ? ` (${unit})` : ""}
 				<input
 					class="field font-normal"
+					name="duration"
 					type="number"
 					min="1"
 					required
@@ -198,15 +248,23 @@ function onkeydown(e: KeyboardEvent) {
 			<EarlierRuns
 				runs={entry.earlier}
 				bind:open={openRun}
-				onChange={(earlier) => save({ earlier })}
+				onChange={(earlier) => {
+					save({ earlier });
+					// Without earlier runs, the whole section goes away.
+					if (earlier.length === 0) refocus(() => runButtons?.lastElementChild);
+				}}
 			/>
 		{/if}
-		<div class="grid grid-cols-2 gap-4">
+		<!-- "Start again" and "Cancel run" take the place of each other. -->
+		<div bind:this={runButtons} class="grid grid-cols-2 gap-4">
 			{#if isEnded(entry.status)}
 				<button
 					type="button"
 					class="btn btn-outline px-2"
-					onclick={() => save(startAgain(entry, today()))}
+					onclick={() => {
+						save(startAgain(entry, today()));
+						refocus(() => runButtons?.firstElementChild);
+					}}
 				>
 					<RepeatIcon />
 					Start again
@@ -218,6 +276,7 @@ function onkeydown(e: KeyboardEvent) {
 					onclick={() => {
 						openRun = null;
 						save(cancelRun(entry) ?? {});
+						refocus(() => runButtons?.firstElementChild);
 					}}
 				>
 					<XIcon />
@@ -240,11 +299,7 @@ function onkeydown(e: KeyboardEvent) {
 		<ReviewEditor
 			class={expanded ? "min-h-96 p-4 text-base/relaxed" : "min-h-48"}
 			value={entry.review ?? template ?? ""}
-			onInput={(text) => {
-				unsaved = text;
-				clearTimeout(typing);
-				typing = setTimeout(saveReview, 800);
-			}}
+			onInput={typeReview}
 			onBlur={saveReview}
 		/>
 		<button

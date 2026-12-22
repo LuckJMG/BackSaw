@@ -3,6 +3,7 @@ import CalendarIcon from "@lucide/svelte/icons/calendar";
 import Calendar from "#lib/components/calendar.svelte";
 import Popover from "#lib/components/popover.svelte";
 import { parseDate } from "#lib/dates.ts";
+import { refocus } from "#lib/focus.ts";
 
 type Props = {
 	label: string;
@@ -26,6 +27,7 @@ let {
 const id = $props.id();
 let open = $state(false);
 let input: HTMLInputElement;
+let button: HTMLButtonElement;
 
 function change() {
 	const date = parseDate(input.value);
@@ -47,6 +49,7 @@ function change() {
 			<input
 				bind:this={input}
 				{id}
+				name="{label.toLowerCase()} date"
 				class="field pr-8 font-normal tabular-nums"
 				{placeholder}
 				{disabled}
@@ -56,6 +59,7 @@ function change() {
 				onchange={change}
 			/>
 			<button
+				bind:this={button}
 				type="button"
 				class="btn btn-ghost absolute top-0 right-0 w-8 px-0 -outline-offset-2"
 				aria-label="Open calendar for {label}"
@@ -70,7 +74,10 @@ function change() {
 			{value}
 			onPick={(date) => {
 				// A year or a month can be the final answer, or a step to the day.
-				if (date.length === 10) open = false;
+				if (date.length === 10) {
+					open = false;
+					refocus(() => button);
+				}
 				input.value = date;
 				input.setCustomValidity("");
 				onChange(date);

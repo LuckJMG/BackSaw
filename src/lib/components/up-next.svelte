@@ -1,7 +1,6 @@
 <script lang="ts">
 import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
 import PlayIcon from "@lucide/svelte/icons/play";
-import { tick } from "svelte";
 import { flip } from "svelte/animate";
 import EntryRow from "#lib/components/entry-row.svelte";
 import InterestLabel from "#lib/components/interest-label.svelte";
@@ -9,9 +8,17 @@ import Menu from "#lib/components/menu.svelte";
 import StatusIcon from "#lib/components/status-icon.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
 import { type DbEntry, ENTRY_STATUSES, type EntryStatus } from "#lib/db.ts";
+import { refocus } from "#lib/focus.ts";
 import { duration } from "#lib/motion.ts";
 import { byPriority } from "#lib/priority.ts";
-import { stepTarget } from "#lib/selection.ts";
+import {
+	besideGone,
+	focusedEntry,
+	moveFocus,
+	stepTarget,
+	tabStop,
+	titleOf,
+} from "#lib/selection.ts";
 
 type Props = {
 	entries: DbEntry[];
@@ -33,6 +40,9 @@ const items = $derived([
 	...group("In progress", active),
 	...group("Up next", pending),
 ]);
+const ids = $derived([...active, ...pending].map((entry) => entry.id));
+let focusedId = $state<number | null>(null);
+const stopId = $derived(tabStop(ids, selectedId, focusedId));
 // The row that changes its group passes over the others.
 let movedId = $state<number | null>(null);
 
@@ -48,20 +58,27 @@ function group(title: string, list: DbEntry[]) {
 }
 
 function setStatus(id: number, status: EntryStatus) {
+	const beside = besideGone(ids, [id]);
 	movedId = id;
 	onStatus(id, status);
+	// The used button goes away. The keyboard stays in the row, or goes to the one beside it.
+	refocus(() =>
+		ids.includes(id)
+			? titleOf(id)?.closest("li")?.querySelector("[data-actions] button")
+			: titleOf(beside),
+	);
 }
 </script>
 
 <svelte:window
 	onkeydown={(e) => {
-		const next = stepTarget(e, [...active, ...pending].map((entry) => entry.id), selectedId);
+		const next = stepTarget(e, ids, selectedId);
 		if (next !== null) onSelect(next);
 	}}
 />
 
 {#snippet row(entry: DbEntry, position: number | null)}
-	<EntryRow {entry} selected={entry.id === selectedId} {onSelect}>
+	<EntryRow {entry} selected={entry.id === selectedId} isTabStop={entry.id === stopId} {onSelect}>
 		{#snippet lead()}
 			<!-- Every row has the width of the widest position, and at least of the symbol. -->
 			<span
@@ -83,15 +100,10 @@ function setStatus(id: number, status: EntryStatus) {
 			{#if position}
 				<button
 					type="button"
+					tabindex="-1"
 					class="btn btn-outline bg-surface"
 					aria-label="Start {entry.title}"
-					onclick={async (e) => {
-						const item = e.currentTarget.closest("li");
-						setStatus(entry.id, "active");
-						// This button goes away, and the keyboard must stay in the row.
-						await tick();
-						item?.querySelector<HTMLElement>("[aria-haspopup]")?.focus({ preventScroll: true });
-					}}
+					onclick={() => setStatus(entry.id, "active")}
 				>
 					<PlayIcon />
 					Start
@@ -102,7 +114,7 @@ function setStatus(id: number, status: EntryStatus) {
 					value={entry.status}
 					options={ENTRY_STATUSES}
 					onPick={(status) => setStatus(entry.id, status)}
-					triggerProps={{ class: "btn btn-outline bg-surface", "aria-label": `Status of ${entry.title}` }}
+					triggerProps={{ tabindex: -1, class: "btn btn-outline bg-surface", "aria-label": `Status of ${entry.title}` }}
 				>
 					{#snippet render(status)}
 						<StatusLabel {status} />
@@ -123,7 +135,12 @@ function setStatus(id: number, status: EntryStatus) {
 
 {#if items.length > 0}
 	<!-- One list, so that a row moves from one group to the other. -->
-	<ul class="-mx-2">
+	<!-- svelte-ignore a11y_no_noninteractive_element_interactions (keys come from the buttons) -->
+	<ul
+		class="-mx-2"
+		onfocusin={(e) => (focusedId = focusedEntry(e))}
+		onkeydown={(e) => moveFocus(e, ids, selectedId)}
+	>
 		{#each items as item (item.key)}
 			<li
 				animate:flip={{ duration: duration(200) }}

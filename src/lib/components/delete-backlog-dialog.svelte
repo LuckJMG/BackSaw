@@ -5,7 +5,8 @@ import { type Backlog, deleteBacklog } from "#lib/db.ts";
 type Props = {
 	open: boolean;
 	backlog: Backlog;
-	entryCount: number;
+	// Null if the entries did not load.
+	entryCount: number | null;
 	onDeleted: () => void;
 };
 
@@ -63,7 +64,8 @@ async function confirm() {
 		<div class="grid gap-1.5">
 			<h2 id="{id}-title" class="text-lg font-medium">Delete "{backlog.name}"?</h2>
 			<p id="{id}-description" class="text-sm text-muted">
-				The backlog and its {entryCount}
+				The backlog and
+				{entryCount === null ? "all its" : `its ${entryCount}`}
 				{entryCount === 1 ? "entry" : "entries"} will be permanently removed.
 				<span class="font-bold">This cannot be undone.</span>
 			</p>

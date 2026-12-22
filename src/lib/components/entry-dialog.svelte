@@ -1,5 +1,25 @@
+<script module lang="ts">
+import type { EntryInterest, EntryRating, EntryStatus } from "#lib/db.ts";
+
+const EMPTY = {
+	title: "",
+	status: "pending" as EntryStatus,
+	interest: "neutral" as EntryInterest,
+	score: null as number | null,
+	duration: null as number | null,
+	rating: null as EntryRating | null,
+	// Null until the user writes.
+	review: null as string | null,
+	ended: null as string | null,
+};
+
+// The drafts of the backlogs that are not open. They last until the app closes.
+const drafts = new Map<number, typeof EMPTY>();
+</script>
+
 <script lang="ts">
 import PlusIcon from "@lucide/svelte/icons/plus";
+import { onDestroy, untrack } from "svelte";
 import Checkbox from "#lib/components/checkbox.svelte";
 import DateField from "#lib/components/date-field.svelte";
 import InterestLabel from "#lib/components/interest-label.svelte";
@@ -15,11 +35,10 @@ import {
 	type DbEntry,
 	ENTRY_INTERESTS,
 	ENTRY_STATUSES,
-	type EntryInterest,
-	type EntryRating,
-	type EntryStatus,
 	isEnded,
 } from "#lib/db.ts";
+import { refocus } from "#lib/focus.ts";
+import { checkScore } from "#lib/score.ts";
 import { reviewToStore } from "#lib/text.ts";
 
 type Props = {
@@ -30,29 +49,38 @@ type Props = {
 
 let { backlog, open = $bindable(false), onAdded }: Props = $props();
 
-const EMPTY = {
-	title: "",
-	status: "pending" as EntryStatus,
-	interest: "neutral" as EntryInterest,
-	score: null as number | null,
-	duration: null as number | null,
-	rating: null as EntryRating | null,
-	// Null until the user writes.
-	review: null as string | null,
-	ended: null as string | null,
-};
-
 const id = $props.id();
-let form = $state({ ...EMPTY });
+// After the dialog goes away, the props can already hold the next backlog.
+const backlogId = untrack(() => backlog.id);
+let form = $state(drafts.get(backlogId) ?? { ...EMPTY });
+// The form without changes of the user. A form that differs from it is a draft.
+let start = { ...EMPTY };
+let hasOldDraft = $state(false);
 let bulk = $state(false);
 let error = $state<string | null>(null);
 let submitting = $state(false);
 let titleInput: HTMLInputElement;
 
+const isDraft = () => JSON.stringify(form) !== JSON.stringify(start);
+
+function reset() {
+	form = { ...EMPTY };
+	start = { ...EMPTY };
+	hasOldDraft = false;
+}
+
+onDestroy(() => {
+	if (isDraft()) drafts.set(backlogId, $state.snapshot(form));
+	else drafts.delete(backlogId);
+});
+
 $effect(() => {
 	if (!open) return;
-	form = { ...EMPTY };
 	error = null;
+	untrack(() => {
+		if (isDraft()) hasOldDraft = true;
+		else reset();
+	});
 });
 
 async function submit() {
@@ -63,6 +91,7 @@ async function submit() {
 		const entry = await addEntry(backlog.id, {
 			...form,
 			title: form.title.trim(),
+			rating: form.status === "pending" ? null : form.rating,
 			score: form.score,
 			duration: form.duration,
 			review:
@@ -81,8 +110,11 @@ async function submit() {
 			form.rating = null;
 			form.review = null;
 			form.ended = null;
+			hasOldDraft = false;
 			titleInput.focus();
 		} else open = false;
+		// The next opening resets the form, because the dialog is still visible now.
+		start = $state.snapshot(form);
 	} catch (e) {
 		error = String(e);
 	} finally {
@@ -130,7 +162,7 @@ async function submit() {
 					name="score"
 					type="number"
 					step="any"
-					min="0.01"
+					{@attach checkScore(() => form.score)}
 					required
 					bind:value={form.score}
 				/>
@@ -150,11 +182,21 @@ async function submit() {
 				<DateField label="Ended" value={form.ended} onChange={(ended) => (form.ended = ended)} />
 			{/if}
 		</div>
-		{#if bulk}
+		<!-- A value that the entry gets stays in sight. -->
+		{#if form.status !== "pending" && (bulk || form.rating !== null)}
 			<div>
 				<p class="font-medium" aria-hidden="true">Rating</p>
-				<RatingBar value={form.rating} onChange={(rating) => (form.rating = rating)} />
+				<RatingBar
+					value={form.rating}
+					onChange={(rating) => {
+						form.rating = rating;
+						// Without a rating, the bar can go away.
+						refocus(() => titleInput);
+					}}
+				/>
 			</div>
+		{/if}
+		{#if bulk || form.review !== null}
 			<ReviewEditor class="min-h-24" value={form.review ?? backlog.template ?? ""} onInput={(text) => (form.review = text)} />
 		{/if}
 		{#if error}
@@ -165,6 +207,18 @@ async function submit() {
 				<Checkbox bind:checked={bulk} />
 				Add several
 			</label>
+			{#if hasOldDraft}
+				<button
+					type="button"
+					class="btn btn-ghost ml-auto"
+					onclick={() => {
+						reset();
+						titleInput.focus();
+					}}
+				>
+					Discard draft
+				</button>
+			{/if}
 			<button type="submit" class="btn btn-primary" disabled={submitting}>
 				<PlusIcon />
 				{bulk ? "Add and continue" : "Add entry"}

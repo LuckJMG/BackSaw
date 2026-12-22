@@ -8,6 +8,7 @@ import Select from "#lib/components/select.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
 import { formatDate } from "#lib/dates.ts";
 import { RUN_STATUSES, type Run } from "#lib/db.ts";
+import { refocus } from "#lib/focus.ts";
 import { duration } from "#lib/motion.ts";
 
 type Props = {
@@ -19,6 +20,8 @@ type Props = {
 
 let { runs, open = $bindable(), onChange }: Props = $props();
 
+let list: HTMLElement;
+
 function period({ started, ended }: Run): string {
 	if (!started && !ended) return "No dates";
 	if (started === ended && started) return formatDate(started);
@@ -28,7 +31,7 @@ function period({ started, ended }: Run): string {
 
 <section>
 	<h3 class="mb-1 font-medium">Earlier runs</h3>
-	<ul class="-mx-2 divide-y divide-line">
+	<ul bind:this={list} class="-mx-2 divide-y divide-line">
 		{#each runs as run, i (i)}
 			{const change = (part: Partial<Run>) =>
 				onChange(runs.with(i, { ...run, ...part }))}
@@ -80,8 +83,11 @@ function period({ started, ended }: Run): string {
 							type="button"
 							class="btn btn-ghost -ml-3 self-start text-danger hover:text-danger"
 							onclick={() => {
+								// The next run moves to this position.
+								const beside = Math.min(i, runs.length - 2);
 								open = null;
 								onChange(runs.toSpliced(i, 1));
+								refocus(() => list?.children[beside]?.querySelector("button"));
 							}}
 						>
 							<Trash2Icon />

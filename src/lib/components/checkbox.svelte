@@ -9,6 +9,7 @@ type Props = {
 	partial?: boolean;
 	// Only for a checkbox without a text next to it.
 	label?: string;
+	tabindex?: number;
 	class?: ClassValue;
 };
 
@@ -16,6 +17,7 @@ let {
 	checked = $bindable(),
 	partial = false,
 	label,
+	tabindex,
 	class: className,
 }: Props = $props();
 </script>
@@ -25,6 +27,7 @@ let {
 		type="checkbox"
 		class="peer size-4 cursor-pointer appearance-none rounded-sm border border-muted bg-surface checked:border-text checked:bg-text indeterminate:border-text indeterminate:bg-text"
 		aria-label={label}
+		{tabindex}
 		indeterminate={partial}
 		bind:checked
 	/>

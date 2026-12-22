@@ -2,6 +2,7 @@
 import ChevronLeftIcon from "@lucide/svelte/icons/chevron-left";
 import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
 import MoreHorizontalIcon from "@lucide/svelte/icons/more-horizontal";
+import { refocus } from "#lib/focus.ts";
 import { pageItems } from "#lib/pagination.ts";
 
 type Props = {
@@ -10,6 +11,14 @@ type Props = {
 };
 
 let { totalPages, page = $bindable(1) }: Props = $props();
+
+let nav: HTMLElement;
+
+// At the first or the last page, the pressed button becomes disabled.
+function step(change: number) {
+	page += change;
+	refocus(() => nav.querySelector("[aria-current=page]"));
+}
 
 // Arrow, Home and End keys move the focus between the buttons.
 function moveFocus(e: KeyboardEvent & { currentTarget: HTMLElement }) {
@@ -28,7 +37,7 @@ function moveFocus(e: KeyboardEvent & { currentTarget: HTMLElement }) {
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions (keys come from the buttons) -->
-<nav aria-label="pagination" class="mx-auto mt-4 flex w-full justify-center" onkeydown={moveFocus}>
+<nav bind:this={nav} aria-label="pagination" class="mx-auto mt-4 flex w-full justify-center" onkeydown={moveFocus}>
 	<ul class="flex items-center gap-1">
 		<li>
 			<button
@@ -36,7 +45,7 @@ function moveFocus(e: KeyboardEvent & { currentTarget: HTMLElement }) {
 				class="btn btn-ghost pl-2"
 				aria-label="Go to previous page"
 				disabled={page <= 1}
-				onclick={() => page--}
+				onclick={() => step(-1)}
 			>
 				<ChevronLeftIcon />
 				<span class="hidden sm:block">Previous</span>
@@ -67,7 +76,7 @@ function moveFocus(e: KeyboardEvent & { currentTarget: HTMLElement }) {
 				class="btn btn-ghost pr-2"
 				aria-label="Go to next page"
 				disabled={page >= totalPages}
-				onclick={() => page++}
+				onclick={() => step(1)}
 			>
 				<span class="hidden sm:block">Next</span>
 				<ChevronRightIcon />

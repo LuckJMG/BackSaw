@@ -125,6 +125,7 @@ Tabs next to the name of the backlog switch the view. When the list is narrow, "
 - In All, a checkbox appears in the row under the pointer. With Shift, a click selects all the rows from the last one. The checkbox of the column titles selects every entry that the filters show, on all pages.
 - While entries are selected, a bar with their number and the actions takes the place of the search, and stays at the top while the list scrolls. The actions are the status, the interest, and the delete, because the other fields belong to one entry. Escape clears the selection.
 - A status that changes for several entries leaves an unknown end date empty.
+- All keeps its search, filters, order, and page while the user visits a different tab.
 
 ## An open entry
 
@@ -139,8 +140,15 @@ Tabs next to the name of the backlog switch the view. When the list is narrow, "
 - A replay stays in the same entry, with one review that the user updates. "Start again" starts a new run, and "Cancel run" goes back to the last one. With only one run, the panel does not mention runs.
 - The earlier runs go below the fields of the current run. Each row has the status, the dates, and the rating of that time. A click opens its fields.
 - Each edit saves on its own. A message with an Undo button appears for 8 seconds.
+- A review saves after a pause of 0.8 seconds, and at least every 5 seconds while the user types. If the user closes the window, the app saves the last changes first.
 - The user can expand the panel to the full main area for deep edits, such as the review.
-- A new entry uses a dialog, because it has only short values.
+- A new entry uses a dialog, because it has only short values. After the dialog adds it, a message with its title appears for 4 seconds.
+- A pending entry has no rating, because the user did not try it yet. If it has an earlier run, it can have one.
+
+## Drafts
+
+- If the user closes the dialog of an entry or a backlog without saving, the dialog keeps the text as a draft. Each backlog has its own drafts, and they last until the app closes.
+- A dialog that opens with a draft shows a "Discard draft" button, which brings back the first values.
 
 ## Width of the panels
 
@@ -152,8 +160,13 @@ Tabs next to the name of the backlog switch the view. When the list is narrow, "
 
 - An error says what happened. If the user can solve it, it then says how. Use short sentences and no codes. Show the text of the system only if the app does not know the cause.
 - In a dialog or a form, the error is next to the action, in `danger`. Otherwise, it is a message at the bottom that stays until the user closes it.
+- If a change does not save, the screen keeps it, and the message has a "Try again" button. If the user closes the window, it stays open the first time to show the error. The second time, it closes.
+- If the user leaves a field with a value that is not valid, the field shows the reason. If the panel then closes, a message says which field did not save.
+- If a link does not open, the error is below the review.
 - If the backlogs do not load, the error takes the whole window, with the path of the data file and a "Try again" button.
+- If the entries of a backlog do not load, the error takes the place of the list, with a "Try again" button.
 - An import error names the entry with the problem, and says that nothing changed.
+- After an export, Settings stays open and says the name of the file.
 
 ## Window
 
@@ -206,6 +219,9 @@ The app follows the theme of the system by default. The user can select system, 
 - A shortcut is only for an action that the user does often. The tooltip of a button shows its keys. The key `?` and a button in Settings open the full list.
 - The list groups the shortcuts by the place where they work. Each key has a border and the background `app`, with corners of 4 px.
 - A key without Ctrl does nothing to an entry while the user writes in a field. A single letter is never a shortcut, because it is easy to press by mistake.
+- A list is one stop for Tab. The up and down arrow keys, Home, and End move between its rows, and the left and right arrow keys move between the buttons of a row. With an open entry in the list, up and down open the next one instead.
+- If an action takes away the element with the focus, the focus goes to the nearest place that makes sense, such as the row of the closed entry or the row beside a deleted one. After a message goes away, the focus returns to the place that it came from.
+- While the user composes text with an input method, such as a Japanese one, Escape cancels only the composition.
 - The keys 1 to 7 rate the open entry, and 0 removes the rating, only if it shows its rating.
 - Delete always asks first. If entries are selected in All, it deletes them and not the open one.
 

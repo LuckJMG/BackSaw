@@ -9,6 +9,8 @@ type Props = {
 	entry: DbEntry;
 	runCount?: number;
 	selected: boolean;
+	// Tab reaches only one row of a list.
+	isTabStop: boolean;
 	onSelect: (id: number) => void;
 	// What goes before the title: a symbol or a position.
 	lead?: Snippet;
@@ -19,6 +21,7 @@ let {
 	entry,
 	runCount = 0,
 	selected,
+	isTabStop,
 	onSelect,
 	lead,
 	children,
@@ -39,7 +42,8 @@ let {
 		<button
 			type="button"
 			class="flex w-full scroll-my-12 gap-2 text-left font-medium after:absolute after:inset-0"
-			data-entry
+			data-entry={entry.id}
+			tabindex={isTabStop ? 0 : -1}
 			{@attach followOpen(() => selected)}
 			aria-pressed={selected}
 			onclick={() => onSelect(entry.id)}

@@ -136,6 +136,6 @@ export async function importBacklogs(json: string): Promise<Backlog[]> {
 	return invoke<Backlog[]>("import_backlogs", { json });
 }
 
-export async function exportBacklogs(): Promise<string> {
-	return invoke<string>("export_backlogs");
+export async function exportBacklogs(path: string): Promise<void> {
+	await invoke("export_backlogs", { path });
 }

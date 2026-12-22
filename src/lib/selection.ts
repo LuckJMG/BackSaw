@@ -26,6 +26,71 @@ export function neighbor(
 	return index < 0 ? null : (ids[index + step] ?? null);
 }
 
+// The only row that Tab reaches: the open one, the last one with the focus, or the first.
+export function tabStop(
+	ids: number[],
+	openId: number | null,
+	focusedId: number | null,
+): number | null {
+	const stop = [openId, focusedId].find(
+		(id) => id !== null && ids.includes(id),
+	);
+	return stop ?? ids[0] ?? null;
+}
+
+// The row that takes the place of the ones that go away: the next one, or the previous one.
+export function besideGone(ids: number[], gone: number[]): number | null {
+	const first = ids.findIndex((id) => gone.includes(id));
+	if (first < 0) return null;
+	const stays = (id: number) => !gone.includes(id);
+	return ids.slice(first).find(stays) ?? ids[first - 1] ?? null;
+}
+
+export const titleOf = (id: number | null) =>
+	document.querySelector<HTMLElement>(`[data-entry="${id}"]`);
+
+const rowOf = (target: EventTarget | null) =>
+	(target as Element).closest("li, tr");
+
+// The entry of the row that holds the focus.
+export function focusedEntry(e: FocusEvent): number {
+	const title = rowOf(e.target)?.querySelector<HTMLElement>("[data-entry]");
+	return Number(title?.dataset.entry);
+}
+
+// Up, down, Home, and End move the focus between the rows, and left and right inside one.
+export function moveFocus(
+	e: KeyboardEvent & { currentTarget: HTMLElement },
+	ids: number[],
+	openId: number | null,
+) {
+	if (e.defaultPrevented) return;
+	if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+	const row = rowOf(e.target);
+	if (!row || (e.target as Element).closest("[data-popover]")) return;
+	const controls = [
+		...row.querySelectorAll<HTMLElement>("button, input"),
+	].filter((control) => !control.closest("[data-popover]"));
+	const titles = [
+		...e.currentTarget.querySelectorAll<HTMLElement>("[data-entry]"),
+	];
+	const control = controls.indexOf(e.target as HTMLElement);
+	const title = titles.findIndex((each) => row.contains(each));
+	const inside = { ArrowLeft: control - 1, ArrowRight: control + 1 }[e.key];
+	const between = {
+		ArrowUp: title - 1,
+		ArrowDown: title + 1,
+		Home: 0,
+		End: titles.length - 1,
+	}[e.key];
+	if (inside !== undefined) controls[inside]?.focus();
+	// With the open entry in the list, `stepTarget` handles these keys.
+	else if (between !== undefined && !(openId !== null && ids.includes(openId)))
+		titles[between]?.focus();
+	else return;
+	e.preventDefault();
+}
+
 // Keeps the open entry in sight. The focus follows only if it was in the list.
 export function followOpen(isOpen: () => boolean) {
 	return (node: HTMLElement) => {

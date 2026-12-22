@@ -158,6 +158,11 @@ function toggleSidebar() {
 				onDeleted={() => {
 					backlogs = (backlogs ?? []).filter((x) => x.id !== selected.id);
 				}}
+				onLost={(id, reason) => {
+					// After a delete or an import, the change has no backlog any more.
+					const lost = backlogs?.find((b) => b.id === id);
+					if (lost) error = `The last change in "${lost.name}" was not saved. ${reason}`;
+				}}
 			/>
 		{/key}
 	{:else if backlogs}

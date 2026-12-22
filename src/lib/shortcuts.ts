@@ -30,7 +30,15 @@ export const SHORTCUTS: {
 		actions: [
 			["Bold", `${MOD}+B`],
 			["Italic", `${MOD}+I`],
-			["Open a link", `${MOD}+Click`],
+			["Open a link", `${MOD}+Click ${MOD}+Enter`],
+		],
+	},
+	{
+		title: "List of entries",
+		actions: [
+			["Go up or down the list", "↑ ↓"],
+			["Go to the first or last row", "Home End"],
+			["Go to the buttons of a row", "← →"],
 		],
 	},
 	{
@@ -63,11 +71,18 @@ export function keyName(e: Keys, isMac = IS_MAC): string | null {
 	const [mod, other] = isMac ? [e.metaKey, e.ctrlKey] : [e.ctrlKey, e.metaKey];
 	// Most keyboards need Shift for this one.
 	if (e.key === "?" && !mod && !other) return "?";
-	if (other || e.altKey || e.shiftKey) return null;
+	if (other || e.altKey) return null;
+	// The digits need Shift on some keyboards, such as AZERTY.
+	if (e.shiftKey && !/^\d$/.test(e.key)) return null;
 	if (mod) return `Mod+${e.key.toLowerCase()}`;
 	// A Mac laptop has no Delete key, and its key with that name is Backspace.
 	return isMac && e.key === "Backspace" ? "Delete" : e.key;
 }
+
+// The key belongs to the text composition of an input method, such as a Japanese one.
+// WebKit can report the last key of a composition only as 229.
+export const isComposing = (e: KeyboardEvent) =>
+	e.isComposing || e.keyCode === 229;
 
 const TEXT_FIELDS =
 	"input:not([type=checkbox], [type=radio]), textarea, [contenteditable=true], [data-popover]";

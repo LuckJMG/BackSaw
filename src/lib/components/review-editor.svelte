@@ -29,6 +29,16 @@ let parent: HTMLElement;
 let view: EditorView | undefined;
 // While the user holds Ctrl or Cmd, a click opens a link.
 let linkKeyHeld = $state(false);
+let linkError = $state<string | null>(null);
+
+async function openLink(address: string) {
+	linkError = null;
+	try {
+		await openUrl(address);
+	} catch (e) {
+		linkError = `The link did not open. ${e}`;
+	}
+}
 
 const isLinkKey = (e: KeyboardEvent) => e.key === "Control" || e.key === "Meta";
 
@@ -58,7 +68,7 @@ onMount(() => {
 					key: "Mod-Enter",
 					run: ({ state }) => {
 						const address = addressAtCursor(state);
-						if (address) openUrl(address);
+						if (address) openLink(address);
 						return address !== null;
 					},
 				},
@@ -75,8 +85,9 @@ onMount(() => {
 				const isOutside = update.transactions.some((t) =>
 					t.annotation(fromOutside),
 				);
-				if (update.docChanged && !isOutside)
-					onInput(update.state.doc.toString());
+				if (!update.docChanged) return;
+				linkError = null;
+				if (!isOutside) onInput(update.state.doc.toString());
 			}),
 			EditorView.domEventHandlers({
 				blur: () => onBlur?.(),
@@ -88,7 +99,7 @@ onMount(() => {
 					if (e.button !== 0 || !(e.ctrlKey || e.metaKey) || !link)
 						return false;
 					e.preventDefault();
-					openUrl(link.dataset.address ?? "");
+					openLink(link.dataset.address ?? "");
 					return true;
 				},
 			}),
@@ -133,4 +144,7 @@ $effect(() => {
 			className,
 		]}
 	></div>
+	{#if linkError}
+		<p role="alert" class="text-danger select-text wrap-anywhere">{linkError}</p>
+	{/if}
 </div>

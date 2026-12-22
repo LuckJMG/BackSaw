@@ -2,7 +2,11 @@ use rusqlite::{params, Connection, ErrorCode};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 use std::sync::Mutex;
+use std::time::Duration;
 use tauri::{AppHandle, Manager, State};
+
+// Short, because the window does not respond while it waits.
+const BUSY_TIMEOUT: Duration = Duration::from_millis(500);
 
 pub struct Db(pub Mutex<Connection>);
 
@@ -280,6 +284,10 @@ fn open_file(file: &Path) -> Result<Connection, String> {
             .map_err(|e| format!("BackSaw cannot make the folder for its data: {e}."))?;
     }
     let conn = Connection::open(file).map_err(sql_err)?;
+    conn.busy_timeout(BUSY_TIMEOUT).map_err(sql_err)?;
+    // The lock stays until the app closes, because a second window would overwrite the changes of this one.
+    conn.execute_batch("PRAGMA locking_mode = EXCLUSIVE; BEGIN EXCLUSIVE; COMMIT;")
+        .map_err(sql_err)?;
     init(&conn)?;
     Ok(conn)
 }
@@ -456,6 +464,20 @@ fn export(conn: &Connection) -> Result<String, String> {
     serde_json::to_string_pretty(&FileEnvelope { backlogs }).map_err(|e| e.to_string())
 }
 
+// A write empties the file first, so a failed one must not touch the previous copy.
+fn write_export(file: &Path, json: &str) -> Result<(), String> {
+    // A link stays a link, and its target changes.
+    let target = file.canonicalize().unwrap_or_else(|_| file.to_path_buf());
+    let mut temporary = target.clone().into_os_string();
+    temporary.push(".tmp");
+    std::fs::write(&temporary, json)
+        .and_then(|()| std::fs::rename(&temporary, &target))
+        .map_err(|_| {
+            let _ = std::fs::remove_file(&temporary);
+            "Make sure that you can change files in that folder and that the disk has space, or choose a different folder.".to_string()
+        })
+}
+
 // It opens the file here and not at the start of the app, so that the window can show an error.
 #[tauri::command]
 pub fn init_db(app: AppHandle) -> Result<(), String> {
@@ -520,8 +542,9 @@ pub fn import_backlogs(db: State<'_, Db>, json: String) -> Result<Vec<Backlog>, 
 }
 
 #[tauri::command]
-pub fn export_backlogs(db: State<'_, Db>) -> Result<String, String> {
-    export(&*db.0.lock().map_err(|e| e.to_string())?)
+pub fn export_backlogs(db: State<'_, Db>, path: String) -> Result<(), String> {
+    let json = export(&*db.0.lock().map_err(|e| e.to_string())?)?;
+    write_export(Path::new(&path), &json)
 }
 
 #[cfg(test)]
@@ -824,6 +847,43 @@ mod tests {
         );
         let missing = import(&mut c, r#"{"games":[]}"#).err().unwrap();
         assert!(missing.contains("missing field `backlogs`"), "{missing}");
+    }
+
+    #[test]
+    fn a_failed_export_keeps_the_previous_copy() {
+        let dir = std::env::temp_dir().join(format!("backsaw-export-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("backsaw.json");
+        write_export(&file, "old").unwrap();
+        // A folder in the place of the temporary file makes the write fail.
+        std::fs::create_dir(dir.join("backsaw.json.tmp")).unwrap();
+        assert!(write_export(&file, "new").is_err());
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "old");
+        std::fs::remove_dir(dir.join("backsaw.json.tmp")).unwrap();
+        write_export(&file, "new").unwrap();
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "new");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_second_window_cannot_open_the_data_file() {
+        let dir = std::env::temp_dir().join(format!("backsaw-lock-test-{}", std::process::id()));
+        let file = dir.join("backsaw.db");
+        let first = open_file(&file).unwrap();
+        assert!(open_file(&file)
+            .err()
+            .unwrap()
+            .contains("A different program uses the data file"));
+
+        add_backlog_named(&first, "Games");
+        assert!(open_file(&file).is_err());
+
+        drop(first);
+        assert_eq!(
+            list_all_backlogs(&open_file(&file).unwrap()).unwrap().len(),
+            1
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

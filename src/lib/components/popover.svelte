@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
+import { isComposing } from "#lib/shortcuts.ts";
 
 type Props = {
 	open: boolean;
@@ -71,7 +72,7 @@ function place(node: HTMLElement) {
 	class="relative"
 	role="presentation"
 	onkeydown={(e) => {
-		if (!open || e.key !== "Escape") return;
+		if (!open || e.key !== "Escape" || isComposing(e)) return;
 		// Escape closes only this, not the panel or the dialog around it.
 		e.preventDefault();
 		e.stopPropagation();

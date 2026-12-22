@@ -1,8 +1,21 @@
+<script module lang="ts">
+import type { BacklogIconName } from "#lib/components/backlog-icon.svelte";
+
+// The drafts of the backlogs that are not open. They last until the app closes.
+type Form = {
+	name: string;
+	unit: string;
+	icon: BacklogIconName | "";
+	template: string;
+};
+const drafts = new Map<number | undefined, Form>();
+</script>
+
 <script lang="ts">
 import Trash2Icon from "@lucide/svelte/icons/trash-2";
+import { onDestroy, untrack } from "svelte";
 import BacklogIcon, {
 	BACKLOG_ICONS,
-	type BacklogIconName,
 } from "#lib/components/backlog-icon.svelte";
 import Modal from "#lib/components/modal.svelte";
 import OptionGroup from "#lib/components/option-group.svelte";
@@ -28,36 +41,60 @@ let {
 const ICON_OPTIONS = ["", ...BACKLOG_ICONS] as const;
 
 const id = $props.id();
-let name = $state("");
-let unit = $state("");
-let icon = $state<BacklogIconName | "">("");
-let template = $state("");
+// After the dialog goes away, the props can already hold the next backlog.
+const backlogId = untrack(() => backlog?.id);
+const stored = (): Form => ({
+	name: backlog?.name ?? "",
+	unit: backlog?.unit ?? "",
+	icon: BACKLOG_ICONS.find((i) => i === backlog?.icon) ?? "",
+	template: backlog?.template ?? "",
+});
+let form = $state(drafts.get(backlogId) ?? stored());
+// The form without changes of the user. A form that differs from it is a draft.
+let start = stored();
+let hasOldDraft = $state(false);
+let nameInput: HTMLInputElement;
 let error = $state<string | null>(null);
 let submitting = $state(false);
 
+const isDraft = () => JSON.stringify(form) !== JSON.stringify(start);
+
+function reset() {
+	form = stored();
+	start = stored();
+	hasOldDraft = false;
+}
+
+onDestroy(() => {
+	if (isDraft()) drafts.set(backlogId, $state.snapshot(form));
+	else drafts.delete(backlogId);
+});
+
 $effect(() => {
 	if (!open) return;
-	name = backlog?.name ?? "";
-	unit = backlog?.unit ?? "";
-	icon = BACKLOG_ICONS.find((i) => i === backlog?.icon) ?? "";
-	template = backlog?.template ?? "";
 	error = null;
+	untrack(() => {
+		if (isDraft()) hasOldDraft = true;
+		else reset();
+	});
 });
 
 async function submit() {
 	submitting = true;
 	error = null;
 	const input = {
-		name: name.trim(),
-		unit: unit.trim() || null,
-		icon: icon || null,
-		template: template.trim() || null,
+		name: form.name.trim(),
+		unit: form.unit.trim() || null,
+		icon: form.icon || null,
+		template: form.template.trim() || null,
 	};
 	try {
 		const saved = backlog
 			? await updateBacklog(backlog.id, input)
 			: await addBacklog(input);
 		open = false;
+		// The next opening resets the form, because the dialog is still visible now.
+		start = $state.snapshot(form);
 		onSubmitted(saved);
 	} catch (e) {
 		error = String(e);
@@ -83,7 +120,8 @@ async function submit() {
 			<input
 				id="{id}-name"
 				class="field"
-				bind:value={name}
+				bind:this={nameInput}
+				bind:value={form.name}
 				placeholder="Games, Books, Movies…"
 				autocomplete="off"
 				aria-invalid={error !== null}
@@ -100,14 +138,14 @@ async function submit() {
 			<input
 				id="{id}-unit"
 				class="field"
-				bind:value={unit}
+				bind:value={form.unit}
 				placeholder="h, min, pages…"
 				autocomplete="off"
 			/>
 		</div>
-		<OptionGroup label="Icon" grid bind:value={icon} options={ICON_OPTIONS}>
+		<OptionGroup label="Icon" grid bind:value={form.icon} options={ICON_OPTIONS}>
 			{#snippet render(option)}
-				<BacklogIcon icon={option} {name} />
+				<BacklogIcon icon={option} name={form.name} />
 				<span class="sr-only">{option || "First letter"}</span>
 			{/snippet}
 		</OptionGroup>
@@ -115,24 +153,36 @@ async function submit() {
 			<ReviewEditor
 				label="Review template"
 				class="max-h-64 min-h-24 overflow-y-auto"
-				value={template}
-				onInput={(text) => (template = text)}
+				value={form.template}
+				onInput={(text) => (form.template = text)}
 			/>
 			<p class="text-xs text-muted">
 				A review starts with this text. The reviews that you already wrote do not change.
 			</p>
 		</div>
-		<div class="flex justify-end">
+		<div class="flex justify-end gap-2">
 			{#if onDelete}
 				<button type="button" class="btn btn-ghost mr-auto -ml-3 text-danger" onclick={onDelete}>
 					<Trash2Icon />
 					Delete backlog
 				</button>
 			{/if}
+			{#if hasOldDraft}
+				<button
+					type="button"
+					class="btn btn-ghost"
+					onclick={() => {
+						reset();
+						nameInput.focus();
+					}}
+				>
+					Discard draft
+				</button>
+			{/if}
 			<button
 				type="submit"
 				class="btn btn-primary"
-				disabled={name.trim() === "" || submitting}
+				disabled={form.name.trim() === "" || submitting}
 			>
 				{backlog ? "Save" : "Create"}
 			</button>

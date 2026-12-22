@@ -5,7 +5,12 @@ import StatusLabel from "#lib/components/status-label.svelte";
 import { formatDate } from "#lib/dates.ts";
 import type { DbEntry } from "#lib/db.ts";
 import { asEnded, endedRuns } from "#lib/runs.ts";
-import { stepTarget } from "#lib/selection.ts";
+import {
+	focusedEntry,
+	moveFocus,
+	stepTarget,
+	tabStop,
+} from "#lib/selection.ts";
 import { sortEntries } from "#lib/sort.ts";
 
 type Props = {
@@ -26,23 +31,32 @@ const ended = $derived(
 		desc: true,
 	}),
 );
+const ids = $derived(ended.map((entry) => entry.id));
+let focusedId = $state<number | null>(null);
+const stopId = $derived(tabStop(ids, selectedId, focusedId));
 </script>
 
 <svelte:window
 	onkeydown={(e) => {
-		const next = stepTarget(e, ended.map((entry) => entry.id), selectedId);
+		const next = stepTarget(e, ids, selectedId);
 		if (next !== null) onSelect(next);
 	}}
 />
 
 {#if ended.length > 0}
-	<ul class="-mx-2 divide-y divide-line">
+	<!-- svelte-ignore a11y_no_noninteractive_element_interactions (keys come from the buttons) -->
+	<ul
+		class="-mx-2 divide-y divide-line"
+		onfocusin={(e) => (focusedId = focusedEntry(e))}
+		onkeydown={(e) => moveFocus(e, ids, selectedId)}
+	>
 		{#each ended as entry (entry.id)}
 			<li>
 				<EntryRow
 					{entry}
 					runCount={counts.get(entry.id)}
 					selected={entry.id === selectedId}
+					isTabStop={entry.id === stopId}
 					{onSelect}
 				>
 					<!-- The negative margin takes away the gap of the row while the column is folded. -->

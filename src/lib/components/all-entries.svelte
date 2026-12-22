@@ -30,11 +30,19 @@ import {
 	matchesFilters,
 	NO_FILTERS,
 } from "#lib/filters.ts";
+import { refocus } from "#lib/focus.ts";
 import { duration } from "#lib/motion.ts";
 import { endedRuns, shownStatus } from "#lib/runs.ts";
 import { searchTitles } from "#lib/search.ts";
-import { followOpen, pick, stepTarget } from "#lib/selection.ts";
-import { MOD, shortcut } from "#lib/shortcuts.ts";
+import {
+	focusedEntry,
+	followOpen,
+	moveFocus,
+	pick,
+	stepTarget,
+	tabStop,
+} from "#lib/selection.ts";
+import { isComposing, MOD, shortcut } from "#lib/shortcuts.ts";
 import { nextSort, type Sort, type SortKey, sortEntries } from "#lib/sort.ts";
 
 type Props = {
@@ -44,10 +52,25 @@ type Props = {
 	onSelect: (id: number) => void;
 	onChange: (ids: number[], change: Partial<EntryInput>) => void;
 	onDelete: (ids: number[]) => void;
+	// The view of the backlog keeps these, so that a visit to a different tab does not lose them.
+	query: string;
+	filters: Filters;
+	sort: Sort | null;
+	page: number;
 };
 
-let { entries, unit, selectedId, onSelect, onChange, onDelete }: Props =
-	$props();
+let {
+	entries,
+	unit,
+	selectedId,
+	onSelect,
+	onChange,
+	onDelete,
+	query = $bindable(),
+	filters = $bindable(),
+	sort = $bindable(),
+	page = $bindable(),
+}: Props = $props();
 
 const PER_PAGE = 20;
 
@@ -88,12 +111,9 @@ const COLUMNS: { key: SortKey; label: string; class: string }[] = [
 	{ key: "rating", label: "Rating", class: "px-2 text-center" },
 ];
 
-let query = $state("");
 let searchInput = $state<HTMLInputElement>();
-let filters = $state.raw(NO_FILTERS);
+let filterButton = $state<HTMLButtonElement>();
 let filtersOpen = $state(false);
-let sort = $state<Sort | null>({ key: "title", desc: false });
-let page = $state(1);
 
 const rows = $derived(
 	sortEntries(
@@ -104,6 +124,19 @@ const rows = $derived(
 const filterCount = $derived(countFilters(filters));
 const lastPage = $derived(Math.max(1, Math.ceil(rows.length / PER_PAGE)));
 const shownPage = $derived(Math.min(page, lastPage));
+const pageRows = $derived(
+	rows.slice((shownPage - 1) * PER_PAGE, shownPage * PER_PAGE),
+);
+
+const ids = $derived(rows.map((entry) => entry.id));
+let focusedId = $state<number | null>(null);
+const stopId = $derived(
+	tabStop(
+		pageRows.map((entry) => entry.id),
+		selectedId,
+		focusedId,
+	),
+);
 
 let picked = $state.raw<ReadonlySet<number>>(new Set());
 let lastPicked: number | null = null;
@@ -113,7 +146,11 @@ const chosen = $derived(
 );
 const allChosen = $derived(rows.length > 0 && chosen.length === rows.length);
 
+// The search takes the place of the bar with the selection.
+const refocusSearch = () => refocus(() => searchInput);
+
 function clearPicked() {
+	if (chosen.length > 0) refocusSearch();
 	picked = new Set();
 	lastPicked = null;
 }
@@ -123,6 +160,12 @@ export async function focusSearch() {
 	clearPicked();
 	await tick();
 	searchInput?.select();
+}
+
+function changeChosen(change: Partial<EntryInput>) {
+	onChange(chosen, change);
+	// With a filter, the change can hide all the selected entries.
+	refocusSearch();
 }
 
 function setFilters(next: Filters) {
@@ -139,7 +182,8 @@ function setFilters(next: Filters) {
 		onDelete(chosen);
 	}}
 	onkeydown={(e) => {
-		const next = stepTarget(e, rows.map((entry) => entry.id), selectedId);
+		if (isComposing(e)) return;
+		const next = stepTarget(e, ids, selectedId);
 		const closes = e.key === "Escape" && !e.defaultPrevented && selectedId === null;
 		if (closes && !document.querySelector("dialog[open]")) clearPicked();
 		if (next === null) return;
@@ -175,7 +219,7 @@ function setFilters(next: Filters) {
 		<Menu
 			label="Status"
 			options={ENTRY_STATUSES}
-			onPick={(status) => onChange(chosen, { status })}
+			onPick={(status) => changeChosen({ status })}
 			triggerProps={{ class: "btn btn-outline" }}
 		>
 			{#snippet render(status)}
@@ -186,7 +230,7 @@ function setFilters(next: Filters) {
 		<Menu
 			label="Interest"
 			options={ENTRY_INTERESTS}
-			onPick={(interest) => onChange(chosen, { interest })}
+			onPick={(interest) => changeChosen({ interest })}
 			triggerProps={{ class: "btn btn-outline" }}
 		>
 			{#snippet render(interest)}
@@ -221,12 +265,20 @@ function setFilters(next: Filters) {
 		/>
 	</div>
 	{#if filterCount > 0}
-		<button type="button" class="btn btn-ghost" onclick={() => setFilters(NO_FILTERS)}>
+		<button
+			type="button"
+			class="btn btn-ghost"
+			onclick={() => {
+				setFilters(NO_FILTERS);
+				refocus(() => filterButton);
+			}}
+		>
 			<XIcon />
 			Clear filters
 		</button>
 	{/if}
 	<button
+		bind:this={filterButton}
 		type="button"
 		class="btn btn-outline aria-expanded:bg-selected"
 		aria-expanded={filtersOpen}
@@ -288,8 +340,13 @@ function setFilters(next: Filters) {
 			{/each}
 		</tr>
 	</thead>
-	<tbody class="divide-y divide-line">
-		{#each rows.slice((shownPage - 1) * PER_PAGE, shownPage * PER_PAGE) as entry (entry.id)}
+	<!-- svelte-ignore a11y_no_noninteractive_element_interactions (keys come from the buttons) -->
+	<tbody
+		class="divide-y divide-line"
+		onfocusin={(e) => (focusedId = focusedEntry(e))}
+		onkeydown={(e) => moveFocus(e, ids, selectedId)}
+	>
+		{#each pageRows as entry (entry.id)}
 			<!-- The title button gives keyboard access to the same action. -->
 			<tr
 				class={[
@@ -306,7 +363,6 @@ function setFilters(next: Filters) {
 					}}
 					onclick={(e) => {
 						e.stopPropagation();
-						const ids = rows.map((row) => row.id);
 						picked = pick(picked, ids, entry.id, e.shiftKey ? lastPicked : null);
 						lastPicked = entry.id;
 					}}
@@ -314,6 +370,7 @@ function setFilters(next: Filters) {
 					<Checkbox
 						checked={picked.has(entry.id)}
 						label="Select {entry.title}"
+						tabindex={-1}
 						class={[
 							chosen.length === 0 &&
 								"opacity-0 group-hover:opacity-100 has-focus-visible:opacity-100",
@@ -326,7 +383,8 @@ function setFilters(next: Filters) {
 							<button
 								type="button"
 								class="flex w-full scroll-my-12 gap-2 text-left font-medium"
-								data-entry
+								data-entry={entry.id}
+								tabindex={entry.id === stopId ? 0 : -1}
 								{@attach followOpen(() => entry.id === selectedId)}
 								aria-pressed={entry.id === selectedId}
 							>

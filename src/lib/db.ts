@@ -54,12 +54,38 @@ export async function initDb() {
 	await invoke("init_db");
 }
 
-export async function listEntries(): Promise<DbEntry[]> {
-	return invoke<DbEntry[]>("list_entries");
+export type BacklogInput = { name: string; unit: string | null };
+
+export type Backlog = BacklogInput & { id: number };
+
+export async function listBacklogs(): Promise<Backlog[]> {
+	return invoke<Backlog[]>("list_backlogs");
 }
 
-export async function addEntry(input: EntryInput): Promise<DbEntry> {
-	return invoke<DbEntry>("add_entry", { input });
+export async function addBacklog(input: BacklogInput): Promise<Backlog> {
+	return invoke<Backlog>("add_backlog", { input });
+}
+
+export async function updateBacklog(
+	id: number,
+	input: BacklogInput,
+): Promise<Backlog> {
+	return invoke<Backlog>("update_backlog", { id, input });
+}
+
+export async function deleteBacklog(id: number): Promise<void> {
+	await invoke("delete_backlog", { id });
+}
+
+export async function listEntries(backlogId: number): Promise<DbEntry[]> {
+	return invoke<DbEntry[]>("list_entries", { backlogId });
+}
+
+export async function addEntry(
+	backlogId: number,
+	input: EntryInput,
+): Promise<DbEntry> {
+	return invoke<DbEntry>("add_entry", { backlogId, input });
 }
 
 export async function updateEntry(
@@ -73,10 +99,10 @@ export async function deleteEntry(id: number): Promise<void> {
 	await invoke("delete_entry", { id });
 }
 
-export async function importEntries(json: string): Promise<DbEntry[]> {
-	return invoke<DbEntry[]>("import_entries", { json });
+export async function importBacklogs(json: string): Promise<Backlog[]> {
+	return invoke<Backlog[]>("import_backlogs", { json });
 }
 
-export async function exportEntries(): Promise<string> {
-	return invoke<string>("export_entries");
+export async function exportBacklogs(): Promise<string> {
+	return invoke<string>("export_backlogs");
 }

@@ -6,6 +6,7 @@ import RatingBadge from "$lib/components/rating-badge.svelte";
 import StatusBadge from "$lib/components/status-badge.svelte";
 import {
 	addEntry,
+	type Backlog,
 	type DbEntry,
 	ENTRY_INTERESTS,
 	ENTRY_STATUSES,
@@ -20,6 +21,7 @@ type Mode = "add" | "edit";
 
 type Props = {
 	mode: Mode;
+	backlog: Backlog;
 	open?: boolean;
 	entry?: DbEntry | null;
 	onSubmitted?: (entry: DbEntry) => void;
@@ -28,6 +30,7 @@ type Props = {
 
 let {
 	mode,
+	backlog,
 	open = $bindable(false),
 	entry = null,
 	onSubmitted,
@@ -109,7 +112,7 @@ async function submit() {
 		};
 		const result = editing
 			? await updateEntry(editing.id, payload)
-			: await addEntry(payload);
+			: await addEntry(backlog.id, payload);
 		onSubmitted?.(result);
 		if (!editing && bulk) {
 			form.title = "";
@@ -177,7 +180,9 @@ async function submit() {
 				/>
 			</div>
 			<div class="flex flex-col gap-2">
-				<label for="entry-duration" class="text-sm leading-none font-medium select-none">Duration</label>
+				<label for="entry-duration" class="text-sm leading-none font-medium select-none">
+					Duration{backlog.unit ? ` (${backlog.unit})` : ""}
+				</label>
 				<input
 					id="entry-duration"
 					class="field h-9"

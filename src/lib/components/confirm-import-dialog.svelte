@@ -15,10 +15,10 @@ let { path, open = $bindable(false), onConfirm, onDismiss }: Props = $props();
 	bind:open
 	{onConfirm}
 	{onDismiss}
-	title="Replace all entries?"
+	title="Replace all backlogs?"
 	confirmLabel="Replace"
 >
-	All current entries will be permanently replaced with the contents of
+	All current backlogs and their entries will be permanently replaced with the contents of
 	<span class="italic font-medium">{path ?? "the selected file"}</span>.
 	<span class="font-bold">This cannot be undone.</span>
 </ConfirmDialog>

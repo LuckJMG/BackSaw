@@ -5,11 +5,11 @@ import { open as openFileDialog, save } from "@tauri-apps/plugin-dialog";
 import { readTextFile, writeTextFile } from "@tauri-apps/plugin-fs";
 import ConfirmImportDialog from "$lib/components/confirm-import-dialog.svelte";
 import Modal from "$lib/components/modal.svelte";
-import { type DbEntry, exportEntries, importEntries } from "$lib/db";
+import { type Backlog, exportBacklogs, importBacklogs } from "$lib/db";
 
 type Props = {
 	open?: boolean;
-	onReplaced?: (entries: DbEntry[]) => void;
+	onReplaced?: (backlogs: Backlog[]) => void;
 };
 
 let { open = $bindable(false), onReplaced }: Props = $props();
@@ -29,7 +29,7 @@ async function exportJson() {
 			filters: [{ name: "JSON", extensions: ["json"] }],
 		});
 		if (!path) return;
-		await writeTextFile(path, await exportEntries());
+		await writeTextFile(path, await exportBacklogs());
 		open = false;
 	} catch (e) {
 		error = e instanceof Error ? e.message : String(e);
@@ -58,7 +58,7 @@ async function runImport() {
 	busy = true;
 	try {
 		const text = await readTextFile(pendingImportPath);
-		const result = await importEntries(text);
+		const result = await importBacklogs(text);
 		onReplaced?.(result);
 		pendingImportPath = null;
 		open = false;
@@ -83,7 +83,7 @@ async function runImport() {
 			<div class="flex flex-col items-start text-left">
 				<span class="font-medium">Export JSON</span>
 				<span class="text-xs text-muted-foreground font-normal">
-					Save all entries to a file
+					Save all backlogs to a file
 				</span>
 			</div>
 		</button>
@@ -97,7 +97,7 @@ async function runImport() {
 			<div class="flex flex-col items-start text-left">
 				<span class="font-medium">Import JSON</span>
 				<span class="text-xs text-muted-foreground font-normal">
-					Replace all entries with the contents of a file
+					Replace all backlogs with the contents of a file
 				</span>
 			</div>
 		</button>

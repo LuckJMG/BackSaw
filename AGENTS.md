@@ -9,20 +9,20 @@ The owner made these decisions. Ask before you change one.
 - The product is opinionated: the vision of the owner comes first. A setting is acceptable only if it does not conflict with that vision. Ask the owner before you add one.
 - The rating scale is fixed at 1 to 7: Blasphemy, Horrible, Bad, Neutral, Good, Excellent, Masterpiece. More steps make near-duplicate labels. Do not make the scale configurable.
 - Entries are generic. Do not add a field or a rule for one type of media. The user decides how to classify entries.
-- Duration is an amount of time or progress with no fixed unit, such as hours, minutes, or pages. Do not assume hours in code, labels, or statistics.
+- Priority, ranking, and statistics belong to one backlog and live inside it. There is no global one.
+- Duration is an amount of time or progress with no fixed unit, such as hours, minutes, or pages. The user can set a unit for each backlog. Do not assume hours in code, labels, or statistics.
 - The UI uses own components, so that the app gets its own personality without generic code. Do not add shadcn-svelte, bits-ui, or a different component library.
 - Add a dependency only if the app cannot work well without it.
 - User data stays on the device, and export and import must always work.
 
 ## State
 
-The app is a prototype with no users. One global list, a table view, and JSON import and export work. The visual identity is not designed yet.
+The app is a prototype with no users. Several backlogs in a sidebar that the user can hide, a table view for each backlog, and JSON import and export work. The visual identity is not designed yet.
 
 Build one feature at a time, and add only the structure that the feature needs. These features are planned and do not exist in the code:
 
-- Several backlogs. Each backlog has its own priority and its own ranking. There is no global one.
-- A duration unit that the user sets for each backlog. The default is no unit. A list of common units and a custom option can come later.
-- A personal ranking, separate from the rating. A binary search of "better or worse" questions places each entry, with animation.
+- A list of common duration units next to the free text of each backlog.
+- A personal ranking for each backlog, separate from the rating. A binary search of "better or worse" questions places each entry, with animation.
 - Markdown reviews with live editing.
 - Dates for added, started, and ended, and statistics from them.
 - Score, duration, and cover art from external sources.
@@ -37,7 +37,7 @@ A replay uses the same entry. How to store several runs of one entry is an open 
 - `score`: how good the entry is expected to be, before the user tries it. It feeds the priority.
 - `rating`: the opinion of the user afterwards. It does not feed the priority.
 - `finished`: the user reached the end. `completed`: the user did everything in it (100%).
-- `priority`: relative, not absolute. It is normalized over the pending and active entries, so one new entry can change all the others. Nothing stores it.
+- `priority`: relative, not absolute. It is normalized over the pending and active entries of the backlog, so one new entry can change all the others. Nothing stores it.
 
 ## Rules
 
@@ -63,13 +63,12 @@ If you run `just clean`, it deletes the local database with all entries. It work
 ## Traps
 
 - `README.md` is still the Tauri template. It does not describe this project.
-- `init_db` adds demo entries when the table is empty, so they come back at the next start after the user deletes every entry.
-- An import replaces all entries.
+- An import replaces all backlogs and their entries. The file format has no version, so a format change breaks old exports.
+- The frontend relies on ids that SQLite never reuses (`AUTOINCREMENT`). `+page.svelte` uses the backlog id as the key that resets the view.
 - The port 1420 is in both `vite.config.js` and `src-tauri/tauri.conf.json`. Change both together.
 
-## Known defects
+## Known defect
 
-The owner postponed these fixes, because the affected parts will change. Do not fix them without a request.
+The owner postponed this fix, because the affected part will change. Do not fix it without a request.
 
-- The table sorts only the visible page, because `+page.svelte` slices the rows before `data-table.svelte` sorts them.
-- After a saved edit, "Add entry" opens that entry again in edit mode, because `editing` stays set. A save there overwrites the entry.
+- The table sorts only the visible page, because `backlog-view.svelte` slices the rows before `data-table.svelte` sorts them.

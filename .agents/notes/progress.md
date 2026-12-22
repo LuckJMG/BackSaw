@@ -1,10 +1,9 @@
 # Cobuild Progress
 
 ## Pending decision
-- Decision: implementation of several backlogs.
-- Stage: implementation approval.
-- Proposed approach (agent details, not approved): backlog has a unique name and an optional free-text unit; empty first start with no demo entries; one export file with all backlogs, import replaces everything; sidebar in creation order; no move of entries between backlogs; fix the `editing` defect because backlog switching makes it worse.
-- Awaited reply: implement, or discuss first.
+- Decision: next feature or the README.
+- Stage: awaiting reasoning.
+- Awaited reply: the user's choice.
 
 ## Stack
 - Decision (user, 2026-12-18): keep Tauri 2 + Rust + SvelteKit/Svelte 5. Reason: it is the stack that best meets the stated goals.
@@ -31,8 +30,7 @@
 
 ## Known defects
 Not fixed at user request (2026-12-22), because many parts will change.
-- The table sorts only the visible page (`+page.svelte` slices before `data-table.svelte` sorts).
-- After a saved edit, `editing` stays set, so "Add entry" opens the edit form of that entry and can overwrite it.
+- The table sorts only the visible page (`backlog-view.svelte` slices before `data-table.svelte` sorts).
 
 ## Pending work
 - README rewrite. AGENTS.md was rewritten on 2026-12-22.
@@ -53,3 +51,4 @@ Not fixed at user request (2026-12-22), because many parts will change.
 - Decision (user, 2026-12-22): a sidebar that the user can hide switches between backlogs. Do not assume a number of backlogs or how often the user switches.
 - Decision (user, 2026-12-22): ranking and statistics live inside each backlog. Reason: they derive from it.
 - Decision (user, 2026-12-22): the second delete step is typing the name of the backlog.
+- Implemented (2026-12-22). The user approved these agent proposals: unique name and optional free-text unit, empty first start with no demo entries, one export file with all backlogs, import replaces everything, sidebar in creation order, no move of entries between backlogs, fix of the `editing` defect.

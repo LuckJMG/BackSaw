@@ -13,22 +13,23 @@ import type { Entry } from "$lib/priority";
 import { nextSort, type Sort, type SortKey, sortEntries } from "$lib/sort";
 
 type DataTableProps = {
+	unit: string | null;
 	data: Entry[];
 	onDelete: (id: number) => void;
 	onEditRequest: (entry: DbEntry) => void;
 };
 
-let { data, onDelete, onEditRequest }: DataTableProps = $props();
+let { unit, data, onDelete, onEditRequest }: DataTableProps = $props();
 
-const COLUMNS: { key: SortKey; label: string }[] = [
+const columns: { key: SortKey; label: string }[] = $derived([
 	{ key: "title", label: "Title" },
 	{ key: "rating", label: "Rating" },
 	{ key: "status", label: "Status" },
 	{ key: "score", label: "Score" },
-	{ key: "duration", label: "Duration" },
+	{ key: "duration", label: unit ? `Duration (${unit})` : "Duration" },
 	{ key: "interest", label: "Interest" },
 	{ key: "priority", label: "Priority" },
-];
+]);
 
 let pendingDelete = $state<DbEntry | null>(null);
 let deleteOpen = $state(false);
@@ -40,7 +41,7 @@ let sort = $state<Sort | null>({ key: "priority", desc: true });
 		<table class="w-full text-sm whitespace-nowrap">
 			<thead>
 				<tr class="border-b transition-colors hover:bg-muted/50">
-					{#each COLUMNS as { key, label } (key)}
+					{#each columns as { key, label } (key)}
 						{@const active = sort?.key === key ? sort : null}
 						<th
 							aria-sort={active ? (active.desc ? "descending" : "ascending") : "none"}
@@ -103,7 +104,7 @@ let sort = $state<Sort | null>({ key: "priority", desc: true });
 					</tr>
 				{:else}
 					<tr>
-						<td colspan={COLUMNS.length + 1} class="h-24 p-2 text-center">No results.</td>
+						<td colspan={columns.length + 1} class="h-24 p-2 text-center">No results.</td>
 					</tr>
 				{/each}
 			</tbody>

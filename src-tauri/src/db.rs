@@ -12,8 +12,37 @@ pub struct Entry {
     pub input: EntryInput,
 }
 
+#[derive(Serialize)]
+pub struct Backlog {
+    pub id: i64,
+    #[serde(flatten)]
+    pub input: BacklogInput,
+}
+
+#[derive(Deserialize, Serialize)]
+pub struct BacklogInput {
+    pub name: String,
+    pub unit: Option<String>,
+}
+
+impl BacklogInput {
+    fn verify(&self) -> Result<(), String> {
+        if self.name.trim().is_empty() {
+            return Err("name is required".to_string());
+        }
+        Ok(())
+    }
+}
+
 #[derive(Serialize, Deserialize)]
-struct EntryEnvelope {
+struct FileEnvelope {
+    backlogs: Vec<FileBacklog>,
+}
+
+#[derive(Serialize, Deserialize)]
+struct FileBacklog {
+    #[serde(flatten)]
+    backlog: BacklogInput,
     entries: Vec<EntryInput>,
 }
 
@@ -57,8 +86,16 @@ impl EntryInput {
 const STATUSES: &[&str] = &["pending", "active", "dropped", "finished", "completed"];
 const INTERESTS: &[&str] = &["neutral", "high", "low"];
 
-const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS entries (
+// SQLite ignores the foreign_keys pragma inside a transaction, so keep it outside one.
+const SCHEMA: &str = "PRAGMA foreign_keys = ON;
+CREATE TABLE IF NOT EXISTS backlogs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    unit TEXT
+);
+CREATE TABLE IF NOT EXISTS entries (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    backlog_id INTEGER NOT NULL REFERENCES backlogs(id) ON DELETE CASCADE,
     title TEXT NOT NULL,
     rating INTEGER,
     status TEXT NOT NULL DEFAULT 'pending',
@@ -68,25 +105,29 @@ const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS entries (
     comments TEXT
 )";
 
-const SEED: &[(&str, f64, i64)] = &[
-    ("The Pragmatic Programmer", 8.4, 12),
-    ("Disco Elysium", 9.1, 25),
-    ("Dune: Part Two", 8.0, 3),
-    ("Hades", 8.7, 30),
-    ("Project Hail Mary", 8.6, 16),
-];
-
-const INSERT: &str = "INSERT INTO entries (title, rating, status, score, duration, interest, comments) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)";
+const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, comments) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)";
 
 fn sql_err(e: rusqlite::Error) -> String {
     e.to_string()
 }
 
-fn insert(conn: &Connection, input: EntryInput) -> Result<Entry, String> {
+fn name_err(e: rusqlite::Error) -> String {
+    match e {
+        rusqlite::Error::SqliteFailure(f, _)
+            if f.extended_code == rusqlite::ffi::SQLITE_CONSTRAINT_UNIQUE =>
+        {
+            "a backlog with this name already exists".to_string()
+        }
+        e => sql_err(e),
+    }
+}
+
+fn insert(conn: &Connection, backlog_id: i64, input: EntryInput) -> Result<Entry, String> {
     input.verify()?;
     conn.execute(
         INSERT,
         params![
+            backlog_id,
             input.title,
             input.rating,
             input.status,
@@ -104,37 +145,68 @@ fn insert(conn: &Connection, input: EntryInput) -> Result<Entry, String> {
 }
 
 fn init(conn: &Connection) -> Result<(), String> {
-    conn.execute_batch(SCHEMA).map_err(sql_err)?;
-    let count: i64 = conn
-        .query_row("SELECT COUNT(*) FROM entries", [], |r| r.get(0))
-        .map_err(sql_err)?;
-    if count == 0 {
-        for (title, score, duration) in SEED {
-            insert(
-                conn,
-                EntryInput {
-                    title: title.to_string(),
-                    rating: None,
-                    status: "pending".to_string(),
-                    score: *score,
-                    duration: *duration,
-                    interest: "neutral".to_string(),
-                    comments: None,
-                },
-            )?;
-        }
-    }
-    Ok(())
+    conn.execute_batch(SCHEMA).map_err(sql_err)
 }
 
-fn list(conn: &Connection) -> Result<Vec<Entry>, String> {
+fn list_all_backlogs(conn: &Connection) -> Result<Vec<Backlog>, String> {
     let mut stmt = conn
-        .prepare(
-            "SELECT id, title, rating, status, score, duration, interest, comments FROM entries",
-        )
+        .prepare("SELECT id, name, unit FROM backlogs ORDER BY id")
         .map_err(sql_err)?;
     let rows = stmt
         .query_map([], |r| {
+            Ok(Backlog {
+                id: r.get(0)?,
+                input: BacklogInput {
+                    name: r.get(1)?,
+                    unit: r.get(2)?,
+                },
+            })
+        })
+        .map_err(sql_err)?;
+    rows.collect::<Result<Vec<_>, _>>().map_err(sql_err)
+}
+
+fn insert_backlog(conn: &Connection, input: BacklogInput) -> Result<Backlog, String> {
+    input.verify()?;
+    conn.execute(
+        "INSERT INTO backlogs (name, unit) VALUES (?1, ?2)",
+        params![input.name, input.unit],
+    )
+    .map_err(name_err)?;
+    Ok(Backlog {
+        id: conn.last_insert_rowid(),
+        input,
+    })
+}
+
+fn rename_backlog(conn: &Connection, id: i64, input: BacklogInput) -> Result<Backlog, String> {
+    input.verify()?;
+    let rows = conn
+        .execute(
+            "UPDATE backlogs SET name = ?2, unit = ?3 WHERE id = ?1",
+            params![id, input.name, input.unit],
+        )
+        .map_err(name_err)?;
+    if rows == 0 {
+        return Err("backlog not found".to_string());
+    }
+    Ok(Backlog { id, input })
+}
+
+fn remove_backlog(conn: &Connection, id: i64) -> Result<(), String> {
+    conn.execute("DELETE FROM backlogs WHERE id = ?1", params![id])
+        .map_err(sql_err)?;
+    Ok(())
+}
+
+fn list(conn: &Connection, backlog_id: i64) -> Result<Vec<Entry>, String> {
+    let mut stmt = conn
+        .prepare(
+            "SELECT id, title, rating, status, score, duration, interest, comments FROM entries WHERE backlog_id = ?1 ORDER BY id",
+        )
+        .map_err(sql_err)?;
+    let rows = stmt
+        .query_map([backlog_id], |r| {
             Ok(Entry {
                 id: r.get(0)?,
                 input: EntryInput {
@@ -181,23 +253,35 @@ fn delete(conn: &Connection, id: i64) -> Result<(), String> {
     Ok(())
 }
 
-fn import(conn: &mut Connection, json: &str) -> Result<Vec<Entry>, String> {
-    let payload: EntryEnvelope =
+fn import(conn: &mut Connection, json: &str) -> Result<Vec<Backlog>, String> {
+    let payload: FileEnvelope =
         serde_json::from_str(json).map_err(|e| format!("invalid JSON: {e}"))?;
     let tx = conn.transaction().map_err(sql_err)?;
-    tx.execute("DELETE FROM entries", []).map_err(sql_err)?;
-    let inserted = payload
-        .entries
-        .into_iter()
-        .map(|input| insert(&tx, input))
-        .collect::<Result<Vec<_>, _>>()?;
+    // The cascade deletes the entries.
+    tx.execute("DELETE FROM backlogs", []).map_err(sql_err)?;
+    let mut inserted = Vec::new();
+    for FileBacklog { backlog, entries } in payload.backlogs {
+        let backlog = insert_backlog(&tx, backlog)?;
+        for input in entries {
+            insert(&tx, backlog.id, input)?;
+        }
+        inserted.push(backlog);
+    }
     tx.commit().map_err(sql_err)?;
     Ok(inserted)
 }
 
 fn export(conn: &Connection) -> Result<String, String> {
-    let entries = list(conn)?.into_iter().map(|e| e.input).collect();
-    serde_json::to_string_pretty(&EntryEnvelope { entries }).map_err(|e| e.to_string())
+    let backlogs = list_all_backlogs(conn)?
+        .into_iter()
+        .map(|b| {
+            Ok(FileBacklog {
+                entries: list(conn, b.id)?.into_iter().map(|e| e.input).collect(),
+                backlog: b.input,
+            })
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    serde_json::to_string_pretty(&FileEnvelope { backlogs }).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -206,13 +290,33 @@ pub fn init_db(db: State<'_, Db>) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub fn list_entries(db: State<'_, Db>) -> Result<Vec<Entry>, String> {
-    list(&*db.0.lock().map_err(|e| e.to_string())?)
+pub fn list_backlogs(db: State<'_, Db>) -> Result<Vec<Backlog>, String> {
+    list_all_backlogs(&*db.0.lock().map_err(|e| e.to_string())?)
 }
 
 #[tauri::command]
-pub fn add_entry(db: State<'_, Db>, input: EntryInput) -> Result<Entry, String> {
-    insert(&*db.0.lock().map_err(|e| e.to_string())?, input)
+pub fn add_backlog(db: State<'_, Db>, input: BacklogInput) -> Result<Backlog, String> {
+    insert_backlog(&*db.0.lock().map_err(|e| e.to_string())?, input)
+}
+
+#[tauri::command]
+pub fn update_backlog(db: State<'_, Db>, id: i64, input: BacklogInput) -> Result<Backlog, String> {
+    rename_backlog(&*db.0.lock().map_err(|e| e.to_string())?, id, input)
+}
+
+#[tauri::command]
+pub fn delete_backlog(db: State<'_, Db>, id: i64) -> Result<(), String> {
+    remove_backlog(&*db.0.lock().map_err(|e| e.to_string())?, id)
+}
+
+#[tauri::command]
+pub fn list_entries(db: State<'_, Db>, backlog_id: i64) -> Result<Vec<Entry>, String> {
+    list(&*db.0.lock().map_err(|e| e.to_string())?, backlog_id)
+}
+
+#[tauri::command]
+pub fn add_entry(db: State<'_, Db>, backlog_id: i64, input: EntryInput) -> Result<Entry, String> {
+    insert(&*db.0.lock().map_err(|e| e.to_string())?, backlog_id, input)
 }
 
 #[tauri::command]
@@ -226,12 +330,12 @@ pub fn delete_entry(db: State<'_, Db>, id: i64) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub fn import_entries(db: State<'_, Db>, json: String) -> Result<Vec<Entry>, String> {
+pub fn import_backlogs(db: State<'_, Db>, json: String) -> Result<Vec<Backlog>, String> {
     import(&mut *db.0.lock().map_err(|e| e.to_string())?, &json)
 }
 
 #[tauri::command]
-pub fn export_entries(db: State<'_, Db>) -> Result<String, String> {
+pub fn export_backlogs(db: State<'_, Db>) -> Result<String, String> {
     export(&*db.0.lock().map_err(|e| e.to_string())?)
 }
 
@@ -249,8 +353,19 @@ mod tests {
 
     fn conn() -> Connection {
         let c = Connection::open_in_memory().unwrap();
-        c.execute_batch(SCHEMA).unwrap();
+        init(&c).unwrap();
         c
+    }
+
+    fn named(name: &str) -> BacklogInput {
+        BacklogInput {
+            name: name.to_string(),
+            unit: Some("hours".to_string()),
+        }
+    }
+
+    fn add_backlog_named(c: &Connection, name: &str) -> i64 {
+        insert_backlog(c, named(name)).unwrap().id
     }
 
     fn valid() -> EntryInput {
@@ -304,42 +419,83 @@ mod tests {
     }
 
     #[test]
-    fn add_then_list_returns_entry() {
+    fn list_returns_only_entries_of_the_backlog() {
         let c = conn();
-        let added = insert(&c, valid()).unwrap();
-        let listed = list(&c).unwrap();
+        let games = add_backlog_named(&c, "Games");
+        let books = add_backlog_named(&c, "Books");
+        let added = insert(&c, games, valid()).unwrap();
+        let listed = list(&c, games).unwrap();
         assert_eq!(listed.len(), 1);
         assert_eq!(listed[0].id, added.id);
         assert_eq!(listed[0].input.title, "Hades");
         assert_eq!(listed[0].input.rating, Some(7));
+        assert!(list(&c, books).unwrap().is_empty());
     }
 
     #[test]
-    fn update_missing_id_fails() {
+    fn delete_backlog_deletes_only_its_entries() {
+        let c = conn();
+        let games = add_backlog_named(&c, "Games");
+        let books = add_backlog_named(&c, "Books");
+        insert(&c, games, valid()).unwrap();
+        insert(&c, books, valid()).unwrap();
+        remove_backlog(&c, games).unwrap();
+        assert!(list(&c, games).unwrap().is_empty());
+        assert_eq!(list(&c, books).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn blank_or_duplicate_backlog_name_fails() {
+        let c = conn();
+        add_backlog_named(&c, "Games");
+        let books = add_backlog_named(&c, "Books");
         assert_eq!(
-            update(&conn(), 99, valid()).err().unwrap(),
-            "entry not found"
+            insert_backlog(&c, named("  ")).err().unwrap(),
+            "name is required"
+        );
+        let duplicate = "a backlog with this name already exists";
+        assert_eq!(insert_backlog(&c, named("games")).err().unwrap(), duplicate);
+        assert_eq!(
+            rename_backlog(&c, books, named("GAMES")).err().unwrap(),
+            duplicate
         );
     }
 
     #[test]
-    fn failed_import_keeps_old_rows() {
+    fn update_missing_id_fails() {
+        let c = conn();
+        assert_eq!(update(&c, 99, valid()).err().unwrap(), "entry not found");
+        assert_eq!(
+            rename_backlog(&c, 99, named("Games")).err().unwrap(),
+            "backlog not found"
+        );
+    }
+
+    #[test]
+    fn failed_import_keeps_old_data() {
         let mut c = conn();
-        insert(&c, valid()).unwrap();
+        let games = add_backlog_named(&c, "Games");
+        insert(&c, games, valid()).unwrap();
+        let before = export(&c).unwrap();
         assert!(import(&mut c, "not json").is_err());
-        let bad_entry = r#"{"entries":[{"title":"A","rating":null,"status":"pending","score":1.0,"duration":1,"interest":"neutral","comments":null},{"title":"","rating":null,"status":"pending","score":1.0,"duration":1,"interest":"neutral","comments":null}]}"#;
-        assert!(import(&mut c, bad_entry).is_err());
-        let listed = list(&c).unwrap();
-        assert_eq!(listed.len(), 1);
-        assert_eq!(listed[0].input.title, "Hades");
+        let bad_second = r#"{"backlogs":[{"name":"A","unit":null,"entries":[]},{"name":"a","unit":null,"entries":[]}]}"#;
+        assert_eq!(
+            import(&mut c, bad_second).err().unwrap(),
+            "a backlog with this name already exists"
+        );
+        assert_eq!(export(&c).unwrap(), before);
+        assert_eq!(list(&c, games).unwrap().len(), 1);
     }
 
     #[test]
     fn export_then_import_round_trips() {
         let mut c = conn();
-        insert(&c, valid()).unwrap();
+        let games = add_backlog_named(&c, "Games");
+        let books = add_backlog_named(&c, "Books");
+        insert(&c, games, valid()).unwrap();
         insert(
             &c,
+            books,
             EntryInput {
                 title: "Dune".into(),
                 rating: None,

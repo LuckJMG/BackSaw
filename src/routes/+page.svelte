@@ -1,137 +1,128 @@
 <script lang="ts">
-import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
+import PanelLeftIcon from "@lucide/svelte/icons/panel-left";
 import PlusIcon from "@lucide/svelte/icons/plus";
-import SearchIcon from "@lucide/svelte/icons/search";
 import SettingsIcon from "@lucide/svelte/icons/settings";
-import XIcon from "@lucide/svelte/icons/x";
 import { onMount } from "svelte";
-import DataTable from "$lib/components/data-table.svelte";
-import EntryDialog from "$lib/components/entry-dialog.svelte";
-import Pagination from "$lib/components/pagination.svelte";
+import BacklogDialog from "$lib/components/backlog-dialog.svelte";
+import BacklogView from "$lib/components/backlog-view.svelte";
 import SettingsDialog from "$lib/components/settings-dialog.svelte";
-import {
-	type DbEntry,
-	deleteEntry,
-	ENTRY_STATUSES,
-	type EntryStatus,
-	initDb,
-	listEntries,
-} from "$lib/db";
-import { prioritize } from "$lib/priority";
+import { type Backlog, initDb, listBacklogs } from "$lib/db";
 
-const PER_PAGE = 20;
+let backlogs = $state.raw<Backlog[] | null>(null);
+let selectedId = $state(Number(localStorage.getItem("selectedBacklog")));
+let sidebarOpen = $state(localStorage.getItem("sidebar") !== "hidden");
+let addOpen = $state(false);
+let settingsOpen = $state(false);
 
-let entries = $state.raw<DbEntry[]>([]);
-let query = $state("");
-let statusFilter = $state<EntryStatus | "all">("all");
-let page = $state(1);
-let rows = $derived(
-	prioritize(entries)
-		.filter((entry) =>
-			entry.title.toLowerCase().includes(query.trim().toLowerCase()),
-		)
-		.filter((entry) => statusFilter === "all" || entry.status === statusFilter),
+// The stored backlog can be gone after a delete or an import.
+const selected = $derived(
+	backlogs?.find((b) => b.id === selectedId) ?? backlogs?.[0],
 );
-let pagedRows = $derived(rows.slice((page - 1) * PER_PAGE, page * PER_PAGE));
-
-$effect(() => {
-	rows.length;
-	page = 1;
-});
 
 onMount(async () => {
 	await initDb();
-	entries = await listEntries();
+	backlogs = await listBacklogs();
 });
 
-let dialogOpen = $state(false);
-let settingsOpen = $state(false);
-let editing = $state<DbEntry | null>(null);
+function select(id: number) {
+	selectedId = id;
+	localStorage.setItem("selectedBacklog", String(id));
+}
 
-async function handleDelete(id: number) {
-	await deleteEntry(id);
-	entries = entries.filter((e) => e.id !== id);
+function toggleSidebar() {
+	sidebarOpen = !sidebarOpen;
+	localStorage.setItem("sidebar", sidebarOpen ? "open" : "hidden");
 }
 </script>
 
-<div class="m-16">
-	<div class="mb-4 flex items-center gap-2">
-		<div class="relative max-w-sm flex-1">
-			<SearchIcon
-				class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-			/>
-			<input
-				bind:value={query}
-				placeholder="Filter by title…"
-				class="field h-9 pl-8"
-				aria-label="Filter by title"
-			/>
-		</div>
-		<div class="relative">
-			<select
-				bind:value={statusFilter}
-				class="field h-9 w-30 appearance-none pr-7 text-sm dark:hover:bg-input/50"
-				aria-label="Filter by status"
-			>
-				<option value="all">All statuses</option>
-				{#each ENTRY_STATUSES as s (s)}
-					<option value={s}>{s[0].toUpperCase() + s.slice(1)}</option>
+<div class="flex h-dvh">
+	{#if sidebarOpen}
+		<nav
+			id="sidebar"
+			aria-label="Backlogs"
+			class="flex w-52 shrink-0 flex-col bg-muted px-2 pt-14 pb-2"
+		>
+			<ul class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-1">
+				{#each backlogs ?? [] as backlog (backlog.id)}
+					<li>
+						<button
+							type="button"
+							aria-current={backlog.id === selected?.id ? "page" : undefined}
+							title={backlog.name}
+							onclick={() => select(backlog.id)}
+							class="btn btn-ghost w-full justify-start text-muted-foreground hover:bg-foreground/5 aria-[current]:bg-background aria-[current]:text-foreground aria-[current]:shadow-xs"
+						>
+							<span class="truncate">{backlog.name}</span>
+						</button>
+					</li>
 				{/each}
-			</select>
-			<ChevronDownIcon
-				class="pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2 text-muted-foreground"
-			/>
-		</div>
-		{#if statusFilter !== "all" || query !== ""}
-			<button
-				type="button"
-				class="btn btn-ghost size-9 px-0"
-				aria-label="Clear filters"
-				onclick={() => {
-					statusFilter = "all";
-					query = "";
-				}}
-			>
-				<XIcon />
-			</button>
+			</ul>
+			<div class="flex flex-col gap-1 p-1">
+				<button
+					type="button"
+					class="btn btn-ghost justify-start hover:bg-foreground/5"
+					onclick={() => (addOpen = true)}
+				>
+					<PlusIcon />
+					New backlog
+				</button>
+				<button
+					type="button"
+					class="btn btn-ghost justify-start hover:bg-foreground/5"
+					onclick={() => (settingsOpen = true)}
+				>
+					<SettingsIcon />
+					Settings
+				</button>
+			</div>
+		</nav>
+	{/if}
+
+	<button
+		type="button"
+		class="btn btn-ghost fixed top-3 left-3 z-10 size-9 px-0 hover:bg-foreground/5"
+		aria-label="Toggle sidebar"
+		aria-expanded={sidebarOpen}
+		aria-controls={sidebarOpen ? "sidebar" : undefined}
+		onclick={toggleSidebar}
+	>
+		<PanelLeftIcon />
+	</button>
+
+	<main class="min-w-0 flex-1 overflow-y-auto px-8 pt-14 pb-8">
+		{#if selected}
+			{#key selected.id}
+				<BacklogView
+					backlog={selected}
+					onChanged={(b) => {
+						backlogs = (backlogs ?? []).map((x) => (x.id === b.id ? b : x));
+					}}
+					onDeleted={() => {
+						backlogs = (backlogs ?? []).filter((x) => x.id !== selected.id);
+					}}
+				/>
+			{/key}
+		{:else if backlogs}
+			<div class="flex h-full flex-col items-center justify-center gap-2 text-center">
+				<h1 class="text-2xl font-semibold">Create your first backlog</h1>
+				<p class="max-w-sm text-sm text-muted-foreground">
+					Make one for each kind of thing that you want to get to, such as games, books, or
+					movies.
+				</p>
+				<button type="button" class="btn btn-primary mt-4" onclick={() => (addOpen = true)}>
+					<PlusIcon />
+					New backlog
+				</button>
+			</div>
 		{/if}
-		<div class="ml-auto flex gap-2">
-			<button type="button" class="btn btn-outline" onclick={() => (dialogOpen = true)}>
-				<PlusIcon />
-				Add entry
-			</button>
-			<button
-				type="button"
-				class="btn btn-ghost size-9 px-0"
-				aria-label="Settings"
-				onclick={() => (settingsOpen = true)}
-			>
-				<SettingsIcon />
-			</button>
-		</div>
-		<EntryDialog
-			bind:open={dialogOpen}
-			mode={editing ? "edit" : "add"}
-			entry={editing}
-			onSubmitted={(e) => {
-				entries = editing
-					? entries.map((x) => (x.id === e.id ? e : x))
-					: [...entries, e];
-			}}
-			onClose={() => (editing = null)}
-		/>
-		<SettingsDialog
-			bind:open={settingsOpen}
-			onReplaced={(r) => (entries = r)}
-		/>
-	</div>
-	<DataTable
-		data={pagedRows}
-		onDelete={handleDelete}
-		onEditRequest={(e) => {
-			editing = { ...e };
-			dialogOpen = true;
-		}}
-	/>
-	<Pagination count={rows.length} perPage={PER_PAGE} bind:page />
+	</main>
 </div>
+
+<BacklogDialog
+	bind:open={addOpen}
+	onSubmitted={(b) => {
+		backlogs = [...(backlogs ?? []), b];
+		select(b.id);
+	}}
+/>
+<SettingsDialog bind:open={settingsOpen} onReplaced={(b) => (backlogs = b)} />

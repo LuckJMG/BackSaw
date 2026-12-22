@@ -4,6 +4,9 @@ import { shownStatus } from "./runs";
 export type SortKey = Exclude<keyof DbEntry, "id" | "review" | "earlier">;
 export type Sort = { key: SortKey; desc: boolean };
 
+// One for all, because `localeCompare` makes a new one for each pair.
+const collator = new Intl.Collator(undefined, { numeric: true });
+
 function sortValue(entry: DbEntry, key: SortKey): string | number | undefined {
 	if (key === "status") return ENTRY_STATUSES.indexOf(shownStatus(entry));
 	if (key === "interest")
@@ -21,9 +24,7 @@ export function sortEntries(entries: DbEntry[], sort: Sort | null): DbEntry[] {
 		if (x === undefined || y === undefined)
 			return Number(x === undefined) - Number(y === undefined);
 		const order =
-			typeof x === "string"
-				? x.localeCompare(String(y), undefined, { numeric: true })
-				: x - Number(y);
+			typeof x === "string" ? collator.compare(x, String(y)) : x - Number(y);
 		return desc ? -order : order;
 	});
 }

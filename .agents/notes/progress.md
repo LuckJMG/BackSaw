@@ -1,9 +1,9 @@
 # Cobuild Progress
 
 ## Pending decision
-- Decision: what opens when the user selects an entry (page, side panel, or dialog; the agent recommends a page), and the exact meaning of the alignment rule for options with an icon.
-- Stage: awaiting reasoning. The agent showed the three options as mockups.
-- Awaited reply: the user's choice on both. After it: the design system document and its implementation.
+- Decision: implement `DESIGN.md` in the app. Open: a theme setting (system, light, dark) or only the theme of the system, and automatic save or a Save button for quick edits in the panel.
+- Stage: implementation approval. The agent recommends the setting with "system" as default, and automatic save.
+- Awaited reply: the user's choice on both, and the approval.
 
 ## Stack
 - Decision (user, 2026-12-18): keep Tauri 2 + Rust + SvelteKit/Svelte 5. Reason: it is the stack that best meets the stated goals.
@@ -71,4 +71,7 @@ Not fixed at user request (2026-12-22), because many parts will change.
 - Requirement (user, 2026-12-22): a list of everything, seen and pending, to explore with search and sorting by any value.
 - Decision (user, 2026-12-22): the list of everything is a third view, "All", inside each backlog. It does not mix backlogs.
 - Decision (user, 2026-12-22): active entries have no position number.
-- Decision (user, 2026-12-22): in columns, numbers align to the right and text to the left. Options without an icon are centered. Options with an icon go to the right (exact meaning not confirmed).
+- Decision (user, 2026-12-22): in columns, numbers align to the right and text to the left. Options without an icon are centered.
+- Decision (user, 2026-12-22): a selected entry opens in a side panel for a look and quick edits. The user can expand it for deep edits.
+- Decision (user, 2026-12-22): this replaces the earlier alignment rule for icons. Options with an icon go to the left, like text. Options without an icon are centered. The duration shows its unit.
+- `DESIGN.md` holds the full system. The agent proposed the exact color values, the text sizes, the spacing, the system font, the dialog for new entries, and the columns of each view.

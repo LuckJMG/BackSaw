@@ -1,0 +1,118 @@
+# Design system
+
+This file defines the look of the app in light and dark mode. The app does not use it yet. If the code and this file differ, this file is the target.
+
+## Principles
+
+- The app is a familiar tool that feels personal. It is efficient because it helps the user finish the backlog. It is personal because it keeps the memory of what the user tried.
+- The interface is grey, with no accent color. Color always has a meaning: a status, an interest, a rating, or a danger.
+- Each kind of value has its own form, so that the user knows what it is before they read it.
+- Color is never the only sign. A symbol or a word goes with it. There is no separate mode for color blindness.
+- Show only the values that help in the current view.
+
+## Neutral colors
+
+| Token | Use | Light | Dark |
+|---|---|---|---|
+| `app` | Sidebar, entry panel | `#f3f3f5` | `#202023` |
+| `surface` | Main area, dialogs | `#ffffff` | `#18181a` |
+| `hover` | Row under the pointer | `#f7f7f8` | `#1f1f22` |
+| `selected` | Selected row, tab track | `#f1f1f3` | `#27272a` |
+| `nav-selected` | Current backlog, empty cover | `#e4e4e8` | `#303034` |
+| `raised` | Current tab | `#ffffff` | `#3a3a3f` |
+| `line` | Line between entries | `#ececef` | `#2a2a2e` |
+| `border` | Fields, outline buttons | `#d4d4d8` | `#3f3f45` |
+| `text` | Main text, primary button | `#1b1b1d` | `#ededef` |
+| `muted` | Secondary text | `#636368` | `#a1a1a8` |
+| `on-solid` | Text on a solid color | `#ffffff` | `#18181a` |
+| `danger` | Delete, errors | `#bd2c26` | `#f28e85` |
+
+Text has a contrast of at least 4.5:1, and symbols have at least 3:1, on each background that they use. Keep this when you change a color.
+
+## Status
+
+A symbol with its name. The symbol has the color, and the name uses `text`.
+
+| Status | Symbol | Light | Dark |
+|---|---|---|---|
+| Pending | Empty circle | `#b07a00` | `#e0b34a` |
+| Active | Circle with its right half filled | `#1d5fc4` | `#82b3f8` |
+| Finished | Check in a solid circle | `#1c7440` | `#6fcf93` |
+| Completed | Star | `#7539ba` | `#c3a0f3` |
+| Dropped | Cross in a solid circle | `#bd2c26` | `#f28e85` |
+
+## Interest
+
+An arrow with its name, both in the color. Neutral interest shows nothing. Entries that ended do not show interest.
+
+| Interest | Arrow | Light | Dark |
+|---|---|---|---|
+| High | Up | `#b93c0a` | `#f69a63` |
+| Low | Down | `#0b6b85` | `#62c5da` |
+
+## Rating
+
+In a list, the rating is a filled chip with its word. The two ends are solid, so that they stand out. The interface never shows the number.
+
+| Rating | Light fill | Light text | Dark fill | Dark text |
+|---|---|---|---|---|
+| 1 Blasphemy | `#b3261e` | `#ffffff` | `#f58a80` | `#18181a` |
+| 2 Horrible | `#efd6d4` | `#b0342a` | `#443130` | `#f2938a` |
+| 3 Bad | `#f6edeb` | `#a3473a` | `#2c2627` | `#dba39c` |
+| 4 Neutral | `#f2f2f2` | `#5d5d62` | `#242426` | `#b0b0b6` |
+| 5 Good | `#ecf1ed` | `#3f6f47` | `#252a28` | `#9cc9a6` |
+| 6 Excellent | `#d3e2d8` | `#22703c` | `#2d3d34` | `#7fd09b` |
+| 7 Masterpiece | `#176b36` | `#ffffff` | `#6fd693` | `#18181a` |
+
+In an open entry, the rating is a bar of seven steps with the word. The filled steps use the text color of the rating, or the fill color for 1 and 7. The empty steps use `#d5d5da` in light mode and `#3d3d43` in dark mode. The user selects a step to set the rating.
+
+## Text
+
+Use the system sans-serif font.
+
+| Use | Size | Weight |
+|---|---|---|
+| Entry title in an open entry | 24 px | 600 |
+| Backlog name | 18 px | 600 |
+| Review in the expanded entry | 16 px, line height 1.6 | 400 |
+| Entry title in a list, buttons, selected item | 14 px | 500 |
+| Other text | 14 px | 400 |
+| Chips, column titles, section titles | 12 px | 500 |
+| Review extract in a list | 12 px | 400 |
+
+A review line has a maximum width of 36 em.
+
+## Space, corners, and depth
+
+- Space: 4, 8, 12, 16, 24, 32, and 48 px. A row is at least 40 px high.
+- Corners: 6 px on each control, chip, panel, and dialog. A part inside a control can use less.
+- Background tones separate the areas. Thin lines separate the entries of a list. Use no other separators.
+- Shadows are only for things that float above the app, such as dialogs, and a small one for the current tab.
+- Focus: a 2 px outline in `text`, with a 2 px offset.
+
+## Alignment in lists
+
+- Text goes to the left. A value with a symbol, such as a status or an interest, also goes to the left, with the symbol first.
+- Numbers go to the right, with digits of equal width. A duration shows its unit in each row: `25 hours`. If the backlog has no unit, show only the number.
+- A value with no symbol, such as a rating chip, is centered.
+- A column title aligns like its content.
+
+## Views of a backlog
+
+Tabs next to the name of the backlog switch the view. The ranking and the statistics can become tabs later.
+
+- Up next: what to do now. Active entries come first, with their symbol and no position. Pending entries follow in priority order, with their position (1, 2, 3) before the title. The order is fixed. The 0 to 100 value is internal.
+- History: what the user tried. Each row has the title, an extract of the review, the status, the end date, and the rating.
+- All: every entry of the backlog, to explore. It has search, a status filter, and sorting by any column.
+
+## An open entry
+
+- A selected entry opens in a panel at the right of the list. The panel is for a look and for quick edits. The list stays visible and keeps the entry selected.
+- When the panel is open, the list drops the columns that the panel shows.
+- The user can expand the panel to the full main area for deep edits, such as the review. The expanded entry has space for the cover.
+- A new entry uses a dialog, because it has only short values.
+
+## Buttons
+
+- A view has one primary button, solid in `text`. Other buttons use an outline or no border.
+- The solid `danger` button appears only in the step that confirms a delete.

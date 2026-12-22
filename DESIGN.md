@@ -139,6 +139,14 @@ Tabs next to the name of the backlog switch the view. The ranking and the statis
 - An icon represents the action or the value of its text. Do not add a decorative icon. If no icon fits the meaning, use only text.
 - The icon goes before the text, and its center is on the center of the text. Use `flex` with `items-center` on the element that holds both. An `inline-flex` element in a row sits on the baseline and moves off the center.
 
+## Logo
+
+The logo is a bow saw that also reads as a B. The toothed blade is the stem, and the frame makes the two curves. The tip between the curves does not touch the blade. The logo leans 30° to the left, so that it reads as a saw first.
+
+- The logo has one color: `text` on the background of the app. The app icon is the light logo on a dark tile in both themes.
+- Use the small version at 32 px or less. It has fewer and larger teeth.
+- The SVG sources are in `src-tauri/icons/source/`. If you change them, generate the files in `src-tauri/icons/` and `static/favicon.png` again.
+
 ## Theme
 
 The app follows the theme of the system by default. The user can select system, light, or dark in Settings.

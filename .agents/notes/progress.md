@@ -1,10 +1,9 @@
 # Cobuild Progress
 
 ## Pending decision
-- Decision: design system, question 2: accent color with the temperature of the greys, and which meanings get color. Later questions: surfaces and depth, main view.
-- Stage: awaiting reasoning.
-- Proposed approach: the agent shows four palettes (ink, clay, indigo, pine) on the neutral direction in light and dark.
-- Awaited reply: the palette, and what keeps its own color (status, interest, rating).
+- Decision: design system, question 3: form of status, interest, and rating (badges for all, or one form for each), and the two ends of the rating gradient (red to green, or orange to teal).
+- Stage: awaiting reasoning. The user asked for the opinion of the agent, who recommended one form for each and orange to teal.
+- Awaited reply: the user's choice on both. Later questions: surfaces and depth, main view.
 
 ## Stack
 - Decision (user, 2026-12-18): keep Tauri 2 + Rust + SvelteKit/Svelte 5. Reason: it is the stack that best meets the stated goals.
@@ -58,3 +57,5 @@ Not fixed at user request (2026-12-22), because many parts will change.
 - Requirement (user, 2026-12-22): a clean look with a light mode and a dark mode, defined with the `ui-design` skill before more features.
 - Decision (user, 2026-12-22): neutral direction (sans-serif, small corners, compact). Reason: it is familiar to new users who come from other apps.
 - Decision (user, 2026-12-22): the app must feel personal and efficient. Personal, because it keeps the memory of everything in which the user invested time. Efficient, because its goal is to help the user get rid of the backlog.
+- Decision (user, 2026-12-22): "ink" palette, neutral greys with no accent color. Reason: it looks cleaner.
+- Decision (user, 2026-12-22): each status has its own color. Interest uses two opposite colors and a neutral one. Rating uses a gradient between two opposite colors (proposed by the user as a maybe).

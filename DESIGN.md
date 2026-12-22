@@ -68,7 +68,7 @@ In an open entry, the rating is a bar of seven steps with the word. The filled s
 
 ## Text
 
-The app includes its own font, so that it looks the same on each operating system. The font is Noto Sans. Scripts that it does not include, such as Japanese, use the fonts of the system, so that the app stays light.
+The app includes its own fonts, so that it looks the same on each operating system. An open entry uses Noto Serif for all its text, because it is the personal page of the user. Everything else uses Noto Sans, also the review extract in a list and the dialogs. Scripts that these fonts do not include, such as Japanese, use the fonts of the system, so that the app stays light.
 
 | Use | Size | Weight |
 |---|---|---|

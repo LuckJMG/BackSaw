@@ -1,9 +1,7 @@
 # Cobuild Progress
 
 ## Pending decision
-- Decision: the font of the reviews. The agent showed: A all Noto Sans, B Noto Serif in the review, C Noto Serif in the review and the entry title. The agent recommends B.
-- Stage: macro design. The app uses A.
-- Awaited reply: A, B, or C.
+None.
 
 ## Stack
 - Decision (user, 2026-12-18): keep Tauri 2 + Rust + SvelteKit/Svelte 5. Reason: it is the stack that best meets the stated goals.
@@ -82,3 +80,4 @@
 - Decision (user, 2026-12-22): the font of the app is Noto Sans. The user likes its variants too. No variant is in use.
 - Decision (user, 2026-12-22): the rating keeps red to green, and does not use the teal and orange of the interest. Reason: they are different kinds of value, and both already go from warm (negative) to cool (positive).
 - Decision (user, 2026-12-22): titles in scripts that Noto Sans does not include, such as Japanese, use the fonts of the system. Reason: the app stays light.
+- Decision (user, 2026-12-22): the panel of an open entry uses Noto Serif for all its text, and the rest of the app uses Noto Sans. The agent agreed: the open entry is the page of the user, and the rest is the app.

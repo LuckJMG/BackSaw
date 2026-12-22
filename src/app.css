@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@fontsource-variable/noto-sans";
+@import "@fontsource-variable/noto-serif";
 
 /* DESIGN.md defines these values. */
 :root {
@@ -50,6 +51,7 @@
 
 @theme inline {
 	--font-sans: "Noto Sans Variable", sans-serif;
+	--font-serif: "Noto Serif Variable", serif;
 	--color-app: var(--app);
 	--color-surface: var(--surface);
 	--color-hover: var(--hover);

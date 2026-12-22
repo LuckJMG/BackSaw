@@ -77,7 +77,7 @@ function onkeydown(e: KeyboardEvent) {
 <aside
 	aria-label={entry.title}
 	class={[
-		"overflow-y-auto px-6 py-4",
+		"overflow-y-auto px-6 py-4 font-serif",
 		expanded
 			? "min-w-0 flex-1 bg-surface"
 			: "w-88 shrink-0 bg-app max-lg:fixed max-lg:inset-y-0 max-lg:right-0 max-lg:z-10 max-lg:shadow-2xl",

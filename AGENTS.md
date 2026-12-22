@@ -35,7 +35,7 @@ Build one feature at a time, and add only the structure that the feature needs. 
 - `rating`: the opinion of the user afterwards. It does not feed the priority.
 - `finished`: the user reached the end. `completed`: the user did everything in it (100%).
 - `added`, `started`, `ended`: dates that the app sets when the status changes, and that the user can correct. Each one can be empty, a year, a year and a month, or a full date. Never invent the missing part, also not in statistics.
-- run: one time that the user goes through an entry. The status and the dates of the entry belong to the current run, and `earlier` holds the runs before it. The review and the rating belong to the entry. An earlier run keeps the rating that the entry had.
+- run: one time that the user goes through an entry. The status and the dates of the entry belong to the current run, and `earlier` holds the runs before it, with the newest one last. The review and the rating belong to the entry. An earlier run keeps the rating that the entry had.
 - `template`: the Markdown that the reviews of a backlog start with. A `review` of null follows the template, and an empty `review` means that the user removed it.
 - `priority`: only an order among the pending or the active entries of one backlog. Nothing stores it.
 

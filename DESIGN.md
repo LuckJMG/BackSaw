@@ -108,7 +108,7 @@ A backlog can have a template for its reviews. Each review shows the template un
 
 - Text goes to the left. A value with a symbol, such as a status or an interest, also goes to the left, with the symbol first.
 - Numbers go to the right, with digits of equal width. A duration shows its unit in each row: `25 h`. Use the unit as the user wrote it, and suggest abbreviations. If the backlog has no unit, show only the number.
-- The scores of a list have the same number of decimals, two at most, so that the points align. The open entry shows the full value.
+- The scores of a list have the same number of decimals, two at most, so that the points align. A score that would show as zero keeps all its decimals. The open entry shows the full value.
 - The background of a row reaches 8 px past its text on each side.
 - Dates go to the right too, so that the years align. A date shows only the parts that it has: `5 Mar 2024`, `Mar 2024`, or `2024`. A date field uses `2024-03-05`.
 - A value with no symbol, such as a rating chip, is centered.

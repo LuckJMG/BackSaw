@@ -1,5 +1,6 @@
 <script lang="ts">
 import DownloadIcon from "@lucide/svelte/icons/download";
+import KeyboardIcon from "@lucide/svelte/icons/keyboard";
 import MonitorIcon from "@lucide/svelte/icons/monitor";
 import MoonIcon from "@lucide/svelte/icons/moon";
 import SunIcon from "@lucide/svelte/icons/sun";
@@ -11,15 +12,15 @@ import Modal from "#lib/components/modal.svelte";
 import OptionGroup from "#lib/components/option-group.svelte";
 import { type Backlog, exportBacklogs, importBacklogs } from "#lib/db.ts";
 import { loadMotion, MOTIONS, saveMotion } from "#lib/motion.ts";
-import { SHORTCUTS } from "#lib/shortcuts.ts";
 import { applyTheme, loadTheme, THEMES } from "#lib/theme.ts";
 
 type Props = {
 	open?: boolean;
 	onReplaced?: (backlogs: Backlog[]) => void;
+	onShortcuts: () => void;
 };
 
-let { open = $bindable(false), onReplaced }: Props = $props();
+let { open = $bindable(false), onReplaced, onShortcuts }: Props = $props();
 
 let theme = $state(loadTheme());
 let motion = $state(loadMotion());
@@ -28,6 +29,7 @@ let error = $state<string | null>(null);
 let importConfirmOpen = $state(false);
 let pendingImportPath = $state<string | null>(null);
 const id = $props.id();
+let shortcutsNext = false;
 
 async function exportJson() {
 	error = null;
@@ -78,7 +80,14 @@ async function runImport() {
 }
 </script>
 
-<Modal bind:open aria-labelledby={id}>
+<Modal
+	bind:open
+	aria-labelledby={id}
+	onClosed={() => {
+		if (shortcutsNext) onShortcuts();
+		shortcutsNext = false;
+	}}
+>
 	<h2 {id} class="text-lg leading-none font-semibold">Settings</h2>
 	<OptionGroup label="Theme" joined bind:value={theme} options={THEMES} onChange={applyTheme}>
 		{#snippet render(option)}
@@ -97,16 +106,19 @@ async function runImport() {
 			<span class="capitalize">{option}</span>
 		{/snippet}
 	</OptionGroup>
-	<section>
-		<h3 class="mb-2 font-medium">Keyboard shortcuts</h3>
-		<dl class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
-			{#each SHORTCUTS as [action, keys] (action)}
-				<dt class="text-muted">{action}</dt>
-				<dd class="text-right">{keys}</dd>
-			{/each}
-		</dl>
-	</section>
 	<div class="grid grid-cols-2 gap-2">
+		<button
+			type="button"
+			class="btn btn-outline col-span-full"
+			title="Keyboard shortcuts (?)"
+			onclick={() => {
+				shortcutsNext = true;
+				open = false;
+			}}
+		>
+			<KeyboardIcon />
+			Keyboard shortcuts
+		</button>
 		<button type="button" class="btn btn-outline" disabled={busy} onclick={pickImportFile}>
 			<UploadIcon />
 			Import

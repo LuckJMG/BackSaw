@@ -191,7 +191,8 @@ The app follows the theme of the system by default. The user can select system, 
 
 ## Keyboard
 
-- A shortcut is only for an action that the user does often. Settings shows the list, and the tooltip of a button shows its keys.
+- A shortcut is only for an action that the user does often. The tooltip of a button shows its keys. The key `?` and a button in Settings open the full list.
+- The list groups the shortcuts by the place where they work. Each key has a border and the background `app`, with corners of 4 px.
 - A key without Ctrl does nothing to an entry while the user writes in a field. A single letter is never a shortcut, because it is easy to press by mistake.
 - The keys 1 to 7 rate the open entry, and 0 removes the rating, only if it shows its rating.
 - Delete always asks first. If entries are selected in All, it deletes them and not the open one.

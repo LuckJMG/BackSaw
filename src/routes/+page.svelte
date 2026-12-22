@@ -8,6 +8,7 @@ import BacklogList from "#lib/components/backlog-list.svelte";
 import BacklogView from "#lib/components/backlog-view.svelte";
 import ResizeHandle from "#lib/components/resize-handle.svelte";
 import SettingsDialog from "#lib/components/settings-dialog.svelte";
+import ShortcutsDialog from "#lib/components/shortcuts-dialog.svelte";
 import {
 	type Backlog,
 	initDb,
@@ -15,6 +16,7 @@ import {
 	reorderBacklogs,
 } from "#lib/db.ts";
 import { loadWidth } from "#lib/panels.ts";
+import { shortcut } from "#lib/shortcuts.ts";
 
 let backlogs = $state.raw<Backlog[] | null>(null);
 let selectedId = $state(Number(localStorage.getItem("selectedBacklog")));
@@ -23,6 +25,7 @@ let sidebarWidth = $state(loadWidth("sidebar"));
 let draggingSidebar = $state(false);
 let addOpen = $state(false);
 let settingsOpen = $state(false);
+let shortcutsOpen = $state(false);
 
 // The stored backlog can be gone after a delete or an import.
 const selected = $derived(
@@ -53,6 +56,12 @@ function toggleSidebar() {
 	localStorage.setItem("sidebar", sidebarOpen ? "open" : "hidden");
 }
 </script>
+
+<svelte:window
+	onkeydown={(e) => {
+		if (shortcut(e) === "?") shortcutsOpen = true;
+	}}
+/>
 
 <div class="flex h-dvh">
 	<!-- The symbols stay in place, and the closed sidebar covers only the text. -->
@@ -154,4 +163,9 @@ function toggleSidebar() {
 		select(b.id);
 	}}
 />
-<SettingsDialog bind:open={settingsOpen} onReplaced={(b) => (backlogs = b)} />
+<SettingsDialog
+	bind:open={settingsOpen}
+	onReplaced={(b) => (backlogs = b)}
+	onShortcuts={() => (shortcutsOpen = true)}
+/>
+<ShortcutsDialog bind:open={shortcutsOpen} />

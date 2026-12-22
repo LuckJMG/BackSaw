@@ -1,9 +1,10 @@
 # Cobuild Progress
 
 ## Pending decision
-- Decision: next step, README or the first feature (several backlogs).
+- Decision: several backlogs, the first feature. README comes later.
 - Stage: awaiting reasoning.
-- Awaited reply: the order, and the user's approach to backlogs if they go first.
+- Open: how to switch backlogs (agent offered sidebar, tabs, title menu, home screen), and what the second step of the delete confirmation is.
+- Awaited reply: the user's choice on both.
 
 ## Stack
 - Decision (user, 2026-12-18): keep Tauri 2 + Rust + SvelteKit/Svelte 5. Reason: it is the stack that best meets the stated goals.
@@ -45,3 +46,7 @@ Not fixed at user request (2026-12-22), because many parts will change.
 
 ## Product principle
 - Decision (user, 2026-12-22): the product is opinionated. Settings can exist within the margins that the user considers compatible with the vision of the product.
+
+## Several backlogs
+- Decision (user, 2026-12-22): the app opens on the last backlog that the user selected.
+- Decision (user, 2026-12-22): deleting a backlog deletes its entries. A warning says so, with a two-step confirmation.

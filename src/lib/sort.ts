@@ -1,17 +1,17 @@
-import { INTEREST_RANK, STATUS_RANK } from "./db";
-import type { Entry } from "./priority";
+import { type DbEntry, INTEREST_RANK, isEnded, STATUS_RANK } from "./db";
 
-export type SortKey = Exclude<keyof Entry, "id" | "comments">;
+export type SortKey = Exclude<keyof DbEntry, "id" | "comments">;
 export type Sort = { key: SortKey; desc: boolean };
 
-function sortValue(entry: Entry, key: SortKey): string | number | undefined {
+function sortValue(entry: DbEntry, key: SortKey): string | number | undefined {
 	if (key === "status") return STATUS_RANK[entry.status];
-	if (key === "interest") return INTEREST_RANK[entry.interest];
+	if (key === "interest")
+		return isEnded(entry.status) ? undefined : INTEREST_RANK[entry.interest];
 	return entry[key] ?? undefined;
 }
 
 // Entries without a value go last in both directions.
-export function sortEntries(entries: Entry[], sort: Sort | null): Entry[] {
+export function sortEntries(entries: DbEntry[], sort: Sort | null): DbEntry[] {
 	if (!sort) return entries;
 	const { key, desc } = sort;
 	return entries.toSorted((a, b) => {

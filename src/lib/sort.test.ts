@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
-import type { Entry } from "./priority";
+import type { DbEntry } from "./db";
 import { nextSort, type Sort, type SortKey, sortEntries } from "./sort";
 
-const entry = (over: Partial<Entry>): Entry => ({
+const entry = (over: Partial<DbEntry>): DbEntry => ({
 	id: 1,
 	title: "t",
 	rating: null,
@@ -14,17 +14,17 @@ const entry = (over: Partial<Entry>): Entry => ({
 	...over,
 });
 
-const ids = (entries: Entry[], key: SortKey, desc: boolean) =>
+const ids = (entries: DbEntry[], key: SortKey, desc: boolean) =>
 	sortEntries(entries, { key, desc }).map((e) => e.id);
 
 test("entries without a value go last in both directions", () => {
 	const entries = [
 		entry({ id: 1 }),
-		entry({ id: 2, priority: 0 }),
-		entry({ id: 3, priority: 100 }),
+		entry({ id: 2, rating: 1 }),
+		entry({ id: 3, rating: 7 }),
 	];
-	expect(ids(entries, "priority", true)).toEqual([3, 2, 1]);
-	expect(ids(entries, "priority", false)).toEqual([2, 3, 1]);
+	expect(ids(entries, "rating", true)).toEqual([3, 2, 1]);
+	expect(ids(entries, "rating", false)).toEqual([2, 3, 1]);
 });
 
 test("status sorts by rank and titles sort numbers by value", () => {

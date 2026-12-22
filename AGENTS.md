@@ -17,7 +17,7 @@ The owner made these decisions. Ask before you change one.
 
 ## State
 
-The app is a prototype with no users. Several backlogs in a sidebar that the user can hide, a table view for each backlog, and JSON import and export work. `DESIGN.md` defines the look, the views, and the open entry. The code does not follow it yet.
+The app is a prototype with no users. Several backlogs in a sidebar that the user can hide, three views for each backlog (Up next, History, All), an entry panel with automatic save and undo, a theme setting, and JSON import and export work. `DESIGN.md` defines the look, the views, and the open entry.
 
 Build one feature at a time, and add only the structure that the feature needs. These features are planned and do not exist in the code:
 
@@ -37,7 +37,7 @@ A replay uses the same entry. How to store several runs of one entry is an open 
 - `score`: how good the entry is expected to be, before the user tries it. It feeds the priority.
 - `rating`: the opinion of the user afterwards. It does not feed the priority.
 - `finished`: the user reached the end. `completed`: the user did everything in it (100%).
-- `priority`: relative, not absolute. It is normalized over the pending and active entries of the backlog, so one new entry can change all the others. Nothing stores it.
+- `priority`: only an order among the pending or the active entries of one backlog. Nothing stores it.
 
 ## Rules
 
@@ -67,9 +67,3 @@ If you run `just clean`, it deletes the local database with all entries. It work
 - An import replaces all backlogs and their entries. The file format has no version, so a format change breaks old exports.
 - The frontend relies on ids that SQLite never reuses (`AUTOINCREMENT`). `+page.svelte` uses the backlog id as the key that resets the view.
 - The port 1420 is in both `vite.config.js` and `src-tauri/tauri.conf.json`. Change both together.
-
-## Known defect
-
-The owner postponed this fix, because the affected part will change. Do not fix it without a request.
-
-- The table sorts only the visible page, because `backlog-view.svelte` slices the rows before `data-table.svelte` sorts them.

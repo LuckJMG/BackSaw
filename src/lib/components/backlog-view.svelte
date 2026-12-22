@@ -1,25 +1,25 @@
 <script lang="ts">
-import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
 import PencilIcon from "@lucide/svelte/icons/pencil";
 import PlusIcon from "@lucide/svelte/icons/plus";
-import SearchIcon from "@lucide/svelte/icons/search";
-import Trash2Icon from "@lucide/svelte/icons/trash-2";
-import XIcon from "@lucide/svelte/icons/x";
-import { onMount } from "svelte";
+import UndoIcon from "@lucide/svelte/icons/undo-2";
+import { onDestroy, onMount } from "svelte";
+import AllEntries from "$lib/components/all-entries.svelte";
 import BacklogDialog from "$lib/components/backlog-dialog.svelte";
-import DataTable from "$lib/components/data-table.svelte";
 import DeleteBacklogDialog from "$lib/components/delete-backlog-dialog.svelte";
+import DeleteEntryDialog from "$lib/components/delete-entry-dialog.svelte";
 import EntryDialog from "$lib/components/entry-dialog.svelte";
-import Pagination from "$lib/components/pagination.svelte";
+import EntryPanel from "$lib/components/entry-panel.svelte";
+import History from "$lib/components/history.svelte";
+import UpNext from "$lib/components/up-next.svelte";
 import {
 	type Backlog,
 	type DbEntry,
 	deleteEntry,
-	ENTRY_STATUSES,
-	type EntryStatus,
+	type EntryInput,
+	isEnded,
 	listEntries,
+	updateEntry,
 } from "$lib/db";
-import { prioritize } from "$lib/priority";
 
 type Props = {
 	backlog: Backlog;
@@ -29,138 +29,171 @@ type Props = {
 
 let { backlog, onChanged, onDeleted }: Props = $props();
 
-const PER_PAGE = 20;
+const VIEWS = ["Up next", "History", "All"] as const;
+const UNDO_MS = 8000;
 
-let entries = $state.raw<DbEntry[]>([]);
-let query = $state("");
-let statusFilter = $state<EntryStatus | "all">("all");
-let page = $state(1);
-let rows = $derived(
-	prioritize(entries)
-		.filter((entry) =>
-			entry.title.toLowerCase().includes(query.trim().toLowerCase()),
-		)
-		.filter((entry) => statusFilter === "all" || entry.status === statusFilter),
-);
-let pagedRows = $derived(rows.slice((page - 1) * PER_PAGE, page * PER_PAGE));
+let entries = $state.raw<DbEntry[] | null>(null);
+let view = $state<(typeof VIEWS)[number]>("Up next");
+let selectedId = $state<number | null>(null);
+let expanded = $state(false);
+let addOpen = $state(false);
+let editOpen = $state(false);
+let deleteOpen = $state(false);
+let deleteEntryOpen = $state(false);
+let error = $state<string | null>(null);
+// The entry before the last change, and the field that changed.
+let undo = $state<{ previous: DbEntry; field: string } | null>(null);
+let undoTimer: ReturnType<typeof setTimeout> | undefined;
 
-$effect(() => {
-	rows.length;
-	page = 1;
-});
+const selected = $derived(entries?.find((e) => e.id === selectedId) ?? null);
 
 onMount(async () => {
 	entries = await listEntries(backlog.id);
 });
+onDestroy(() => clearTimeout(undoTimer));
 
-let dialogOpen = $state(false);
-let backlogDialogOpen = $state(false);
-let deleteOpen = $state(false);
-let editing = $state<DbEntry | null>(null);
+function select(id: number) {
+	selectedId = id;
+}
 
-async function handleDelete(id: number) {
-	await deleteEntry(id);
-	entries = entries.filter((e) => e.id !== id);
+function close() {
+	selectedId = null;
+	expanded = false;
+}
+
+async function write(entry: DbEntry) {
+	error = null;
+	entries = (entries ?? []).map((e) => (e.id === entry.id ? entry : e));
+	try {
+		const { id, ...input } = entry;
+		await updateEntry(id, input);
+	} catch (e) {
+		error = `The change was not saved: ${e}`;
+		undo = null;
+		entries = await listEntries(backlog.id);
+	}
+}
+
+function save(id: number, change: Partial<EntryInput>) {
+	const current = entries?.find((e) => e.id === id);
+	const field = Object.keys(change)[0] as keyof EntryInput;
+	if (!current || current[field] === change[field]) return;
+	// Several changes to one field in a row are one step to undo.
+	const continues = undo?.previous.id === id && undo.field === field;
+	if (!continues) undo = { previous: current, field };
+	clearTimeout(undoTimer);
+	undoTimer = setTimeout(() => (undo = null), UNDO_MS);
+	write({ ...current, ...change });
+}
+
+function revert() {
+	if (!undo) return;
+	write(undo.previous);
+	undo = null;
 }
 </script>
 
-<div class="mb-6 flex items-center gap-1">
-	<h1 class="mr-2 min-w-0 truncate text-2xl font-semibold">{backlog.name}</h1>
-	<button
-		type="button"
-		class="btn btn-ghost size-9 px-0 text-muted-foreground"
-		aria-label="Edit backlog"
-		onclick={() => (backlogDialogOpen = true)}
-	>
-		<PencilIcon />
-	</button>
-	<button
-		type="button"
-		class="btn btn-ghost size-9 px-0 text-muted-foreground"
-		aria-label="Delete backlog"
-		onclick={() => (deleteOpen = true)}
-	>
-		<Trash2Icon />
-	</button>
-</div>
-
-<div>
-	<div class="mb-4 flex items-center gap-2">
-		<div class="relative max-w-sm flex-1">
-			<SearchIcon
-				class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-			/>
-			<input
-				bind:value={query}
-				placeholder="Filter by title…"
-				class="field h-9 pl-8"
-				aria-label="Filter by title"
-			/>
-		</div>
-		<div class="relative">
-			<select
-				bind:value={statusFilter}
-				class="field h-9 w-30 appearance-none pr-7 text-sm dark:hover:bg-input/50"
-				aria-label="Filter by status"
-			>
-				<option value="all">All statuses</option>
-				{#each ENTRY_STATUSES as s (s)}
-					<option value={s}>{s[0].toUpperCase() + s.slice(1)}</option>
-				{/each}
-			</select>
-			<ChevronDownIcon
-				class="pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2 text-muted-foreground"
-			/>
-		</div>
-		{#if statusFilter !== "all" || query !== ""}
+<main class={["@container min-w-0 flex-1 overflow-y-auto px-8 py-4", expanded && selected && "hidden"]}>
+	<header class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+		<div class="flex min-w-0 items-center gap-1">
+			<h1 class="truncate text-lg font-semibold">{backlog.name}</h1>
 			<button
 				type="button"
-				class="btn btn-ghost size-9 px-0"
-				aria-label="Clear filters"
-				onclick={() => {
-					statusFilter = "all";
-					query = "";
-				}}
+				class="btn btn-ghost w-8 px-0"
+				aria-label="Edit backlog"
+				title="Edit backlog"
+				onclick={() => (editOpen = true)}
 			>
-				<XIcon />
-			</button>
-		{/if}
-		<div class="ml-auto flex gap-2">
-			<button type="button" class="btn btn-outline" onclick={() => (dialogOpen = true)}>
-				<PlusIcon />
-				Add entry
+				<PencilIcon />
 			</button>
 		</div>
-		<EntryDialog
-			bind:open={dialogOpen}
-			mode={editing ? "edit" : "add"}
-			{backlog}
-			entry={editing}
-			onSubmitted={(e) => {
-				entries = editing
-					? entries.map((x) => (x.id === e.id ? e : x))
-					: [...entries, e];
-				editing = null;
-			}}
-			onClose={() => (editing = null)}
+		<div class="flex gap-0.5 rounded-md bg-selected p-0.5" role="group" aria-label="View">
+			{#each VIEWS as name (name)}
+				<button
+					type="button"
+					aria-pressed={view === name}
+					class="btn h-7 rounded-sm text-muted hover:text-text aria-pressed:bg-raised aria-pressed:text-text aria-pressed:shadow-xs"
+					onclick={() => (view = name)}
+				>
+					{name}
+				</button>
+			{/each}
+		</div>
+		<button type="button" class="btn btn-primary ml-auto" onclick={() => (addOpen = true)}>
+			<PlusIcon />
+			Add entry
+		</button>
+	</header>
+
+	{#if entries}
+		{#if view === "Up next"}
+			<UpNext {entries} unit={backlog.unit} {selectedId} onSelect={select} />
+		{:else if view === "History"}
+			<History {entries} {selectedId} onSelect={select} />
+		{:else}
+			<AllEntries {entries} unit={backlog.unit} {selectedId} onSelect={select} />
+		{/if}
+	{/if}
+</main>
+
+{#if selected}
+	{#key selected.id}
+		<EntryPanel
+			entry={selected}
+			unit={backlog.unit}
+			viewName={view}
+			bind:expanded
+			onSave={save}
+			onDelete={() => (deleteEntryOpen = true)}
+			onClose={close}
 		/>
-	</div>
-	<DataTable
-		unit={backlog.unit}
-		data={pagedRows}
-		onDelete={handleDelete}
-		onEditRequest={(e) => {
-			editing = { ...e };
-			dialogOpen = true;
-		}}
-	/>
-	<Pagination count={rows.length} perPage={PER_PAGE} bind:page />
+	{/key}
+{/if}
+
+<div class="fixed bottom-4 left-1/2 z-20 -translate-x-1/2" role="status">
+	{#if error}
+		<p class="rounded-md bg-danger px-4 py-2 text-on-solid shadow-lg">{error}</p>
+	{:else if undo}
+		<p class="flex items-center gap-2 rounded-md bg-text py-1 pr-1 pl-4 text-on-solid shadow-lg">
+			<span class="capitalize">{undo.field}</span> saved
+			<button type="button" class="btn hover:bg-on-solid/15" onclick={revert}>
+				<UndoIcon />
+				Undo
+			</button>
+		</p>
+	{/if}
 </div>
 
-<BacklogDialog bind:open={backlogDialogOpen} {backlog} onSubmitted={onChanged} />
+<EntryDialog
+	bind:open={addOpen}
+	{backlog}
+	onAdded={(entry) => {
+		entries = [...(entries ?? []), entry];
+		if (view !== "All") view = isEnded(entry.status) ? "History" : "Up next";
+	}}
+/>
+<DeleteEntryDialog
+	bind:open={deleteEntryOpen}
+	entry={selected}
+	onConfirm={async (id) => {
+		await deleteEntry(id);
+		entries = (entries ?? []).filter((e) => e.id !== id);
+		undo = null;
+		close();
+	}}
+/>
+<BacklogDialog
+	bind:open={editOpen}
+	{backlog}
+	onSubmitted={onChanged}
+	onDelete={() => {
+		editOpen = false;
+		deleteOpen = true;
+	}}
+/>
 <DeleteBacklogDialog
 	bind:open={deleteOpen}
 	{backlog}
-	entryCount={entries.length}
+	entryCount={entries?.length ?? 0}
 	{onDeleted}
 />

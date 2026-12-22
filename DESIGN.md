@@ -1,6 +1,6 @@
 # Design system
 
-This file defines the look of the app in light and dark mode. The app does not use it yet. If the code and this file differ, this file is the target.
+This file defines the look of the app in light and dark mode. `src/app.css` holds the values. If you change a value, change both files.
 
 ## Principles
 
@@ -18,7 +18,7 @@ This file defines the look of the app in light and dark mode. The app does not u
 | `surface` | Main area, dialogs | `#ffffff` | `#18181a` |
 | `hover` | Row under the pointer | `#f7f7f8` | `#1f1f22` |
 | `selected` | Selected row, tab track | `#f1f1f3` | `#27272a` |
-| `nav-selected` | Current backlog, empty cover | `#e4e4e8` | `#303034` |
+| `nav-selected` | Current backlog | `#e4e4e8` | `#303034` |
 | `raised` | Current tab | `#ffffff` | `#3a3a3f` |
 | `line` | Line between entries | `#ececef` | `#2a2a2e` |
 | `border` | Fields, outline buttons | `#d4d4d8` | `#3f3f45` |
@@ -43,12 +43,12 @@ A symbol with its name. The symbol has the color, and the name uses `text`.
 
 ## Interest
 
-An arrow with its name, both in the color. Neutral interest shows nothing. Entries that ended do not show interest.
+An arrow with its name, both in the color. A cool color is positive and a warm color is negative, as in the statuses and the rating. Neutral interest shows nothing. Entries that ended do not show interest.
 
 | Interest | Arrow | Light | Dark |
 |---|---|---|---|
-| High | Up | `#b93c0a` | `#f69a63` |
-| Low | Down | `#0b6b85` | `#62c5da` |
+| High | Up | `#0b6b85` | `#62c5da` |
+| Low | Down | `#b93c0a` | `#f69a63` |
 
 ## Rating
 
@@ -68,7 +68,7 @@ In an open entry, the rating is a bar of seven steps with the word. The filled s
 
 ## Text
 
-Use the system sans-serif font.
+The app includes its own font, so that it looks the same on each operating system. The font is Inter until the owner chooses one.
 
 | Use | Size | Weight |
 |---|---|---|
@@ -93,7 +93,7 @@ A review line has a maximum width of 36 em.
 ## Alignment in lists
 
 - Text goes to the left. A value with a symbol, such as a status or an interest, also goes to the left, with the symbol first.
-- Numbers go to the right, with digits of equal width. A duration shows its unit in each row: `25 hours`. If the backlog has no unit, show only the number.
+- Numbers go to the right, with digits of equal width. A duration shows its unit in each row: `25 h`. Use the unit as the user wrote it, and suggest abbreviations. If the backlog has no unit, show only the number.
 - A value with no symbol, such as a rating chip, is centered.
 - A column title aligns like its content.
 
@@ -101,16 +101,26 @@ A review line has a maximum width of 36 em.
 
 Tabs next to the name of the backlog switch the view. The ranking and the statistics can become tabs later.
 
-- Up next: what to do now. Active entries come first, with their symbol and no position. Pending entries follow in priority order, with their position (1, 2, 3) before the title. The order is fixed. The 0 to 100 value is internal.
-- History: what the user tried. Each row has the title, an extract of the review, the status, the end date, and the rating.
+- Up next: what to do now. Active entries come first, with their symbol and no position. Pending entries follow in priority order, with their position (1, 2, 3) before the title. The order is fixed.
+- History: what the user tried. Each row has the title, an extract of the review, the end date, and the rating. The end date does not exist in the data yet.
 - All: every entry of the backlog, to explore. It has search, a status filter, and sorting by any column.
 
 ## An open entry
 
 - A selected entry opens in a panel at the right of the list. The panel is for a look and for quick edits. The list stays visible and keeps the entry selected.
-- When the panel is open, the list drops the columns that the panel shows.
-- The user can expand the panel to the full main area for deep edits, such as the review. The expanded entry has space for the cover.
+- When the list is narrow, it hides the score, the duration, and the interest in All. The open entry shows them.
+- Each edit saves on its own. A message with an Undo button appears for 8 seconds.
+- The user can expand the panel to the full main area for deep edits, such as the review.
 - A new entry uses a dialog, because it has only short values.
+
+## Icons
+
+- An icon represents the action or the value of its text. Do not add a decorative icon. If no icon fits the meaning, use only text.
+- The icon goes before the text, and its center is on the center of the text. Use `flex` with `items-center` on the element that holds both. An `inline-flex` element in a row sits on the baseline and moves off the center.
+
+## Theme
+
+The app follows the theme of the system by default. The user can select system, light, or dark in Settings.
 
 ## Buttons
 

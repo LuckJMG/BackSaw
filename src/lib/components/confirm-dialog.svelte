@@ -33,7 +33,7 @@ const id = $props.id();
 >
 	<div class="flex flex-col items-center gap-1.5 text-center sm:items-start sm:text-left">
 		<h2 id="{id}-title" class="text-lg font-medium">{title}</h2>
-		<p id="{id}-description" class="text-sm text-balance text-muted-foreground md:text-pretty">
+		<p id="{id}-description" class="text-sm text-balance text-muted md:text-pretty">
 			{@render children()}
 		</p>
 	</div>
@@ -43,7 +43,7 @@ const id = $props.id();
 		</form>
 		<button
 			type="button"
-			class="btn border-transparent bg-red-600 text-white hover:bg-red-700 focus-visible:border-destructive/40 focus-visible:ring-destructive/20"
+			class="btn btn-danger"
 			onclick={() => {
 				onConfirm();
 				open = false;

@@ -1,11 +1,16 @@
 <script lang="ts">
 import DownloadIcon from "@lucide/svelte/icons/download";
+import MonitorIcon from "@lucide/svelte/icons/monitor";
+import MoonIcon from "@lucide/svelte/icons/moon";
+import SunIcon from "@lucide/svelte/icons/sun";
 import UploadIcon from "@lucide/svelte/icons/upload";
 import { open as openFileDialog, save } from "@tauri-apps/plugin-dialog";
 import { readTextFile, writeTextFile } from "@tauri-apps/plugin-fs";
 import ConfirmImportDialog from "$lib/components/confirm-import-dialog.svelte";
 import Modal from "$lib/components/modal.svelte";
+import OptionGroup from "$lib/components/option-group.svelte";
 import { type Backlog, exportBacklogs, importBacklogs } from "$lib/db";
+import { applyTheme, loadTheme, THEMES } from "$lib/theme";
 
 type Props = {
 	open?: boolean;
@@ -14,6 +19,7 @@ type Props = {
 
 let { open = $bindable(false), onReplaced }: Props = $props();
 
+let theme = $state(loadTheme());
 let busy = $state(false);
 let error = $state<string | null>(null);
 let importConfirmOpen = $state(false);
@@ -71,7 +77,19 @@ async function runImport() {
 </script>
 
 <Modal bind:open aria-labelledby={id}>
-	<h2 {id} class="leading-none font-medium">Settings</h2>
+	<h2 {id} class="text-lg leading-none font-semibold">Settings</h2>
+	<OptionGroup label="Theme" bind:value={theme} options={THEMES} onChange={applyTheme}>
+		{#snippet render(option)}
+			{#if option === "system"}
+				<MonitorIcon class="size-4" />
+			{:else if option === "light"}
+				<SunIcon class="size-4" />
+			{:else}
+				<MoonIcon class="size-4" />
+			{/if}
+			<span class="capitalize">{option}</span>
+		{/snippet}
+	</OptionGroup>
 	<div class="flex flex-col gap-3">
 		<button
 			type="button"
@@ -82,7 +100,7 @@ async function runImport() {
 			<DownloadIcon />
 			<div class="flex flex-col items-start text-left">
 				<span class="font-medium">Export JSON</span>
-				<span class="text-xs text-muted-foreground font-normal">
+				<span class="text-xs text-muted font-normal">
 					Save all backlogs to a file
 				</span>
 			</div>
@@ -96,13 +114,13 @@ async function runImport() {
 			<UploadIcon />
 			<div class="flex flex-col items-start text-left">
 				<span class="font-medium">Import JSON</span>
-				<span class="text-xs text-muted-foreground font-normal">
+				<span class="text-xs text-muted font-normal">
 					Replace all backlogs with the contents of a file
 				</span>
 			</div>
 		</button>
 		{#if error}
-			<p class="text-sm text-destructive">{error}</p>
+			<p class="text-sm text-danger">{error}</p>
 		{/if}
 	</div>
 </Modal>

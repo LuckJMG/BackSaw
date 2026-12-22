@@ -10,6 +10,10 @@ export const ENTRY_STATUSES = [
 
 export type EntryStatus = (typeof ENTRY_STATUSES)[number];
 
+export function isEnded(status: EntryStatus): boolean {
+	return status !== "pending" && status !== "active";
+}
+
 export const ENTRY_INTERESTS = ["neutral", "high", "low"] as const;
 
 export type EntryInterest = (typeof ENTRY_INTERESTS)[number];
@@ -17,6 +21,16 @@ export type EntryInterest = (typeof ENTRY_INTERESTS)[number];
 export const RATING_VALUES = [1, 2, 3, 4, 5, 6, 7] as const;
 
 export type EntryRating = (typeof RATING_VALUES)[number];
+
+export const RATING_LABELS: Record<EntryRating, string> = {
+	1: "Blasphemy",
+	2: "Horrible",
+	3: "Bad",
+	4: "Neutral",
+	5: "Good",
+	6: "Excellent",
+	7: "Masterpiece",
+};
 
 export const STATUS_RANK: Record<EntryStatus, number> = {
 	pending: 0,

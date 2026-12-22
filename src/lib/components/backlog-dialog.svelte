@@ -1,4 +1,5 @@
 <script lang="ts">
+import Trash2Icon from "@lucide/svelte/icons/trash-2";
 import Modal from "$lib/components/modal.svelte";
 import { addBacklog, type Backlog, updateBacklog } from "$lib/db";
 
@@ -7,9 +8,15 @@ type Props = {
 	// The backlog to edit. Without it, the dialog creates one.
 	backlog?: Backlog;
 	onSubmitted: (backlog: Backlog) => void;
+	onDelete?: () => void;
 };
 
-let { open = $bindable(false), backlog, onSubmitted }: Props = $props();
+let {
+	open = $bindable(false),
+	backlog,
+	onSubmitted,
+	onDelete,
+}: Props = $props();
 
 const id = $props.id();
 let name = $state("");
@@ -43,7 +50,7 @@ async function submit() {
 </script>
 
 <Modal bind:open aria-labelledby="{id}-title">
-	<h2 id="{id}-title" class="leading-none font-medium">
+	<h2 id="{id}-title" class="text-lg leading-none font-semibold">
 		{backlog ? "Edit backlog" : "New backlog"}
 	</h2>
 	<form
@@ -57,7 +64,7 @@ async function submit() {
 			<label for="{id}-name" class="text-sm leading-none font-medium select-none">Name</label>
 			<input
 				id="{id}-name"
-				class="field h-9"
+				class="field"
 				bind:value={name}
 				placeholder="Games, Books, Movies…"
 				autocomplete="off"
@@ -65,22 +72,28 @@ async function submit() {
 				aria-describedby={error ? `${id}-error` : undefined}
 			/>
 			{#if error}
-				<p id="{id}-error" role="alert" class="text-sm text-destructive">{error}</p>
+				<p id="{id}-error" role="alert" class="text-sm text-danger">{error}</p>
 			{/if}
 		</div>
 		<div class="flex flex-col gap-2">
 			<label for="{id}-unit" class="text-sm leading-none font-medium select-none">
-				Duration unit <span class="font-normal text-muted-foreground">(optional)</span>
+				Duration unit <span class="font-normal text-muted">(optional)</span>
 			</label>
 			<input
 				id="{id}-unit"
-				class="field h-9"
+				class="field"
 				bind:value={unit}
-				placeholder="hours, pages, minutes…"
+				placeholder="h, min, pages…"
 				autocomplete="off"
 			/>
 		</div>
 		<div class="flex justify-end">
+			{#if onDelete}
+				<button type="button" class="btn btn-ghost mr-auto -ml-3 text-danger" onclick={onDelete}>
+					<Trash2Icon />
+					Delete backlog
+				</button>
+			{/if}
 			<button
 				type="submit"
 				class="btn btn-primary"

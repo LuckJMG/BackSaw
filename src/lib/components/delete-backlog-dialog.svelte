@@ -57,7 +57,7 @@ async function confirm() {
 	>
 		<div class="grid gap-1.5">
 			<h2 id="{id}-title" class="text-lg font-medium">Delete "{backlog.name}"?</h2>
-			<p id="{id}-description" class="text-sm text-muted-foreground">
+			<p id="{id}-description" class="text-sm text-muted">
 				The backlog and its {entryCount}
 				{entryCount === 1 ? "entry" : "entries"} will be permanently removed.
 				<span class="font-bold">This cannot be undone.</span>
@@ -70,13 +70,13 @@ async function confirm() {
 				</label>
 				<input
 					id="{id}-name"
-					class="field h-9"
+					class="field"
 					bind:value={typedName}
 					autocomplete="off"
 					{@attach (input) => input.focus()}
 				/>
 				{#if error}
-					<p role="alert" class="text-sm text-destructive">{error}</p>
+					<p role="alert" class="text-sm text-danger">{error}</p>
 				{/if}
 			</div>
 		{/if}
@@ -87,13 +87,13 @@ async function confirm() {
 			{#if warned}
 				<button
 					type="submit"
-					class="btn border-transparent bg-red-600 text-white hover:bg-red-700 focus-visible:border-destructive/40 focus-visible:ring-destructive/20"
+					class="btn btn-danger"
 					disabled={typedName !== backlog.name}
 				>
 					Delete backlog
 				</button>
 			{:else}
-				<button type="submit" class="btn btn-outline text-destructive hover:text-destructive">
+				<button type="submit" class="btn btn-outline text-danger hover:text-danger">
 					Continue
 				</button>
 			{/if}

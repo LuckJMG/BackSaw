@@ -1,9 +1,9 @@
 # Cobuild Progress
 
 ## Pending decision
-- Decision: implement `DESIGN.md` in the app. Open: a theme setting (system, light, dark) or only the theme of the system, and automatic save or a Save button for quick edits in the panel.
-- Stage: implementation approval. The agent recommends the setting with "system" as default, and automatic save.
-- Awaited reply: the user's choice on both, and the approval.
+- Decision: the font of the app. The agent showed Inter, Figtree, IBM Plex Sans, Source Sans 3, Geist, and Instrument Sans.
+- Stage: macro design. The app uses Inter until the user chooses.
+- Awaited reply: the name of the font.
 
 ## Stack
 - Decision (user, 2026-12-18): keep Tauri 2 + Rust + SvelteKit/Svelte 5. Reason: it is the stack that best meets the stated goals.
@@ -27,10 +27,6 @@
 ## Dependencies
 - Decision (user, 2026-12-22): remove every dependency that is not necessary. Agent removed @tanstack/table-core (own `src/lib/sort.ts`) and @fontsource-variable/inter (never applied).
 - Decision (user, 2026-12-22): remove the modern-web-guidance skill. Reason: the product is not a web page.
-
-## Known defects
-Not fixed at user request (2026-12-22), because many parts will change.
-- The table sorts only the visible page (`backlog-view.svelte` slices before `data-table.svelte` sorts).
 
 ## Pending work
 - README rewrite. AGENTS.md was rewritten on 2026-12-22.
@@ -75,3 +71,11 @@ Not fixed at user request (2026-12-22), because many parts will change.
 - Decision (user, 2026-12-22): a selected entry opens in a side panel for a look and quick edits. The user can expand it for deep edits.
 - Decision (user, 2026-12-22): this replaces the earlier alignment rule for icons. Options with an icon go to the left, like text. Options without an icon are centered. The duration shows its unit.
 - `DESIGN.md` holds the full system. The agent proposed the exact color values, the text sizes, the spacing, the system font, the dialog for new entries, and the columns of each view.
+- Decision (user, 2026-12-22): the user approved the design system with these corrections.
+  - The app has its own font, chosen by the user. Reason: the letters must not change with the operating system.
+  - High interest is teal and low interest is orange. Reason: the earlier colors felt reversed and did not match the meaning of the colors elsewhere.
+  - Icons go in buttons and filters only if they represent what they indicate, never as decoration. They are centered with their text.
+  - Units use abbreviations, such as `h`.
+  - The theme follows the system by default, and Settings can change it.
+  - Edits in the panel save automatically, with Undo.
+- Implemented (2026-12-22). Agent choices: a Score column in All, the delete of a backlog inside its edit dialog, 8 seconds for Undo, and columns that hide by the width of the list. The sort now covers all pages.

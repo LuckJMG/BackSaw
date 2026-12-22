@@ -48,13 +48,13 @@ function moveFocus(e: KeyboardEvent & { currentTarget: HTMLElement }) {
 		{#each pageItems(page, totalPages) as item, i (item ?? `gap-${i}`)}
 			<li>
 				{#if item === null}
-					<span aria-hidden="true" class="flex size-9 items-center justify-center">
+					<span aria-hidden="true" class="flex size-8 items-center justify-center">
 						<MoreHorizontalIcon class="size-4" />
 					</span>
 				{:else}
 					<button
 						type="button"
-						class={["btn size-9 px-0", item === page ? "btn-outline" : "btn-ghost"]}
+						class={["btn size-8 px-0", item === page ? "btn-outline" : "btn-ghost"]}
 						aria-label="Page {item}"
 						aria-current={item === page ? "page" : undefined}
 						onclick={() => (page = item)}

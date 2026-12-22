@@ -20,14 +20,14 @@ Stated by the user on 2026-12-18. None of these settle technical choices.
 ## Components
 Implemented (verified 2026-12-18):
 - Frontend: SvelteKit 2 SPA (Svelte 5, TS strict), own components, Tailwind v4. `src/routes/+page.svelte`, `src/lib/`.
-- Priority: `src/lib/priority.ts` computes score / duration * interest multiplier, min-max normalized to 0-100 over the pending and active rows of one backlog.
+- Priority: `src/lib/priority.ts` orders entries by score / duration * interest multiplier. Pending and active entries are ordered separately.
 - Backend: Tauri 2, Rust, rusqlite (bundled SQLite). `src-tauri/src/db.rs` holds all SQL and the commands.
 - Import/export: JSON `{ backlogs: [{ name, unit, entries }] }` through tauri-plugin-dialog and tauri-plugin-fs.
 
 ## Main Flow
 ```
 UI (+page.svelte) --invoke()--> db.ts wrappers --Tauri IPC--> db.rs commands --SQL--> SQLite file (~/.local/share/com.luck.backlog/backlog.db)
-UI --prioritize()--> rows with priority 0-100 --> DataTable
+UI --byPriority()--> Up next. History and All read the same entries.
 Settings --dialog/fs plugins--> JSON file <--> import_backlogs / export_backlogs
 ```
 
@@ -51,6 +51,5 @@ Settings --dialog/fs plugins--> JSON file <--> import_backlogs / export_backlogs
 
 ## Unknowns
 - Multiple runs of one entry.
-- Main view (table or other).
 - External metadata sources and how they fit local-first.
 - Standard export format.

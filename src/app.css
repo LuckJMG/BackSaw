@@ -1,36 +1,75 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
 
+/* DESIGN.md defines these values. */
 :root {
-	--background: oklch(1 0 0);
-	--foreground: oklch(0.145 0 0);
-	--popover: oklch(1 0 0);
-	--popover-foreground: oklch(0.145 0 0);
-	--primary: oklch(0.205 0 0);
-	--primary-foreground: oklch(0.985 0 0);
-	--muted: oklch(0.97 0 0);
-	--muted-foreground: oklch(0.556 0 0);
-	--destructive: oklch(0.577 0.245 27.325);
-	--border: oklch(0.922 0 0);
-	--input: oklch(0.922 0 0);
-	--ring: oklch(0.708 0 0);
-	--radius: 0.625rem;
+	color-scheme: light dark;
+	--app: light-dark(#f3f3f5, #202023);
+	--surface: light-dark(#ffffff, #18181a);
+	--hover: light-dark(#f7f7f8, #1f1f22);
+	--selected: light-dark(#f1f1f3, #27272a);
+	--nav-selected: light-dark(#e4e4e8, #303034);
+	--raised: light-dark(#ffffff, #3a3a3f);
+	--line: light-dark(#ececef, #2a2a2e);
+	--border: light-dark(#d4d4d8, #3f3f45);
+	--text: light-dark(#1b1b1d, #ededef);
+	--muted: light-dark(#636368, #a1a1a8);
+	--on-solid: light-dark(#ffffff, #18181a);
+	--danger: light-dark(#bd2c26, #f28e85);
+	--step-empty: light-dark(#d5d5da, #3d3d43);
+	--pending: light-dark(#b07a00, #e0b34a);
+	--active: light-dark(#1d5fc4, #82b3f8);
+	--finished: light-dark(#1c7440, #6fcf93);
+	--completed: light-dark(#7539ba, #c3a0f3);
+	--dropped: light-dark(#bd2c26, #f28e85);
+	--high: light-dark(#0b6b85, #62c5da);
+	--low: light-dark(#b93c0a, #f69a63);
+	--rating-1-fill: light-dark(#b3261e, #f58a80);
+	--rating-1-text: light-dark(#ffffff, #18181a);
+	--rating-2-fill: light-dark(#efd6d4, #443130);
+	--rating-2-text: light-dark(#b0342a, #f2938a);
+	--rating-3-fill: light-dark(#f6edeb, #2c2627);
+	--rating-3-text: light-dark(#a3473a, #dba39c);
+	--rating-4-fill: light-dark(#f2f2f2, #242426);
+	--rating-4-text: light-dark(#5d5d62, #b0b0b6);
+	--rating-5-fill: light-dark(#ecf1ed, #252a28);
+	--rating-5-text: light-dark(#3f6f47, #9cc9a6);
+	--rating-6-fill: light-dark(#d3e2d8, #2d3d34);
+	--rating-6-text: light-dark(#22703c, #7fd09b);
+	--rating-7-fill: light-dark(#176b36, #6fd693);
+	--rating-7-text: light-dark(#ffffff, #18181a);
+}
+
+:root[data-theme="light"] {
+	color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+	color-scheme: dark;
 }
 
 @theme inline {
-	--color-background: var(--background);
-	--color-foreground: var(--foreground);
-	--color-popover: var(--popover);
-	--color-popover-foreground: var(--popover-foreground);
-	--color-primary: var(--primary);
-	--color-primary-foreground: var(--primary-foreground);
-	--color-muted: var(--muted);
-	--color-muted-foreground: var(--muted-foreground);
-	--color-destructive: var(--destructive);
+	--font-sans: "Inter Variable", sans-serif;
+	--color-app: var(--app);
+	--color-surface: var(--surface);
+	--color-hover: var(--hover);
+	--color-selected: var(--selected);
+	--color-nav-selected: var(--nav-selected);
+	--color-raised: var(--raised);
+	--color-line: var(--line);
 	--color-border: var(--border);
-	--color-input: var(--input);
-	--color-ring: var(--ring);
-	--radius-md: calc(var(--radius) - 2px);
-	--radius-xl: calc(var(--radius) + 4px);
+	--color-text: var(--text);
+	--color-muted: var(--muted);
+	--color-on-solid: var(--on-solid);
+	--color-danger: var(--danger);
+	--color-step-empty: var(--step-empty);
+	--color-pending: var(--pending);
+	--color-active: var(--active);
+	--color-finished: var(--finished);
+	--color-completed: var(--completed);
+	--color-dropped: var(--dropped);
+	--color-high: var(--high);
+	--color-low: var(--low);
 	--animate-dialog-in: dialog-in 100ms;
 	--animate-fade-in: fade-in 100ms;
 
@@ -49,7 +88,7 @@
 
 /* Color and size variants are utilities on the element, so they override these. */
 @utility btn {
-	@apply inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md border bg-clip-padding px-2.5 text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px disabled:pointer-events-none disabled:opacity-50;
+	@apply inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors select-none disabled:pointer-events-none disabled:opacity-50;
 
 	& :where(svg) {
 		@apply pointer-events-none size-4 shrink-0;
@@ -57,34 +96,34 @@
 }
 
 @utility btn-primary {
-	@apply border-transparent bg-primary text-primary-foreground hover:bg-primary/80;
+	@apply bg-text text-on-solid hover:bg-text/85;
+}
+
+@utility btn-danger {
+	@apply bg-danger text-on-solid hover:bg-danger/85;
 }
 
 @utility btn-outline {
-	@apply border-border bg-background shadow-xs hover:bg-muted hover:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50;
+	@apply border border-border hover:bg-hover;
 }
 
 @utility btn-ghost {
-	@apply border-transparent hover:bg-muted hover:text-foreground dark:hover:bg-muted/50;
+	@apply text-muted hover:bg-text/5 hover:text-text;
 }
 
 @utility field {
-	@apply w-full min-w-0 rounded-md border border-input bg-transparent px-2.5 text-base shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30;
-}
-
-@utility badge {
-	@apply inline-flex h-5 w-fit shrink-0 items-center justify-center overflow-hidden rounded-4xl border px-2 py-0.5 text-xs font-medium whitespace-nowrap;
+	@apply h-8 w-full min-w-0 rounded-md border border-border bg-surface px-2.5 text-sm placeholder:text-muted;
 }
 
 @layer base {
 	* {
-		@apply border-border outline-ring/50;
+		@apply border-line;
 	}
 	body {
-		@apply bg-background text-foreground;
+		@apply bg-surface text-sm text-text;
 	}
-	html {
-		@apply font-sans;
+	:focus-visible {
+		@apply outline-2 outline-offset-2 outline-text;
 	}
 	/* An open modal locks the page scroll. */
 	html:has(dialog:modal) {

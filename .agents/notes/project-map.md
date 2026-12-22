@@ -39,7 +39,6 @@ Settings --dialog/fs plugins--> JSON file <--> import_entries / export_entries
 
 ## Build and Deployment
 - `just dev`, `just clean`, `just lint` in `.justfile`. `bun run check`. `cargo check` in `src-tauri/`.
-- Note: AGENTS.md says `just dev` exports WEBKIT/LIBGL variables, but `.justfile` sets only `__NV_DISABLE_EXPLICIT_SYNC=1`.
 
 ## Decisions
 - Stack: keep Tauri 2 + Rust + SvelteKit (user, 2026-12-18).
@@ -47,9 +46,10 @@ Settings --dialog/fs plugins--> JSON file <--> import_entries / export_entries
 - No migrations until a final version. Schema change = DB reset (user, 2026-12-18).
 - Own UI components, no shadcn-svelte or bits-ui (user, 2026-12-22).
 - Fixed 1-7 rating scale (user, 2026-12-22).
+- Generic entries, priority and ranking per backlog, a replay is the same entry (user, 2026-12-22).
 
 ## Unknowns
-- Data model for multiple backlogs, custom rating scales, timestamps, ranking.
+- Duration unit, and multiple runs of one entry.
 - Main view (table or other).
 - External metadata sources and how they fit local-first.
 - Standard export format.

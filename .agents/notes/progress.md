@@ -1,10 +1,10 @@
 # Cobuild Progress
 
 ## Pending decision
-- Decision: data model for the planned features (first macro design topic).
+- Decision: duration unit. Priority divides by duration, and entries are generic.
 - Stage: awaiting reasoning.
 - Proposed approach: none yet.
-- Awaited reply: which entities the user sees, what is common to all media, and what differs per medium.
+- Awaited reply: whether each backlog has its own unit or everything is in hours.
 
 ## Stack
 - Decision (user, 2026-12-18): keep Tauri 2 + Rust + SvelteKit/Svelte 5. Reason: it is the stack that best meets the stated goals.
@@ -35,5 +35,10 @@ Not fixed at user request (2026-12-22), because many parts will change.
 - After a saved edit, `editing` stays set, so "Add entry" opens the edit form of that entry and can overwrite it.
 
 ## Pending work
-- AGENTS.md rewrite (it still describes shadcn-svelte and TanStack), then README.
+- README rewrite. AGENTS.md was rewritten on 2026-12-22.
 - Baseline target not chosen. Default in use: Widely available.
+
+## Data model
+- Decision (user, 2026-12-22): entries are generic, with no media-specific data. Users decide how to classify them.
+- Decision (user, 2026-12-22): one priority and one ranking per backlog. No global one.
+- Decision (user, 2026-12-22): a replay is the same entry. How to handle multiple runs stays open.

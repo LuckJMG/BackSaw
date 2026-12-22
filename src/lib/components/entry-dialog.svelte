@@ -35,7 +35,7 @@ const EMPTY = {
 	score: null as number | null,
 	duration: null as number | null,
 	rating: null as EntryRating | null,
-	comments: "",
+	review: "",
 	ended: null as string | null,
 };
 
@@ -62,7 +62,7 @@ async function submit() {
 			title: form.title.trim(),
 			score: form.score,
 			duration: form.duration,
-			comments: form.comments.trim() || null,
+			review: form.review.trim() || null,
 			added: today(),
 			started: form.status === "active" ? today() : null,
 			// The entry can have ended long ago, so only the user knows the date.
@@ -73,7 +73,7 @@ async function submit() {
 		if (bulk) {
 			form.title = "";
 			form.rating = null;
-			form.comments = "";
+			form.review = "";
 			form.ended = null;
 			titleInput.focus();
 		} else open = false;
@@ -150,8 +150,8 @@ async function submit() {
 				<RatingBar value={form.rating} onChange={(rating) => (form.rating = rating)} />
 			</div>
 			<label class="flex flex-col gap-2 font-medium">
-				Comments
-				<textarea class="field h-24 py-2 font-normal" bind:value={form.comments}></textarea>
+				Review
+				<textarea class="field h-24 py-2 font-normal" bind:value={form.review}></textarea>
 			</label>
 		{/if}
 		{#if error}

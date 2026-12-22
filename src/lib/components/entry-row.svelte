@@ -1,10 +1,12 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
+import RunCount from "$lib/components/run-count.svelte";
 import { type DbEntry, isEnded } from "$lib/db";
 import { firstSentence } from "$lib/text";
 
 type Props = {
 	entry: DbEntry;
+	runCount?: number;
 	selected: boolean;
 	onSelect: (id: number) => void;
 	// What goes before the title: a symbol or a position.
@@ -12,7 +14,14 @@ type Props = {
 	children: Snippet;
 };
 
-let { entry, selected, onSelect, lead, children }: Props = $props();
+let {
+	entry,
+	runCount = 0,
+	selected,
+	onSelect,
+	lead,
+	children,
+}: Props = $props();
 </script>
 
 <!-- The button covers the whole row. -->
@@ -28,14 +37,15 @@ let { entry, selected, onSelect, lead, children }: Props = $props();
 	<div class="min-w-0 flex-1">
 		<button
 			type="button"
-			class="block w-full truncate text-left font-medium after:absolute after:inset-0"
+			class="flex w-full gap-2 text-left font-medium after:absolute after:inset-0"
 			aria-pressed={selected}
 			onclick={() => onSelect(entry.id)}
 		>
-			{entry.title}
+			<span class="truncate">{entry.title}</span>
+			<RunCount count={runCount} />
 		</button>
-		{#if isEnded(entry.status) && entry.comments}
-			<p class="truncate text-xs text-muted">{firstSentence(entry.comments)}</p>
+		{#if isEnded(entry.status) && entry.review}
+			<p class="truncate text-xs text-muted">{firstSentence(entry.review)}</p>
 		{/if}
 	</div>
 	{@render children()}

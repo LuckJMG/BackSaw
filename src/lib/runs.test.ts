@@ -12,7 +12,7 @@ const entry = (over: Partial<DbEntry>): DbEntry => ({
 	score: 8,
 	duration: 10,
 	interest: "neutral",
-	comments: null,
+	review: null,
 	added: null,
 	started: null,
 	ended: null,

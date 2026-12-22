@@ -64,7 +64,9 @@ pub struct EntryInput {
     pub score: f64,
     pub duration: i64,
     pub interest: String,
-    pub comments: Option<String>,
+    // An export from before the rename has "comments".
+    #[serde(alias = "comments")]
+    pub review: Option<String>,
     pub added: Option<String>,
     pub started: Option<String>,
     pub ended: Option<String>,
@@ -162,7 +164,7 @@ CREATE TABLE IF NOT EXISTS entries (
     score REAL NOT NULL,
     duration INTEGER NOT NULL,
     interest TEXT NOT NULL DEFAULT 'neutral',
-    comments TEXT,
+    review TEXT,
     added TEXT,
     started TEXT,
     ended TEXT,
@@ -170,7 +172,7 @@ CREATE TABLE IF NOT EXISTS entries (
     earlier TEXT NOT NULL DEFAULT '[]'
 )";
 
-const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, comments, added, started, ended, earlier) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)";
+const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, review, added, started, ended, earlier) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)";
 
 fn sql_err(e: rusqlite::Error) -> String {
     e.to_string()
@@ -209,7 +211,7 @@ fn insert(conn: &Connection, backlog_id: i64, input: EntryInput) -> Result<Entry
             input.score,
             input.duration,
             input.interest,
-            input.comments,
+            input.review,
             input.added,
             input.started,
             input.ended,
@@ -294,7 +296,7 @@ fn remove_backlog(conn: &Connection, id: i64) -> Result<(), String> {
 fn list(conn: &Connection, backlog_id: i64) -> Result<Vec<Entry>, String> {
     let mut stmt = conn
         .prepare(
-            "SELECT id, title, rating, status, score, duration, interest, comments, added, started, ended, earlier FROM entries WHERE backlog_id = ?1 ORDER BY id",
+            "SELECT id, title, rating, status, score, duration, interest, review, added, started, ended, earlier FROM entries WHERE backlog_id = ?1 ORDER BY id",
         )
         .map_err(sql_err)?;
     let rows = stmt
@@ -308,7 +310,7 @@ fn list(conn: &Connection, backlog_id: i64) -> Result<Vec<Entry>, String> {
                     score: r.get(4)?,
                     duration: r.get(5)?,
                     interest: r.get(6)?,
-                    comments: r.get(7)?,
+                    review: r.get(7)?,
                     added: r.get(8)?,
                     started: r.get(9)?,
                     ended: r.get(10)?,
@@ -324,7 +326,7 @@ fn update(conn: &Connection, id: i64, input: EntryInput) -> Result<Entry, String
     input.verify()?;
     let rows = conn
         .execute(
-            "UPDATE entries SET title = ?2, rating = ?3, status = ?4, score = ?5, duration = ?6, interest = ?7, comments = ?8, added = ?9, started = ?10, ended = ?11, earlier = ?12 WHERE id = ?1",
+            "UPDATE entries SET title = ?2, rating = ?3, status = ?4, score = ?5, duration = ?6, interest = ?7, review = ?8, added = ?9, started = ?10, ended = ?11, earlier = ?12 WHERE id = ?1",
             params![
                 id,
                 input.title,
@@ -333,7 +335,7 @@ fn update(conn: &Connection, id: i64, input: EntryInput) -> Result<Entry, String
                 input.score,
                 input.duration,
                 input.interest,
-                input.comments,
+                input.review,
                 input.added,
                 input.started,
                 input.ended,
@@ -491,7 +493,7 @@ mod tests {
             score: 8.7,
             duration: 30,
             interest: "neutral".to_string(),
-            comments: Some("great".to_string()),
+            review: Some("great".to_string()),
             added: Some("2024-03-15".to_string()),
             started: Some("2024-03".to_string()),
             ended: Some("2024".to_string()),
@@ -585,12 +587,13 @@ mod tests {
     }
 
     #[test]
-    fn import_accepts_entries_without_dates_or_runs() {
+    fn import_accepts_an_old_export() {
         let mut c = conn();
-        let json = r#"{"backlogs":[{"name":"A","unit":null,"entries":[{"title":"T","rating":null,"status":"finished","score":1,"duration":1,"interest":"low","comments":null}]}]}"#;
+        let json = r#"{"backlogs":[{"name":"A","unit":null,"entries":[{"title":"T","rating":null,"status":"finished","score":1,"duration":1,"interest":"low","comments":"R"}]}]}"#;
         let id = import(&mut c, json).unwrap()[0].id;
         let entry = &list(&c, id).unwrap()[0].input;
         assert_eq!(entry.ended, None);
+        assert_eq!(entry.review.as_deref(), Some("R"));
         assert!(entry.earlier.is_empty());
     }
 
@@ -696,7 +699,7 @@ mod tests {
             EntryInput {
                 title: "Dune".into(),
                 rating: None,
-                comments: None,
+                review: None,
                 ..valid()
             },
         )

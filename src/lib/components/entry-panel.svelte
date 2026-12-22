@@ -63,7 +63,7 @@ function saveReview() {
 	if (unsaved === null) return;
 	const text = unsaved;
 	unsaved = null;
-	save({ comments: text.trim() ? text : null });
+	save({ review: text.trim() ? text : null });
 }
 onDestroy(saveReview);
 
@@ -179,11 +179,11 @@ function onkeydown(e: KeyboardEvent) {
 				onChange={(earlier) => save({ earlier })}
 			/>
 		{/if}
-		<div class="flex flex-wrap gap-2">
+		<div class="grid grid-cols-2 gap-4">
 			{#if isEnded(entry.status)}
 				<button
 					type="button"
-					class="btn btn-outline"
+					class="btn btn-outline px-2"
 					onclick={() => save(startAgain(entry, today()))}
 				>
 					<RepeatIcon />
@@ -192,19 +192,19 @@ function onkeydown(e: KeyboardEvent) {
 			{:else if entry.earlier.length > 0}
 				<button
 					type="button"
-					class="btn btn-outline"
+					class="btn btn-outline px-2"
 					onclick={() => {
 						openRun = null;
 						save(cancelRun(entry) ?? {});
 					}}
 				>
 					<XIcon />
-					Cancel this run
+					Cancel run
 				</button>
 			{/if}
 			<button
 				type="button"
-				class="btn btn-ghost"
+				class="btn btn-outline px-2"
 				onclick={() => {
 					openRun = entry.earlier.length;
 					const run = { status: "finished", started: null, ended: null, rating: null } as const;
@@ -216,10 +216,10 @@ function onkeydown(e: KeyboardEvent) {
 			</button>
 		</div>
 		<label class="flex flex-col gap-2 font-medium">
-			Comments
+			Review
 			<textarea
 				class={["field py-2 font-normal", expanded ? "h-96 p-4 text-base/relaxed" : "h-48"]}
-				value={entry.comments ?? ""}
+				value={entry.review ?? ""}
 				oninput={(e) => {
 					unsaved = e.currentTarget.value;
 					clearTimeout(typing);

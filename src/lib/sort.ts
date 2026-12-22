@@ -1,7 +1,7 @@
 import { type DbEntry, INTEREST_RANK, isEnded, STATUS_RANK } from "./db";
 import { shownStatus } from "./runs";
 
-export type SortKey = Exclude<keyof DbEntry, "id" | "comments" | "earlier">;
+export type SortKey = Exclude<keyof DbEntry, "id" | "review" | "earlier">;
 export type Sort = { key: SortKey; desc: boolean };
 
 function sortValue(entry: DbEntry, key: SortKey): string | number | undefined {

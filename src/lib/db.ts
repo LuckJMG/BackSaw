@@ -70,7 +70,7 @@ export type EntryInput = {
 	score: number;
 	duration: number;
 	interest: EntryInterest;
-	comments: string | null;
+	review: string | null;
 	// A year, a year and a month, or a full date. See dates.ts.
 	added: string | null;
 	started: string | null;

@@ -191,7 +191,7 @@ fn runs_from_json(json: &str) -> rusqlite::Result<Vec<Run>> {
 fn name_err(e: rusqlite::Error) -> String {
     match e {
         rusqlite::Error::SqliteFailure(f, _)
-            if f.extended_code == rusqlite::ffi::SQLITE_CONSTRAINT_UNIQUE =>
+            if f.extended_code.get() == rusqlite::ffi::SQLITE_CONSTRAINT_UNIQUE =>
         {
             "a backlog with this name already exists".to_string()
         }

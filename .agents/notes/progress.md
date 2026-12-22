@@ -1,10 +1,10 @@
 # Cobuild Progress
 
 ## Pending decision
-- Decision: several backlogs, the first feature. README comes later.
-- Stage: awaiting reasoning.
-- Open: how to switch backlogs (agent offered sidebar, tabs, title menu, home screen), and what the second step of the delete confirmation is.
-- Awaited reply: the user's choice on both.
+- Decision: implementation of several backlogs.
+- Stage: implementation approval.
+- Proposed approach (agent details, not approved): backlog has a unique name and an optional free-text unit; empty first start with no demo entries; one export file with all backlogs, import replaces everything; sidebar in creation order; no move of entries between backlogs; fix the `editing` defect because backlog switching makes it worse.
+- Awaited reply: implement, or discuss first.
 
 ## Stack
 - Decision (user, 2026-12-18): keep Tauri 2 + Rust + SvelteKit/Svelte 5. Reason: it is the stack that best meets the stated goals.
@@ -50,3 +50,6 @@ Not fixed at user request (2026-12-22), because many parts will change.
 ## Several backlogs
 - Decision (user, 2026-12-22): the app opens on the last backlog that the user selected.
 - Decision (user, 2026-12-22): deleting a backlog deletes its entries. A warning says so, with a two-step confirmation.
+- Decision (user, 2026-12-22): a sidebar that the user can hide switches between backlogs. Do not assume a number of backlogs or how often the user switches.
+- Decision (user, 2026-12-22): ranking and statistics live inside each backlog. Reason: they derive from it.
+- Decision (user, 2026-12-22): the second delete step is typing the name of the backlog.

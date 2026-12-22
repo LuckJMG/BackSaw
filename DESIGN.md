@@ -124,12 +124,14 @@ Tabs next to the name of the backlog switch the view. The ranking and the statis
 
 - An animation shows where a thing comes from or where it goes. Do not add one only for decoration.
 - Content stays solid and keeps its layout during an animation. Do not fade content over other content, and do not crush text. Only the backdrop of a dialog fades.
+- A dialog closes with the reverse of its opening. It has a border, so that its edge is clear while the backdrop fades. Its content does not change until it is closed.
 - The user selects the speed in Settings: off, slow, normal, or fast. If the system asks for less motion, the default is off.
 - In CSS, use the default transition time or multiply by `--motion`. In a Svelte transition, use `duration()` from `src/lib/motion.ts`.
 
 ## Sidebar
 
-- The closed sidebar is a narrow strip. The symbols that stay, the toggle and Settings, keep their place.
+- The closed sidebar is a narrow strip. It shows the toggle, the symbol of each backlog, and Settings, and each one keeps its place. A click on a symbol opens its backlog.
+- The user can select a symbol for each backlog from a fixed set. Without one, the symbol is the first letter of the name. The set does not include the symbols of a status.
 - The user drags a backlog to change the order, or presses Alt with an arrow key.
 
 ## Icons

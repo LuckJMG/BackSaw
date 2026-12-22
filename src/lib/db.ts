@@ -72,7 +72,12 @@ export async function initDb() {
 	await invoke("init_db");
 }
 
-export type BacklogInput = { name: string; unit: string | null };
+export type BacklogInput = {
+	name: string;
+	unit: string | null;
+	// A name from backlog-icon.svelte. Without it, the first letter is the symbol.
+	icon: string | null;
+};
 
 export type Backlog = BacklogInput & { id: number };
 

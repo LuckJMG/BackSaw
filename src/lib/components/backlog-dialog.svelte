@@ -1,6 +1,11 @@
 <script lang="ts">
 import Trash2Icon from "@lucide/svelte/icons/trash-2";
+import BacklogIcon, {
+	BACKLOG_ICONS,
+	type BacklogIconName,
+} from "$lib/components/backlog-icon.svelte";
 import Modal from "$lib/components/modal.svelte";
+import OptionGroup from "$lib/components/option-group.svelte";
 import { addBacklog, type Backlog, updateBacklog } from "$lib/db";
 
 type Props = {
@@ -18,9 +23,13 @@ let {
 	onDelete,
 }: Props = $props();
 
+// "" is the first letter of the name.
+const ICON_OPTIONS = ["", ...BACKLOG_ICONS] as const;
+
 const id = $props.id();
 let name = $state("");
 let unit = $state("");
+let icon = $state<BacklogIconName | "">("");
 let error = $state<string | null>(null);
 let submitting = $state(false);
 
@@ -28,13 +37,18 @@ $effect(() => {
 	if (!open) return;
 	name = backlog?.name ?? "";
 	unit = backlog?.unit ?? "";
+	icon = BACKLOG_ICONS.find((i) => i === backlog?.icon) ?? "";
 	error = null;
 });
 
 async function submit() {
 	submitting = true;
 	error = null;
-	const input = { name: name.trim(), unit: unit.trim() || null };
+	const input = {
+		name: name.trim(),
+		unit: unit.trim() || null,
+		icon: icon || null,
+	};
 	try {
 		const saved = backlog
 			? await updateBacklog(backlog.id, input)
@@ -87,6 +101,12 @@ async function submit() {
 				autocomplete="off"
 			/>
 		</div>
+		<OptionGroup label="Icon" bind:value={icon} options={ICON_OPTIONS}>
+			{#snippet render(option)}
+				<BacklogIcon icon={option} {name} />
+				<span class="sr-only">{option || "First letter"}</span>
+			{/snippet}
+		</OptionGroup>
 		<div class="flex justify-end">
 			{#if onDelete}
 				<button type="button" class="btn btn-ghost mr-auto -ml-3 text-danger" onclick={onDelete}>

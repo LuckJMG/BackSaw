@@ -1,11 +1,14 @@
 <script lang="ts">
 import { tick } from "svelte";
 import { flip } from "svelte/animate";
+import BacklogIcon from "$lib/components/backlog-icon.svelte";
 import type { Backlog } from "$lib/db";
 import { duration } from "$lib/motion";
 
 type Props = {
 	backlogs: Backlog[];
+	// Without space for the names, only the symbols show.
+	narrow: boolean;
 	selectedId: number | undefined;
 	onSelect: (id: number) => void;
 	// Runs for each step of a drag.
@@ -13,7 +16,8 @@ type Props = {
 	onMoved: () => void;
 };
 
-let { backlogs, selectedId, onSelect, onMove, onMoved }: Props = $props();
+let { backlogs, narrow, selectedId, onSelect, onMove, onMoved }: Props =
+	$props();
 
 const DRAG_START = 4;
 let list: HTMLElement;
@@ -72,7 +76,14 @@ async function moveWithKeys(
 
 <svelte:window onpointermove={drag} onpointerup={drop} onpointercancel={drop} />
 
-<ul bind:this={list} class="relative flex min-h-0 flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto">
+<ul
+	bind:this={list}
+	class={[
+		"relative flex min-h-0 flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto",
+		// A scrollbar would cover the symbols.
+		narrow && "[scrollbar-width:none]",
+	]}
+>
 	{#each backlogs as backlog, index (backlog.id)}
 		<li
 			animate:flip={{ duration: duration(150) }}
@@ -91,12 +102,14 @@ async function moveWithKeys(
 					if (!wasDragged) onSelect(backlog.id);
 				}}
 				class={[
-					"btn btn-ghost w-full justify-start px-2 -outline-offset-2 aria-[current]:bg-nav-selected aria-[current]:text-text",
+					"btn btn-ghost w-full justify-start gap-2 overflow-hidden px-2 -outline-offset-2 aria-[current]:bg-nav-selected aria-[current]:text-text",
 					draggedId !== null && "cursor-grabbing",
 					draggedId === backlog.id && "bg-raised text-text shadow-md",
 				]}
 			>
-				<span class="truncate">{backlog.name}</span>
+				<BacklogIcon icon={backlog.icon} name={backlog.name} />
+				<!-- A fixed width, so that the text does not change while the sidebar moves. -->
+				<span class="w-38 shrink-0 truncate text-left">{backlog.name}</span>
 			</button>
 		</li>
 	{/each}

@@ -3,6 +3,7 @@
 		{
 			"name": "Games",
 			"unit": "h",
+			"icon": "gamepad-2",
 			"entries": [
 				{
 					"title": "Undertale",
@@ -345,6 +346,7 @@
 		{
 			"name": "Books",
 			"unit": "pages",
+			"icon": "book-open",
 			"entries": [
 				{
 					"title": "Ready Player Two",
@@ -459,6 +461,7 @@
 		{
 			"name": "Movies",
 			"unit": "min",
+			"icon": "clapperboard",
 			"entries": [
 				{
 					"title": "Cats",
@@ -573,6 +576,7 @@
 		{
 			"name": "Series",
 			"unit": null,
+			"icon": "tv",
 			"entries": [
 				{
 					"title": "Breaking Bad",
@@ -627,6 +631,7 @@
 		{
 			"name": "Music",
 			"unit": "min",
+			"icon": "music",
 			"entries": []
 		}
 	]

@@ -23,6 +23,7 @@ pub struct Backlog {
 pub struct BacklogInput {
     pub name: String,
     pub unit: Option<String>,
+    pub icon: Option<String>,
 }
 
 impl BacklogInput {
@@ -128,6 +129,7 @@ CREATE TABLE IF NOT EXISTS backlogs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE COLLATE NOCASE,
     unit TEXT,
+    icon TEXT,
     position INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS entries (
@@ -193,7 +195,7 @@ fn init(conn: &Connection) -> Result<(), String> {
 
 fn list_all_backlogs(conn: &Connection) -> Result<Vec<Backlog>, String> {
     let mut stmt = conn
-        .prepare("SELECT id, name, unit FROM backlogs ORDER BY position, id")
+        .prepare("SELECT id, name, unit, icon FROM backlogs ORDER BY position, id")
         .map_err(sql_err)?;
     let rows = stmt
         .query_map([], |r| {
@@ -202,6 +204,7 @@ fn list_all_backlogs(conn: &Connection) -> Result<Vec<Backlog>, String> {
                 input: BacklogInput {
                     name: r.get(1)?,
                     unit: r.get(2)?,
+                    icon: r.get(3)?,
                 },
             })
         })
@@ -212,8 +215,8 @@ fn list_all_backlogs(conn: &Connection) -> Result<Vec<Backlog>, String> {
 fn insert_backlog(conn: &Connection, input: BacklogInput) -> Result<Backlog, String> {
     input.verify()?;
     conn.execute(
-        "INSERT INTO backlogs (name, unit, position) VALUES (?1, ?2, (SELECT COALESCE(MAX(position), 0) + 1 FROM backlogs))",
-        params![input.name, input.unit],
+        "INSERT INTO backlogs (name, unit, icon, position) VALUES (?1, ?2, ?3, (SELECT COALESCE(MAX(position), 0) + 1 FROM backlogs))",
+        params![input.name, input.unit, input.icon],
     )
     .map_err(name_err)?;
     Ok(Backlog {
@@ -226,8 +229,8 @@ fn rename_backlog(conn: &Connection, id: i64, input: BacklogInput) -> Result<Bac
     input.verify()?;
     let rows = conn
         .execute(
-            "UPDATE backlogs SET name = ?2, unit = ?3 WHERE id = ?1",
-            params![id, input.name, input.unit],
+            "UPDATE backlogs SET name = ?2, unit = ?3, icon = ?4 WHERE id = ?1",
+            params![id, input.name, input.unit, input.icon],
         )
         .map_err(name_err)?;
     if rows == 0 {
@@ -427,6 +430,7 @@ mod tests {
         BacklogInput {
             name: name.to_string(),
             unit: Some("hours".to_string()),
+            icon: Some("puzzle".to_string()),
         }
     }
 

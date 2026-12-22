@@ -64,26 +64,22 @@ function toggleSidebar() {
 		>
 			<PanelLeftIcon />
 		</button>
-		<div
-			class={[
-				"flex min-h-0 w-48 flex-1 flex-col gap-2 transition-[visibility]",
-				!sidebarOpen && "invisible",
-			]}
-		>
-			<BacklogList
-				backlogs={backlogs ?? []}
-				selectedId={selected?.id}
-				onSelect={select}
-				onMove={(next) => {
-					// Without a stored choice, the first backlog is open, and the first one can change.
-					if (selected) select(selected.id);
-					backlogs = next;
-				}}
-				onMoved={saveOrder}
-			/>
+		<BacklogList
+			backlogs={backlogs ?? []}
+			narrow={!sidebarOpen}
+			selectedId={selected?.id}
+			onSelect={select}
+			onMove={(next) => {
+				// Without a stored choice, the first backlog is open, and the first one can change.
+				if (selected) select(selected.id);
+				backlogs = next;
+			}}
+			onMoved={saveOrder}
+		/>
+		<div class={["transition-[visibility]", !sidebarOpen && "invisible"]}>
 			<button
 				type="button"
-				class="btn btn-ghost justify-start gap-2 px-2"
+				class="btn btn-ghost w-full justify-start gap-2 overflow-hidden px-2"
 				onclick={() => (addOpen = true)}
 			>
 				<PlusIcon />

@@ -1,29 +1,21 @@
 <script lang="ts">
 import ArrowDownIcon from "@lucide/svelte/icons/arrow-down";
 import ArrowUpIcon from "@lucide/svelte/icons/arrow-up";
-import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
 import ListFilterIcon from "@lucide/svelte/icons/list-filter";
 import SearchIcon from "@lucide/svelte/icons/search";
-import Trash2Icon from "@lucide/svelte/icons/trash-2";
 import XIcon from "@lucide/svelte/icons/x";
 import { tick } from "svelte";
 import { slide } from "svelte/transition";
 import Checkbox from "#lib/components/checkbox.svelte";
 import EntryFilters from "#lib/components/entry-filters.svelte";
 import InterestLabel from "#lib/components/interest-label.svelte";
-import Menu from "#lib/components/menu.svelte";
 import Pagination from "#lib/components/pagination.svelte";
 import RatingChip from "#lib/components/rating-chip.svelte";
 import RunCount from "#lib/components/run-count.svelte";
+import SelectionBar from "#lib/components/selection-bar.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
 import { formatDate } from "#lib/dates.ts";
-import {
-	type DbEntry,
-	ENTRY_INTERESTS,
-	ENTRY_STATUSES,
-	type EntryInput,
-	isEnded,
-} from "#lib/db.ts";
+import { type DbEntry, type EntryInput, isEnded } from "#lib/db.ts";
 import {
 	countFilters,
 	type Filters,
@@ -225,63 +217,13 @@ function setFilters(next: Filters) {
 	}}
 />
 
-{#snippet actionLabel(text: string)}
-	{text}
-	<ChevronDownIcon class="hidden @lg:block" />
-{/snippet}
-
 {#if chosen.length > 0}
-	<!-- It takes the place of the search, and stays in sight while the list scrolls. -->
-	<div
-		role="group"
-		aria-label="Selected entries"
-		class="sticky top-0 z-10 -mx-2 -mt-2 flex items-center gap-2 bg-surface p-2"
-	>
-		<button
-			type="button"
-			class="btn btn-ghost w-8 px-0"
-			aria-label="Clear selection"
-			title="Clear selection"
-			onclick={clearPicked}
-		>
-			<XIcon />
-		</button>
-		<span class="mr-auto font-medium whitespace-nowrap tabular-nums" role="status">
-			{chosen.length} selected
-		</span>
-		<Menu
-			label="Status"
-			options={ENTRY_STATUSES}
-			onPick={(status) => changeChosen({ status })}
-			triggerProps={{ class: "btn btn-outline" }}
-		>
-			{#snippet render(status)}
-				<StatusLabel {status} />
-			{/snippet}
-			{@render actionLabel("Status")}
-		</Menu>
-		<Menu
-			label="Interest"
-			options={ENTRY_INTERESTS}
-			onPick={(interest) => changeChosen({ interest })}
-			triggerProps={{ class: "btn btn-outline" }}
-		>
-			{#snippet render(interest)}
-				<InterestLabel {interest} />
-			{/snippet}
-			{@render actionLabel("Interest")}
-		</Menu>
-		<button
-			type="button"
-			class="btn btn-outline px-2 @lg:px-3"
-			aria-label="Delete"
-			title="Delete selection (Delete)"
-			onclick={() => onDelete(chosen)}
-		>
-			<Trash2Icon class="text-danger" />
-			<span class="hidden @lg:inline">Delete</span>
-		</button>
-	</div>
+	<SelectionBar
+		count={chosen.length}
+		onClear={clearPicked}
+		onChange={changeChosen}
+		onDelete={() => onDelete(chosen)}
+	/>
 {:else}
 <div class="mb-2 flex gap-2">
 	<div class="relative flex-1">

@@ -145,7 +145,6 @@ function revert() {
 		<EntryPanel
 			entry={selected}
 			unit={backlog.unit}
-			viewName={view}
 			bind:expanded
 			onSave={save}
 			onDelete={() => (deleteEntryOpen = true)}

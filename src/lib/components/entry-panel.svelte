@@ -1,5 +1,4 @@
 <script lang="ts">
-import ArrowLeftIcon from "@lucide/svelte/icons/arrow-left";
 import MaximizeIcon from "@lucide/svelte/icons/maximize-2";
 import MinimizeIcon from "@lucide/svelte/icons/minimize-2";
 import Trash2Icon from "@lucide/svelte/icons/trash-2";
@@ -22,8 +21,6 @@ import {
 type Props = {
 	entry: DbEntry;
 	unit: string | null;
-	// The name of the view that the user goes back to.
-	viewName: string;
 	expanded: boolean;
 	onSave: (id: number, change: Partial<EntryInput>) => void;
 	onDelete: () => void;
@@ -33,7 +30,6 @@ type Props = {
 let {
 	entry,
 	unit,
-	viewName,
 	expanded = $bindable(false),
 	onSave,
 	onDelete,
@@ -84,46 +80,39 @@ function onkeydown(e: KeyboardEvent) {
 			: "w-88 shrink-0 bg-app max-lg:fixed max-lg:inset-y-0 max-lg:right-0 max-lg:z-10 max-lg:shadow-2xl",
 	]}
 >
-	<div class="mb-4 flex items-center gap-1">
-		{#if expanded}
-			<button type="button" class="btn btn-ghost -ml-3" onclick={onClose}>
-				<ArrowLeftIcon />
-				{viewName}
-			</button>
-		{/if}
+	<!-- The buttons keep their place when the panel expands. -->
+	<div class="mb-4 -mr-2 flex justify-end gap-1">
 		<button
 			type="button"
-			class={["btn btn-ghost", expanded ? "ml-auto" : "mr-auto -ml-3"]}
+			class="btn btn-ghost w-8 px-0"
+			aria-label={expanded ? "Collapse" : "Expand"}
+			title={expanded ? "Collapse" : "Expand"}
 			onclick={() => (expanded = !expanded)}
 		>
 			{#if expanded}
 				<MinimizeIcon />
-				Collapse
 			{:else}
 				<MaximizeIcon />
-				Expand
 			{/if}
 		</button>
 		<button
 			type="button"
-			class="btn btn-ghost w-8 px-0"
+			class="btn btn-ghost w-8 px-0 text-danger hover:text-danger"
 			aria-label="Delete entry"
 			title="Delete entry"
 			onclick={onDelete}
 		>
 			<Trash2Icon />
 		</button>
-		{#if !expanded}
-			<button
-				type="button"
-				class="btn btn-ghost -mr-2 w-8 px-0"
-				aria-label="Close"
-				title="Close"
-				onclick={onClose}
-			>
-				<XIcon />
-			</button>
-		{/if}
+		<button
+			type="button"
+			class="btn btn-ghost w-8 px-0"
+			aria-label="Close"
+			title="Close"
+			onclick={onClose}
+		>
+			<XIcon />
+		</button>
 	</div>
 
 	<div class={["flex flex-col gap-4", expanded && "mx-auto max-w-2xl"]}>

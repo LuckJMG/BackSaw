@@ -6,19 +6,28 @@ type Props = {
 	value: T;
 	options: readonly T[];
 	render: Snippet<[T]>;
+	// Joins the options in one track with the full width.
+	joined?: boolean;
 	onChange?: (value: T) => void;
 };
 
-let { label, value = $bindable(), options, render, onChange }: Props = $props();
+let {
+	label,
+	value = $bindable(),
+	options,
+	render,
+	joined = false,
+	onChange,
+}: Props = $props();
 
 const name = $props.id();
 </script>
 
 <fieldset>
 	<legend class="mb-2 font-medium">{label}</legend>
-	<div class="flex flex-wrap gap-1">
+	<div class={joined ? "flex gap-0.5 rounded-md bg-selected p-0.5" : "flex flex-wrap gap-1"}>
 		{#each options as option (option)}
-			<label class="cursor-pointer">
+			<label class={joined ? "flex-1" : undefined}>
 				<input
 					type="radio"
 					class="peer sr-only"
@@ -28,7 +37,12 @@ const name = $props.id();
 					onchange={() => onChange?.(option)}
 				/>
 				<span
-					class="flex h-8 items-center gap-1.5 rounded-md border border-transparent px-2 outline-offset-2 outline-text peer-checked:border-border peer-checked:bg-selected peer-focus-visible:outline-2 hover:bg-hover"
+					class={[
+						"flex items-center gap-1.5 px-2 outline-offset-2 outline-text peer-focus-visible:outline-2",
+						joined
+							? "h-7 justify-center rounded-sm font-medium text-muted hover:text-text peer-checked:bg-raised peer-checked:text-text peer-checked:shadow-xs"
+							: "h-8 rounded-md border border-transparent peer-checked:border-border peer-checked:bg-selected hover:bg-hover",
+					]}
 				>
 					{@render render(option)}
 				</span>

@@ -78,7 +78,7 @@ async function runImport() {
 
 <Modal bind:open aria-labelledby={id}>
 	<h2 {id} class="text-lg leading-none font-semibold">Settings</h2>
-	<OptionGroup label="Theme" bind:value={theme} options={THEMES} onChange={applyTheme}>
+	<OptionGroup label="Theme" joined bind:value={theme} options={THEMES} onChange={applyTheme}>
 		{#snippet render(option)}
 			{#if option === "system"}
 				<MonitorIcon class="size-4" />
@@ -90,37 +90,17 @@ async function runImport() {
 			<span class="capitalize">{option}</span>
 		{/snippet}
 	</OptionGroup>
-	<div class="flex flex-col gap-3">
-		<button
-			type="button"
-			class="btn btn-outline h-auto justify-start py-4"
-			disabled={busy}
-			onclick={exportJson}
-		>
-			<DownloadIcon />
-			<div class="flex flex-col items-start text-left">
-				<span class="font-medium">Export JSON</span>
-				<span class="text-xs text-muted font-normal">
-					Save all backlogs to a file
-				</span>
-			</div>
-		</button>
-		<button
-			type="button"
-			class="btn btn-outline h-auto justify-start py-4"
-			disabled={busy}
-			onclick={pickImportFile}
-		>
+	<div class="grid grid-cols-2 gap-2">
+		<button type="button" class="btn btn-outline" disabled={busy} onclick={pickImportFile}>
 			<UploadIcon />
-			<div class="flex flex-col items-start text-left">
-				<span class="font-medium">Import JSON</span>
-				<span class="text-xs text-muted font-normal">
-					Replace all backlogs with the contents of a file
-				</span>
-			</div>
+			Import
+		</button>
+		<button type="button" class="btn btn-outline" disabled={busy} onclick={exportJson}>
+			<DownloadIcon />
+			Export
 		</button>
 		{#if error}
-			<p class="text-sm text-danger">{error}</p>
+			<p class="col-span-full text-danger">{error}</p>
 		{/if}
 	</div>
 </Modal>

@@ -111,6 +111,7 @@ Tabs next to the name of the backlog switch the view. The ranking and the statis
 
 - A selected entry opens in a panel at the right of the list. The panel is for a look and for quick edits. The list stays visible and keeps the entry selected.
 - A second click on the open entry closes the panel.
+- The buttons of the panel stay in the same place when it expands or collapses.
 - When the list is narrow, it hides the score, the duration, the interest, and the dates in All. The open entry shows them.
 - Each edit saves on its own. A message with an Undo button appears for 8 seconds.
 - The user can expand the panel to the full main area for deep edits, such as the review.
@@ -129,11 +130,13 @@ The app follows the theme of the system by default. The user can select system, 
 
 - A menu and a calendar float over the app, in `surface` with a `border`. Do not use the menus of the system, because they do not show the symbols.
 - A menu shows each option as the lists show it, with its symbol.
+- In a filter, the first click on an option includes it, the second one excludes it, and the third one clears it. A line crosses an excluded option.
 - A set of options goes in one line, from low to high if it has an order: Low, Neutral, High.
-- A date field accepts text, and its button opens a calendar. The calendar can also pick only the month or only the year.
+- A date field accepts text, and its button opens a calendar. The calendar starts with the years, then goes to the months and the days. Each step saves the date, so the user can stop at the year or at the month.
 - Started and Ended go side by side, because they belong together. Added goes apart from them.
 
 ## Buttons
 
 - A view has one primary button, solid in `text`. Other buttons use an outline or no border.
-- The solid `danger` button appears only in the step that confirms a delete.
+- Options that change the whole app, such as the theme, share one track, like the tabs of the views.
+- The symbol of a delete button uses `danger`. The solid `danger` button appears only in the step that confirms a delete.

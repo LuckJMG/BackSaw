@@ -10,6 +10,7 @@ import ConfirmImportDialog from "$lib/components/confirm-import-dialog.svelte";
 import Modal from "$lib/components/modal.svelte";
 import OptionGroup from "$lib/components/option-group.svelte";
 import { type Backlog, exportBacklogs, importBacklogs } from "$lib/db";
+import { loadMotion, MOTIONS, saveMotion } from "$lib/motion";
 import { applyTheme, loadTheme, THEMES } from "$lib/theme";
 
 type Props = {
@@ -20,6 +21,7 @@ type Props = {
 let { open = $bindable(false), onReplaced }: Props = $props();
 
 let theme = $state(loadTheme());
+let motion = $state(loadMotion());
 let busy = $state(false);
 let error = $state<string | null>(null);
 let importConfirmOpen = $state(false);
@@ -87,6 +89,11 @@ async function runImport() {
 			{:else}
 				<MoonIcon class="size-4" />
 			{/if}
+			<span class="capitalize">{option}</span>
+		{/snippet}
+	</OptionGroup>
+	<OptionGroup label="Animations" joined bind:value={motion} options={MOTIONS} onChange={saveMotion}>
+		{#snippet render(option)}
 			<span class="capitalize">{option}</span>
 		{/snippet}
 	</OptionGroup>

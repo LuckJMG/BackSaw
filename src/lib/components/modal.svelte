@@ -37,7 +37,7 @@ $effect(() => {
 	bind:this={dialog}
 	{...restProps}
 	class={[
-		"m-auto w-full rounded-md bg-surface text-text shadow-2xl outline-none open:animate-dialog-in backdrop:bg-black/40 open:backdrop:animate-fade-in",
+		"m-auto w-full rounded-md bg-surface text-text shadow-2xl outline-none open:animate-pop-in backdrop:bg-black/40 open:backdrop:animate-fade-in",
 		dismissible
 			? [
 					"max-w-[calc(100%-2rem)] text-sm",

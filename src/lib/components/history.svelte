@@ -24,19 +24,21 @@ const ended = $derived(
 </script>
 
 {#if ended.length > 0}
-	<ul class="divide-y divide-line">
+	<ul class="-mx-2 divide-y divide-line">
 		{#each ended as entry (entry.id)}
-			<EntryRow {entry} selected={entry.id === selectedId} {onSelect}>
-				<span class="hidden w-28 @xl:block"><StatusLabel status={entry.status} /></span>
-				<span class="w-24 text-right text-muted tabular-nums">
-					{entry.ended ? formatDate(entry.ended) : ""}
-				</span>
-				<span class="flex w-24 justify-center">
-					{#if entry.rating}
-						<RatingChip rating={entry.rating} />
-					{/if}
-				</span>
-			</EntryRow>
+			<li>
+				<EntryRow {entry} selected={entry.id === selectedId} {onSelect}>
+					<span class="hidden w-28 @xl:block"><StatusLabel status={entry.status} /></span>
+					<span class="w-24 text-right text-muted tabular-nums">
+						{entry.ended ? formatDate(entry.ended) : ""}
+					</span>
+					<span class="flex w-24 justify-center">
+						{#if entry.rating}
+							<RatingChip rating={entry.rating} />
+						{/if}
+					</span>
+				</EntryRow>
+			</li>
 		{/each}
 	</ul>
 {:else}

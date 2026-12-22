@@ -3,6 +3,7 @@ import PencilIcon from "@lucide/svelte/icons/pencil";
 import PlusIcon from "@lucide/svelte/icons/plus";
 import UndoIcon from "@lucide/svelte/icons/undo-2";
 import { onDestroy, onMount } from "svelte";
+import { fly } from "svelte/transition";
 import AllEntries from "$lib/components/all-entries.svelte";
 import BacklogDialog from "$lib/components/backlog-dialog.svelte";
 import DeleteBacklogDialog from "$lib/components/delete-backlog-dialog.svelte";
@@ -21,6 +22,7 @@ import {
 	listEntries,
 	updateEntry,
 } from "$lib/db";
+import { duration } from "$lib/motion";
 
 type Props = {
 	backlog: Backlog;
@@ -97,7 +99,12 @@ function revert() {
 }
 </script>
 
-<main class={["@container min-w-0 flex-1 overflow-y-auto px-8 py-4", expanded && selected && "hidden"]}>
+<div class="relative min-w-0 flex-1 overflow-clip">
+<!-- The open entry slides over the list. The list keeps its layout, so that it never looks crushed. -->
+<main
+	class={["@container h-full overflow-y-auto px-8 py-4", selected && "lg:mr-88"]}
+	inert={expanded && selected !== null}
+>
 	<header class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
 		<div class="flex min-w-0 items-center gap-1">
 			<h1 class="truncate text-lg font-semibold">{backlog.name}</h1>
@@ -141,23 +148,33 @@ function revert() {
 </main>
 
 {#if selected}
-	{#key selected.id}
-		<EntryPanel
-			entry={selected}
-			unit={backlog.unit}
-			bind:expanded
-			onSave={save}
-			onDelete={() => (deleteEntryOpen = true)}
-			onClose={close}
-		/>
-	{/key}
+	<aside
+		aria-label={selected.title}
+		class={[
+			"absolute inset-y-0 right-0 z-10 overflow-y-auto transition-[width,background-color]",
+			expanded ? "w-full border-l border-border bg-surface shadow-2xl" : "w-88 bg-app max-lg:shadow-2xl",
+		]}
+		transition:fly={{ x: "100%", opacity: 1, duration: duration(200) }}
+	>
+		{#key selected.id}
+			<EntryPanel
+				entry={selected}
+				unit={backlog.unit}
+				bind:expanded
+				onSave={save}
+				onDelete={() => (deleteEntryOpen = true)}
+				onClose={close}
+			/>
+		{/key}
+	</aside>
 {/if}
+</div>
 
 <div class="fixed bottom-4 left-1/2 z-20 -translate-x-1/2" role="status">
 	{#if error}
-		<p class="rounded-md bg-danger px-4 py-2 text-on-solid shadow-lg">{error}</p>
+		<p transition:fly={{ y: 80, opacity: 1, duration: duration(150) }} class="rounded-md bg-danger px-4 py-2 text-on-solid shadow-lg">{error}</p>
 	{:else if undo}
-		<p class="flex items-center gap-2 rounded-md bg-text py-1 pr-1 pl-4 text-on-solid shadow-lg">
+		<p transition:fly={{ y: 80, opacity: 1, duration: duration(150) }} class="flex items-center gap-2 rounded-md bg-text py-1 pr-1 pl-4 text-on-solid shadow-lg">
 			<span class="capitalize">{undo.field}</span> saved
 			<button type="button" class="btn hover:bg-on-solid/15" onclick={revert}>
 				<UndoIcon />

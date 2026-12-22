@@ -4,9 +4,10 @@ import PlusIcon from "@lucide/svelte/icons/plus";
 import SettingsIcon from "@lucide/svelte/icons/settings";
 import { onMount } from "svelte";
 import BacklogDialog from "$lib/components/backlog-dialog.svelte";
+import BacklogList from "$lib/components/backlog-list.svelte";
 import BacklogView from "$lib/components/backlog-view.svelte";
 import SettingsDialog from "$lib/components/settings-dialog.svelte";
-import { type Backlog, initDb, listBacklogs } from "$lib/db";
+import { type Backlog, initDb, listBacklogs, reorderBacklogs } from "$lib/db";
 
 let backlogs = $state.raw<Backlog[] | null>(null);
 let selectedId = $state(Number(localStorage.getItem("selectedBacklog")));
@@ -29,67 +30,76 @@ function select(id: number) {
 	localStorage.setItem("selectedBacklog", String(id));
 }
 
+async function saveOrder() {
+	try {
+		await reorderBacklogs((backlogs ?? []).map((b) => b.id));
+	} catch {
+		// The list must show the order that the database has.
+		backlogs = await listBacklogs();
+	}
+}
+
 function toggleSidebar() {
 	sidebarOpen = !sidebarOpen;
 	localStorage.setItem("sidebar", sidebarOpen ? "open" : "hidden");
 }
 </script>
 
-{#snippet toggle()}
-	<button
-		type="button"
-		class="btn btn-ghost w-8 px-0"
-		aria-label="Toggle sidebar"
-		title="Toggle sidebar"
-		aria-expanded={sidebarOpen}
-		onclick={toggleSidebar}
-	>
-		<PanelLeftIcon />
-	</button>
-{/snippet}
-
 <div class="flex h-dvh">
-	{#if sidebarOpen}
-		<nav
-			aria-label="Backlogs"
-			class="flex w-52 shrink-0 flex-col gap-2 bg-app px-2 py-4"
+	<!-- The symbols stay in place, and the closed sidebar covers only the text. -->
+	<nav
+		aria-label="Backlogs"
+		class={[
+			"flex shrink-0 flex-col gap-2 overflow-hidden bg-app px-2 py-4 transition-[width]",
+			sidebarOpen ? "w-52" : "w-12",
+		]}
+	>
+		<button
+			type="button"
+			class="btn btn-ghost w-8 px-0"
+			aria-label="Toggle sidebar"
+			title="Toggle sidebar"
+			aria-expanded={sidebarOpen}
+			onclick={toggleSidebar}
 		>
-			{@render toggle()}
-			<ul class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
-				{#each backlogs ?? [] as backlog (backlog.id)}
-					<li>
-						<button
-							type="button"
-							aria-current={backlog.id === selected?.id ? "page" : undefined}
-							title={backlog.name}
-							onclick={() => select(backlog.id)}
-							class="btn btn-ghost w-full justify-start -outline-offset-2 aria-[current]:bg-nav-selected aria-[current]:text-text"
-						>
-							<span class="truncate">{backlog.name}</span>
-						</button>
-					</li>
-				{/each}
-			</ul>
+			<PanelLeftIcon />
+		</button>
+		<div
+			class={[
+				"flex min-h-0 w-48 flex-1 flex-col gap-2 transition-[visibility]",
+				!sidebarOpen && "invisible",
+			]}
+		>
+			<BacklogList
+				backlogs={backlogs ?? []}
+				selectedId={selected?.id}
+				onSelect={select}
+				onMove={(next) => {
+					// Without a stored choice, the first backlog is open, and the first one can change.
+					if (selected) select(selected.id);
+					backlogs = next;
+				}}
+				onMoved={saveOrder}
+			/>
 			<button
 				type="button"
-				class="btn btn-ghost justify-start"
+				class="btn btn-ghost justify-start gap-2 px-2"
 				onclick={() => (addOpen = true)}
 			>
 				<PlusIcon />
 				New backlog
 			</button>
-			<button
-				type="button"
-				class="btn btn-ghost justify-start"
-				onclick={() => (settingsOpen = true)}
-			>
-				<SettingsIcon />
-				Settings
-			</button>
-		</nav>
-	{:else}
-		<div class="bg-app px-2 py-4">{@render toggle()}</div>
-	{/if}
+		</div>
+		<button
+			type="button"
+			class="btn btn-ghost justify-start gap-2 overflow-hidden px-2"
+			title="Settings"
+			onclick={() => (settingsOpen = true)}
+		>
+			<SettingsIcon />
+			Settings
+		</button>
+	</nav>
 
 	{#if selected}
 		{#key selected.id}

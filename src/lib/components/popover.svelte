@@ -69,7 +69,7 @@ function place(node: HTMLElement) {
 			use:place
 			data-popover
 			class={[
-				"fixed top-0 left-0 z-20 animate-fade-in rounded-md border border-border bg-surface font-normal shadow-lg",
+				"fixed top-0 left-0 z-20 animate-pop-in rounded-md border border-border bg-surface font-normal shadow-lg",
 				className,
 			]}
 		>

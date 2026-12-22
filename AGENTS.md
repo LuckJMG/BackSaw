@@ -17,7 +17,7 @@ The owner made these decisions. Ask before you change one.
 
 ## State
 
-The app is a prototype with no users. Several backlogs in a sidebar that the user can hide, three views for each backlog (Up next, History, All), an entry panel with automatic save and undo, dates for added, started, and ended, a theme setting, and JSON import and export work. `DESIGN.md` defines the look, the views, and the open entry.
+The app is a prototype with no users. Several backlogs in a sidebar that the user can hide, three views for each backlog (Up next, History, All), an entry panel with automatic save and undo, dates for added, started, and ended, settings for the theme and the animation speed, a manual order of the backlogs, and JSON import and export work. `DESIGN.md` defines the look, the views, and the open entry.
 
 Build one feature at a time, and add only the structure that the feature needs. These features are planned and do not exist in the code:
 

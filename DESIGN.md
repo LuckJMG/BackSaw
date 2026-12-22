@@ -9,6 +9,7 @@ This file defines the look of the app in light and dark mode. `src/app.css` hold
 - Each kind of value has its own form, so that the user knows what it is before they read it.
 - Color is never the only sign. A symbol or a word goes with it. There is no separate mode for color blindness.
 - Show only the values that help in the current view.
+- A screenshot at any moment must make sense, also in the middle of an animation.
 
 ## Neutral colors
 
@@ -84,7 +85,7 @@ A review line has a maximum width of 36 em.
 
 ## Space, corners, and depth
 
-- Space: 4, 8, 12, 16, 24, 32, and 48 px. A row is at least 40 px high.
+- Space: 4, 8, 12, 16, 24, 32, and 48 px. A row is 40 px high, or 52 px in History, where it can have a review. All rows of a list have the same height.
 - Corners: 6 px on each control, chip, panel, and dialog. A part inside a control can use less.
 - Background tones separate the areas. Thin lines separate the entries of a list. Use no other separators.
 - Shadows are only for things that float above the app, such as dialogs, and a small one for the current tab.
@@ -111,11 +112,25 @@ Tabs next to the name of the backlog switch the view. The ranking and the statis
 
 - A selected entry opens in a panel at the right of the list. The panel is for a look and for quick edits. The list stays visible and keeps the entry selected.
 - A second click on the open entry closes the panel.
+- The panel slides over the list, and the list keeps its layout below. The expanded panel has a border and a shadow, so that its edge is clear while it moves.
+- The delete button is at the end of the entry, away from the buttons that only change the view.
 - The buttons of the panel stay in the same place when it expands or collapses.
 - When the list is narrow, it hides the score, the duration, the interest, and the dates in All. The open entry shows them.
 - Each edit saves on its own. A message with an Undo button appears for 8 seconds.
 - The user can expand the panel to the full main area for deep edits, such as the review.
 - A new entry uses a dialog, because it has only short values.
+
+## Animation
+
+- An animation shows where a thing comes from or where it goes. Do not add one only for decoration.
+- Content stays solid and keeps its layout during an animation. Do not fade content over other content, and do not crush text. Only the backdrop of a dialog fades.
+- The user selects the speed in Settings: off, slow, normal, or fast. If the system asks for less motion, the default is off.
+- In CSS, use the default transition time or multiply by `--motion`. In a Svelte transition, use `duration()` from `src/lib/motion.ts`.
+
+## Sidebar
+
+- The closed sidebar is a narrow strip. The symbols that stay, the toggle and Settings, keep their place.
+- The user drags a backlog to change the order, or presses Alt with an arrow key.
 
 ## Icons
 

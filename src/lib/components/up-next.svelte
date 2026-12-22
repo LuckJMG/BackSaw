@@ -1,8 +1,10 @@
 <script lang="ts">
+import { flip } from "svelte/animate";
 import EntryRow from "$lib/components/entry-row.svelte";
 import InterestLabel from "$lib/components/interest-label.svelte";
 import StatusIcon from "$lib/components/status-icon.svelte";
 import type { DbEntry } from "$lib/db";
+import { duration } from "$lib/motion";
 import { byPriority } from "$lib/priority";
 
 type Props = {
@@ -48,17 +50,17 @@ const pending = $derived(
 
 {#if active.length > 0}
 	<h2 class="mb-1 text-xs font-medium text-muted">In progress</h2>
-	<ul class="mb-6 divide-y divide-line">
+	<ul class="-mx-2 mb-6 divide-y divide-line">
 		{#each active as entry (entry.id)}
-			{@render row(entry, null)}
+			<li animate:flip={{ duration: duration(200) }}>{@render row(entry, null)}</li>
 		{/each}
 	</ul>
 {/if}
 {#if pending.length > 0}
 	<h2 class="mb-1 text-xs font-medium text-muted">Up next</h2>
-	<ol class="divide-y divide-line">
+	<ol class="-mx-2 divide-y divide-line">
 		{#each pending as entry, i (entry.id)}
-			{@render row(entry, i + 1)}
+			<li animate:flip={{ duration: duration(200) }}>{@render row(entry, i + 1)}</li>
 		{/each}
 	</ol>
 {:else if active.length === 0}

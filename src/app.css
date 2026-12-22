@@ -5,6 +5,7 @@
 /* DESIGN.md defines these values. */
 :root {
 	color-scheme: light dark;
+	--motion: 1;
 	--app: light-dark(#f3f3f5, #202023);
 	--surface: light-dark(#ffffff, #18181a);
 	--hover: light-dark(#f7f7f8, #1f1f22);
@@ -72,12 +73,14 @@
 	--color-dropped: var(--dropped);
 	--color-high: var(--high);
 	--color-low: var(--low);
-	--animate-dialog-in: dialog-in 100ms;
-	--animate-fade-in: fade-in 100ms;
+	/* `--motion` is the speed that the user chose. See motion.ts. */
+	--default-transition-duration: calc(150ms * var(--motion));
+	--animate-pop-in: pop-in calc(100ms * var(--motion));
+	--animate-fade-in: fade-in calc(100ms * var(--motion));
 
-	@keyframes dialog-in {
+	/* The content stays solid, so that it never mixes with what is below. */
+	@keyframes pop-in {
 		from {
-			opacity: 0;
 			scale: 0.95;
 		}
 	}

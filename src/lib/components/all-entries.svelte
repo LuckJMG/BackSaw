@@ -4,6 +4,7 @@ import ArrowUpIcon from "@lucide/svelte/icons/arrow-up";
 import ListFilterIcon from "@lucide/svelte/icons/list-filter";
 import SearchIcon from "@lucide/svelte/icons/search";
 import XIcon from "@lucide/svelte/icons/x";
+import { slide } from "svelte/transition";
 import EntryFilters from "$lib/components/entry-filters.svelte";
 import InterestLabel from "$lib/components/interest-label.svelte";
 import Pagination from "$lib/components/pagination.svelte";
@@ -17,6 +18,7 @@ import {
 	matchesFilters,
 	NO_FILTERS,
 } from "$lib/filters";
+import { duration } from "$lib/motion";
 import { nextSort, type Sort, type SortKey, sortEntries } from "$lib/sort";
 
 type Props = {
@@ -118,7 +120,9 @@ function setFilters(next: Filters) {
 	</button>
 </div>
 {#if filtersOpen}
-	<EntryFilters {filters} {unit} onChange={setFilters} />
+	<div transition:slide={{ duration: duration(150) }}>
+		<EntryFilters {filters} {unit} onChange={setFilters} />
+	</div>
 {/if}
 
 <!-- The rows reach 8 px past the content, so that their background has space around the text. -->

@@ -1,7 +1,9 @@
 # Cobuild Progress
 
 ## Pending decision
-None.
+- Decision: an icon for each backlog that the closed sidebar shows, and an "Add entry" symbol there. The user is not sure about either one.
+- Stage: macro design. The agent recommends an optional icon with the first letter as default, and no "Add entry" symbol, because the button is always visible at the top of the view.
+- Awaited reply: yes or no, and symbols of the app or emoji.
 
 ## Stack
 - Decision (user, 2026-12-18): keep Tauri 2 + Rust + SvelteKit/Svelte 5. Reason: it is the stack that best meets the stated goals.
@@ -99,3 +101,6 @@ None.
 - Requirement: a filter can also exclude a value, with a second click.
 - Requirement: the panel buttons do not move when the panel expands.
 - Decision: the identifier uses the name `luckjmg`.
+- Decision: a screenshot at any moment of use must make sense. It is a design rule in `DESIGN.md`.
+- Requirement: Settings stays visible with the sidebar closed. Animations exist, and the user can turn them off or change the speed. All rows of History have the same height. The user can order the backlogs by hand.
+- The user doubted that delete belongs at the top of the panel. The agent moved it to the end of the entry.

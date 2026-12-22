@@ -124,7 +124,7 @@ function moveFocus(e: KeyboardEvent) {
 </div>
 <!-- All views have the same height, so that the calendar does not move. -->
 {#key view}
-	<div class="flex h-54 animate-dialog-in flex-col tabular-nums">
+	<div class="flex h-54 animate-pop-in flex-col tabular-nums">
 		{#if view === "days"}
 			<div class="grid h-6 grid-cols-7 items-center text-center text-xs text-muted" aria-hidden="true">
 				{#each ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] as day (day)}

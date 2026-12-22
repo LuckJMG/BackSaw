@@ -71,15 +71,7 @@ function onkeydown(e: KeyboardEvent) {
 
 <svelte:window {onkeydown} />
 
-<aside
-	aria-label={entry.title}
-	class={[
-		"overflow-y-auto px-6 py-4 font-serif",
-		expanded
-			? "min-w-0 flex-1 bg-surface"
-			: "w-88 shrink-0 bg-app max-lg:fixed max-lg:inset-y-0 max-lg:right-0 max-lg:z-10 max-lg:shadow-2xl",
-	]}
->
+<div class="px-6 py-4 font-serif">
 	<!-- The buttons keep their place when the panel expands. -->
 	<div class="mb-4 -mr-2 flex justify-end gap-1">
 		<button
@@ -94,15 +86,6 @@ function onkeydown(e: KeyboardEvent) {
 			{:else}
 				<MaximizeIcon />
 			{/if}
-		</button>
-		<button
-			type="button"
-			class="btn btn-ghost w-8 px-0 text-danger hover:text-danger"
-			aria-label="Delete entry"
-			title="Delete entry"
-			onclick={onDelete}
-		>
-			<Trash2Icon />
 		</button>
 		<button
 			type="button"
@@ -195,5 +178,13 @@ function onkeydown(e: KeyboardEvent) {
 				onchange={saveReview}
 			></textarea>
 		</label>
+		<button
+			type="button"
+			class="btn btn-ghost -ml-3 self-start text-danger hover:text-danger"
+			onclick={onDelete}
+		>
+			<Trash2Icon />
+			Delete entry
+		</button>
 	</div>
-</aside>
+</div>

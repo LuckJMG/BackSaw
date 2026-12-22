@@ -1,9 +1,10 @@
 # Cobuild Progress
 
 ## Pending decision
-- Decision: next feature or the README.
+- Decision: design system, question 1: personality (font, corner radius, density). Later questions: color, light and dark surfaces, depth, main view.
 - Stage: awaiting reasoning.
-- Awaited reply: the user's choice.
+- Proposed approach: the agent shows three grayscale directions (editorial, neutral, soft) in light and dark.
+- Awaited reply: the direction, or a mix, with a reason.
 
 ## Stack
 - Decision (user, 2026-12-18): keep Tauri 2 + Rust + SvelteKit/Svelte 5. Reason: it is the stack that best meets the stated goals.
@@ -52,3 +53,6 @@ Not fixed at user request (2026-12-22), because many parts will change.
 - Decision (user, 2026-12-22): ranking and statistics live inside each backlog. Reason: they derive from it.
 - Decision (user, 2026-12-22): the second delete step is typing the name of the backlog.
 - Implemented (2026-12-22). The user approved these agent proposals: unique name and optional free-text unit, empty first start with no demo entries, one export file with all backlogs, import replaces everything, sidebar in creation order, no move of entries between backlogs, fix of the `editing` defect.
+
+## Design system
+- Requirement (user, 2026-12-22): a clean look with a light mode and a dark mode, defined with the `ui-design` skill before more features.

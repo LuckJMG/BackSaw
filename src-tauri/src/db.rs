@@ -95,11 +95,11 @@ impl EntryInput {
             }
         }
         if !STATUSES.contains(&self.status.as_str()) {
-            return Err(one_of("status", &self.status, STATUSES));
+            return Err(unknown_option_err("status", &self.status, STATUSES));
         }
         for run in &self.earlier {
             if !ENDED_STATUSES.contains(&run.status.as_str()) {
-                return Err(one_of(
+                return Err(unknown_option_err(
                     "status of an earlier run",
                     &run.status,
                     ENDED_STATUSES,
@@ -113,7 +113,7 @@ impl EntryInput {
             return Err("The duration must be more than 0.".to_string());
         }
         if !INTERESTS.contains(&self.interest.as_str()) {
-            return Err(one_of("interest", &self.interest, INTERESTS));
+            return Err(unknown_option_err("interest", &self.interest, INTERESTS));
         }
         let run_dates = self.earlier.iter().flat_map(|r| [&r.started, &r.ended]);
         for date in [&self.added, &self.started, &self.ended]
@@ -193,7 +193,7 @@ const SELECT_BACKLOGS: &str =
 const SELECT_ENTRIES: &str = "SELECT id, title, rating, status, score, duration, interest, review, added, started, ended, earlier FROM entries WHERE backlog_id = ?1 ORDER BY id";
 const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, review, added, started, ended, earlier) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)";
 
-fn one_of(field: &str, value: &str, options: &[&str]) -> String {
+fn unknown_option_err(field: &str, value: &str, options: &[&str]) -> String {
     format!(
         "The {field} \"{value}\" does not exist. Use one of these: {}.",
         options.join(", ")
@@ -323,7 +323,7 @@ fn insert_backlog(conn: &Connection, input: BacklogInput) -> Result<Backlog, Str
     })
 }
 
-fn rename_backlog(conn: &Connection, id: i64, input: BacklogInput) -> Result<Backlog, String> {
+fn change_backlog(conn: &Connection, id: i64, input: BacklogInput) -> Result<Backlog, String> {
     input.verify()?;
     let rows = conn
         .execute(
@@ -407,7 +407,7 @@ fn update(conn: &Connection, id: i64, input: EntryInput) -> Result<Entry, String
     Ok(Entry { id, input })
 }
 
-fn update_all(conn: &mut Connection, entries: Vec<Entry>) -> Result<(), String> {
+fn update_many(conn: &mut Connection, entries: Vec<Entry>) -> Result<(), String> {
     let tx = conn.transaction().map_err(sql_err)?;
     for entry in entries {
         update(&tx, entry.id, entry.input)?;
@@ -415,7 +415,7 @@ fn update_all(conn: &mut Connection, entries: Vec<Entry>) -> Result<(), String> 
     tx.commit().map_err(sql_err)
 }
 
-fn delete_all(conn: &mut Connection, ids: &[i64]) -> Result<(), String> {
+fn remove_entries(conn: &mut Connection, ids: &[i64]) -> Result<(), String> {
     let tx = conn.transaction().map_err(sql_err)?;
     for id in ids {
         tx.execute("DELETE FROM entries WHERE id = ?1", params![id])
@@ -503,7 +503,7 @@ pub fn add_backlog(db: State<'_, Db>, input: BacklogInput) -> Result<Backlog, St
 
 #[tauri::command]
 pub fn update_backlog(db: State<'_, Db>, id: i64, input: BacklogInput) -> Result<Backlog, String> {
-    rename_backlog(&*db.0.lock().map_err(|e| e.to_string())?, id, input)
+    change_backlog(&*db.0.lock().map_err(|e| e.to_string())?, id, input)
 }
 
 #[tauri::command]
@@ -528,12 +528,12 @@ pub fn add_entry(db: State<'_, Db>, backlog_id: i64, input: EntryInput) -> Resul
 
 #[tauri::command]
 pub fn update_entries(db: State<'_, Db>, entries: Vec<Entry>) -> Result<(), String> {
-    update_all(&mut *db.0.lock().map_err(|e| e.to_string())?, entries)
+    update_many(&mut *db.0.lock().map_err(|e| e.to_string())?, entries)
 }
 
 #[tauri::command]
 pub fn delete_entries(db: State<'_, Db>, ids: Vec<i64>) -> Result<(), String> {
-    delete_all(&mut *db.0.lock().map_err(|e| e.to_string())?, &ids)
+    remove_entries(&mut *db.0.lock().map_err(|e| e.to_string())?, &ids)
 }
 
 #[tauri::command]
@@ -737,7 +737,7 @@ mod tests {
             insert_backlog(&c, named("games")).err().unwrap(),
             "A backlog with the name \"games\" already exists. Use a different name."
         );
-        assert!(rename_backlog(&c, books, named("GAMES")).is_err());
+        assert!(change_backlog(&c, books, named("GAMES")).is_err());
     }
 
     #[test]
@@ -768,7 +768,7 @@ mod tests {
             "This entry does not exist any more."
         );
         assert_eq!(
-            rename_backlog(&c, 99, named("Games")).err().unwrap(),
+            change_backlog(&c, 99, named("Games")).err().unwrap(),
             "This backlog does not exist any more."
         );
     }
@@ -785,20 +785,20 @@ mod tests {
                 ..valid()
             },
         };
-        assert!(update_all(&mut c, vec![changed(id), changed(99)]).is_err());
+        assert!(update_many(&mut c, vec![changed(id), changed(99)]).is_err());
         assert_eq!(list(&c, games).unwrap()[0].input.status, "pending");
-        update_all(&mut c, vec![changed(id)]).unwrap();
+        update_many(&mut c, vec![changed(id)]).unwrap();
         assert_eq!(list(&c, games).unwrap()[0].input.status, "active");
     }
 
     #[test]
-    fn delete_all_deletes_only_its_entries() {
+    fn remove_entries_deletes_only_its_entries() {
         let mut c = conn();
         let games = add_backlog_named(&c, "Games");
         let ids: Vec<i64> = (0..3)
             .map(|_| insert(&c, games, valid()).unwrap().id)
             .collect();
-        delete_all(&mut c, &ids[..2]).unwrap();
+        remove_entries(&mut c, &ids[..2]).unwrap();
         let left: Vec<i64> = list(&c, games).unwrap().iter().map(|e| e.id).collect();
         assert_eq!(left, ids[2..]);
     }

@@ -1,9 +1,9 @@
 # Cobuild Progress
 
 ## Pending decision
-- Decision: design system. Open: the form of the rating in the list (the agent now recommends the word only, with the seven-step bar only inside an entry), and surfaces (lines, tones, or a raised sheet; the agent recommends tones).
-- Stage: awaiting reasoning. The user finds the number cluttered and the bar too wide for the list.
-- Awaited reply: the user's choice on both. Later question: main view.
+- Decision: design system, last large question: the main view of a backlog (one list with sections, two views for pending and history, or a cover grid).
+- Stage: awaiting reasoning. The agent recommends two views.
+- Awaited reply: the user's choice. After it: what opens when the user selects an entry, then the design system document and its implementation.
 
 ## Stack
 - Decision (user, 2026-12-18): keep Tauri 2 + Rust + SvelteKit/Svelte 5. Reason: it is the stack that best meets the stated goals.
@@ -64,3 +64,5 @@ Not fixed at user request (2026-12-22), because many parts will change.
 - Requirement (user, 2026-12-22): the design must work for color-blind users, maybe with symbols.
 - Decision (user, 2026-12-22): ended entries do not show interest.
 - Decision (user, 2026-12-22): status symbols are always visible, with no separate color-blind mode. Pending is an empty circle, active a half-filled circle, finished a check, completed a star, dropped a cross.
+- Decision (user, 2026-12-22): the list shows the rating as the word only. An open entry shows the seven-step bar with the word. The number is never shown.
+- Decision (user, 2026-12-22): background tones separate the areas, and thin lines separate the entries of a list, so that entries are easier to tell apart.

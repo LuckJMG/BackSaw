@@ -21,6 +21,14 @@ type Props = {
 	onChange: (filters: Filters) => void;
 };
 
+type ChoicesProps<T> = {
+	label: string;
+	options: readonly T[];
+	choice: Choice<T>;
+	render: Snippet<[T]>;
+	onChoose: (choice: Choice<T>) => void;
+};
+
 let { filters, unit, onChange }: Props = $props();
 
 const RATINGS: (EntryRating | null)[] = [null, ...RATING_VALUES];
@@ -52,13 +60,7 @@ function next<T>({ include, exclude }: Choice<T>, item: T): Choice<T> {
 	{/if}
 {/snippet}
 
-{#snippet choices<T>(
-	label: string,
-	options: readonly T[],
-	choice: Choice<T>,
-	render: Snippet<[T]>,
-	onChoose: (choice: Choice<T>) => void,
-)}
+{#snippet choices<T>({ label, options, choice, render, onChoose }: ChoicesProps<T>)}
 	<div class="flex gap-2" role="group" aria-label={label}>
 		<span class="w-24 shrink-0 py-1.5 text-muted" aria-hidden="true">{label}</span>
 		<div class="flex flex-wrap gap-1">
@@ -89,15 +91,27 @@ function next<T>({ include, exclude }: Choice<T>, item: T): Choice<T> {
 {/snippet}
 
 <div class="mb-4 flex flex-col gap-2 rounded-md border border-border p-4">
-	{@render choices("Status", ENTRY_STATUSES, filters.status, status, (status) =>
-		onChange({ ...filters, status }),
-	)}
-	{@render choices("Interest", ENTRY_INTERESTS, filters.interest, interest, (interest) =>
-		onChange({ ...filters, interest }),
-	)}
-	{@render choices("Rating", RATINGS, filters.rating, rating, (rating) =>
-		onChange({ ...filters, rating }),
-	)}
+	{@render choices({
+		label: "Status",
+		options: ENTRY_STATUSES,
+		choice: filters.status,
+		render: status,
+		onChoose: (status) => onChange({ ...filters, status }),
+	})}
+	{@render choices({
+		label: "Interest",
+		options: ENTRY_INTERESTS,
+		choice: filters.interest,
+		render: interest,
+		onChoose: (interest) => onChange({ ...filters, interest }),
+	})}
+	{@render choices({
+		label: "Rating",
+		options: RATINGS,
+		choice: filters.rating,
+		render: rating,
+		onChoose: (rating) => onChange({ ...filters, rating }),
+	})}
 	<div class="grid gap-x-8 gap-y-2 @2xl:grid-cols-2">
 		{#each NUMBERS as { key, label } (key)}
 			<div class="flex items-center gap-2">

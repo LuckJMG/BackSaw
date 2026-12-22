@@ -1,20 +1,22 @@
 <script lang="ts">
 import ArrowDownIcon from "@lucide/svelte/icons/arrow-down";
 import ArrowUpIcon from "@lucide/svelte/icons/arrow-up";
-import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
 import ListFilterIcon from "@lucide/svelte/icons/list-filter";
 import SearchIcon from "@lucide/svelte/icons/search";
+import XIcon from "@lucide/svelte/icons/x";
+import EntryFilters from "$lib/components/entry-filters.svelte";
 import InterestLabel from "$lib/components/interest-label.svelte";
 import Pagination from "$lib/components/pagination.svelte";
 import RatingChip from "$lib/components/rating-chip.svelte";
 import StatusLabel from "$lib/components/status-label.svelte";
 import { formatDate } from "$lib/dates";
+import { type DbEntry, isEnded } from "$lib/db";
 import {
-	type DbEntry,
-	ENTRY_STATUSES,
-	type EntryStatus,
-	isEnded,
-} from "$lib/db";
+	countFilters,
+	type Filters,
+	matchesFilters,
+	NO_FILTERS,
+} from "$lib/filters";
 import { nextSort, type Sort, type SortKey, sortEntries } from "$lib/sort";
 
 type Props = {
@@ -62,7 +64,8 @@ const COLUMNS: { key: SortKey; label: string; class: string }[] = [
 ];
 
 let query = $state("");
-let status = $state<EntryStatus | "all">("all");
+let filters = $state.raw(NO_FILTERS);
+let filtersOpen = $state(false);
 let sort = $state<Sort | null>({ key: "title", desc: false });
 let page = $state(1);
 
@@ -70,14 +73,20 @@ const rows = $derived(
 	sortEntries(
 		entries.filter(
 			(e) =>
-				(status === "all" || e.status === status) &&
+				matchesFilters(e, filters) &&
 				e.title.toLowerCase().includes(query.trim().toLowerCase()),
 		),
 		sort,
 	),
 );
+const filterCount = $derived(countFilters(filters));
 const lastPage = $derived(Math.max(1, Math.ceil(rows.length / PER_PAGE)));
 const shownPage = $derived(Math.min(page, lastPage));
+
+function setFilters(next: Filters) {
+	filters = next;
+	page = 1;
+}
 </script>
 
 <div class="mb-2 flex gap-2">
@@ -92,30 +101,35 @@ const shownPage = $derived(Math.min(page, lastPage));
 			oninput={() => (page = 1)}
 		/>
 	</div>
-	<div class="relative">
-		<ListFilterIcon class="pointer-events-none absolute top-2 left-2.5 size-4 text-muted" />
-		<select
-			class="field w-40 appearance-none px-8 capitalize"
-			aria-label="Filter by status"
-			bind:value={status}
-			onchange={() => (page = 1)}
-		>
-			<option value="all">All statuses</option>
-			{#each ENTRY_STATUSES as option (option)}
-				<option value={option}>{option}</option>
-			{/each}
-		</select>
-		<ChevronDownIcon class="pointer-events-none absolute top-2 right-2.5 size-4 text-muted" />
-	</div>
+	{#if filterCount > 0}
+		<button type="button" class="btn btn-ghost" onclick={() => setFilters(NO_FILTERS)}>
+			<XIcon />
+			Clear filters
+		</button>
+	{/if}
+	<button
+		type="button"
+		class="btn btn-outline aria-expanded:bg-selected"
+		aria-expanded={filtersOpen}
+		onclick={() => (filtersOpen = !filtersOpen)}
+	>
+		<ListFilterIcon />
+		Filter{filterCount > 0 ? ` (${filterCount})` : ""}
+	</button>
 </div>
+{#if filtersOpen}
+	<EntryFilters {filters} {unit} onChange={setFilters} />
+{/if}
 
+<!-- The rows reach 8 px past the content, so that their background has space around the text. -->
+<div class="-mx-2">
 <table class="w-full whitespace-nowrap">
 	<thead>
 		<tr class="border-b">
 			{#each COLUMNS as column (column.key)}
 				{@const active = sort?.key === column.key ? sort : null}
 				<th
-					class={["h-8 px-2 first:pl-0 last:pr-0", column.class]}
+					class={["h-8 px-2", column.class]}
 					aria-sort={active ? (active.desc ? "descending" : "ascending") : "none"}
 				>
 					<button
@@ -147,7 +161,7 @@ const shownPage = $derived(Math.min(page, lastPage));
 				onclick={() => onSelect(entry.id)}
 			>
 				{#each COLUMNS as column (column.key)}
-					<td class={["px-2 first:pl-0 last:pr-0", column.class]}>
+					<td class={["px-2", column.class]}>
 						{#if column.key === "title"}
 							<button
 								type="button"
@@ -184,6 +198,7 @@ const shownPage = $derived(Math.min(page, lastPage));
 		{/each}
 	</tbody>
 </table>
+</div>
 {#if lastPage > 1}
 	<Pagination
 		count={rows.length}

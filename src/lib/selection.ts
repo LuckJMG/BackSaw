@@ -84,12 +84,14 @@ export function moveFocus(
 	const titles = [
 		...e.currentTarget.querySelectorAll<HTMLElement>("[data-entry]"),
 	];
-	const control = controls.indexOf(e.target as HTMLElement);
-	const title = titles.findIndex((each) => row.contains(each));
-	const inside = { ArrowLeft: control - 1, ArrowRight: control + 1 }[e.key];
+	const controlIndex = controls.indexOf(e.target as HTMLElement);
+	const titleIndex = titles.findIndex((title) => row.contains(title));
+	const inside = { ArrowLeft: controlIndex - 1, ArrowRight: controlIndex + 1 }[
+		e.key
+	];
 	const between = {
-		ArrowUp: title - 1,
-		ArrowDown: title + 1,
+		ArrowUp: titleIndex - 1,
+		ArrowDown: titleIndex + 1,
 		Home: 0,
 		End: titles.length - 1,
 	}[e.key];

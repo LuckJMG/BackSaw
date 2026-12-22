@@ -32,6 +32,11 @@ export function duration(ms: number): number {
 	return ms * factor;
 }
 
+// How a message comes from the bottom edge of the window.
+export function messageMotion() {
+	return { y: 80, opacity: 1, duration: duration(150) };
+}
+
 // For a style that must change at once, such as the theme or the first layout.
 export function finishTransitions(root = document.documentElement) {
 	// The columns of a list start to move only after the browser knows its width.

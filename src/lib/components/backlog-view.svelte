@@ -25,7 +25,7 @@ import {
 import { EntryStore } from "#lib/entry-store.svelte.ts";
 import { NO_FILTERS } from "#lib/filters.ts";
 import { refocus, returnFocus } from "#lib/focus.ts";
-import { duration, finishTransitions } from "#lib/motion.ts";
+import { duration, finishTransitions, messageMotion } from "#lib/motion.ts";
 import { loadWidth } from "#lib/panels.ts";
 import { besideGone, shownIds, tabStopTitle, titleOf } from "#lib/selection.ts";
 import { MOD, shortcut } from "#lib/shortcuts.ts";
@@ -324,12 +324,12 @@ function onkeydown(e: KeyboardEvent) {
 
 <div class="fixed bottom-4 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-2" role="status">
 	{#if added !== null && !store.error && !store.invalid}
-		<p transition:fly={{ y: 80, opacity: 1, duration: duration(150) }} class="rounded-md bg-text px-4 py-2.5 text-on-solid shadow-lg wrap-anywhere">
+		<p transition:fly={messageMotion()} class="rounded-md bg-text px-4 py-2.5 text-on-solid shadow-lg wrap-anywhere">
 			Added "{added}"
 		</p>
 	{/if}
 	{#if store.undo && !store.error && !store.invalid}
-		<p {@attach returnFocus} transition:fly={{ y: 80, opacity: 1, duration: duration(150) }} class="flex items-center gap-2 rounded-md bg-text py-1 pr-1 pl-4 text-on-solid shadow-lg">
+		<p {@attach returnFocus} transition:fly={messageMotion()} class="flex items-center gap-2 rounded-md bg-text py-1 pr-1 pl-4 text-on-solid shadow-lg">
 			<span class="first-letter:uppercase">
 				{store.undo.field === "earlier" ? "runs" : store.undo.field}
 				saved{store.undo.previous.length > 1 ? ` for ${store.undo.previous.length} entries` : ""}

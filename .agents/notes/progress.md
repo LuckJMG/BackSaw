@@ -1,9 +1,9 @@
 # Cobuild Progress
 
 ## Pending decision
-- Decision: design system, last large question: the main view of a backlog (one list with sections, two views for pending and history, or a cover grid).
-- Stage: awaiting reasoning. The agent recommends two views.
-- Awaited reply: the user's choice. After it: what opens when the user selects an entry, then the design system document and its implementation.
+- Decision: scope of the list that shows everything (one backlog, or all backlogs together), whether active entries get a position, and what opens when the user selects an entry (page, side panel, or dialog).
+- Stage: awaiting reasoning. The agent recommends a third view "All" in each backlog, positions only for pending entries, and a full page.
+- Awaited reply: the user's choice on the three. After it: the design system document and its implementation.
 
 ## Stack
 - Decision (user, 2026-12-18): keep Tauri 2 + Rust + SvelteKit/Svelte 5. Reason: it is the stack that best meets the stated goals.
@@ -66,3 +66,6 @@ Not fixed at user request (2026-12-22), because many parts will change.
 - Decision (user, 2026-12-22): status symbols are always visible, with no separate color-blind mode. Pending is an empty circle, active a half-filled circle, finished a check, completed a star, dropped a cross.
 - Decision (user, 2026-12-22): the list shows the rating as the word only. An open entry shows the seven-step bar with the word. The number is never shown.
 - Decision (user, 2026-12-22): background tones separate the areas, and thin lines separate the entries of a list, so that entries are easier to tell apart.
+- Decision (user, 2026-12-22): a backlog has two views, "Up next" (active and pending entries) and "History" (ended entries). Reason: ranking and statistics are easy to add as views later.
+- Decision (user, 2026-12-22): "Up next" is always in priority order. It shows the position (1, 2, 3) before the title, not the 0 to 100 value.
+- Requirement (user, 2026-12-22): a list of everything, seen and pending, to explore with search and sorting by any value.

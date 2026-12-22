@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/noto-sans";
 
 /* DESIGN.md defines these values. */
 :root {
@@ -49,7 +49,7 @@
 }
 
 @theme inline {
-	--font-sans: "Inter Variable", sans-serif;
+	--font-sans: "Noto Sans Variable", sans-serif;
 	--color-app: var(--app);
 	--color-surface: var(--surface);
 	--color-hover: var(--hover);

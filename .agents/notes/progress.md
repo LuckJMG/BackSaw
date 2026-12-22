@@ -1,9 +1,7 @@
 # Cobuild Progress
 
 ## Pending decision
-- Decision: the font of the app. The agent showed Inter, Figtree, IBM Plex Sans, Source Sans 3, Geist, and Instrument Sans.
-- Stage: macro design. The app uses Inter until the user chooses.
-- Awaited reply: the name of the font.
+None.
 
 ## Stack
 - Decision (user, 2026-12-18): keep Tauri 2 + Rust + SvelteKit/Svelte 5. Reason: it is the stack that best meets the stated goals.
@@ -79,3 +77,5 @@
   - The theme follows the system by default, and Settings can change it.
   - Edits in the panel save automatically, with Undo.
 - Implemented (2026-12-22). Agent choices: a Score column in All, the delete of a backlog inside its edit dialog, 8 seconds for Undo, and columns that hide by the width of the list. The sort now covers all pages.
+- Decision (user, 2026-12-22): the font of the app is Noto Sans. The user likes its variants too. No variant is in use.
+- Decision (user, 2026-12-22): the rating keeps red to green, and does not use the teal and orange of the interest. Reason: they are different kinds of value, and both already go from warm (negative) to cool (positive).

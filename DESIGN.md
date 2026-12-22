@@ -68,7 +68,7 @@ In an open entry, the rating is a bar of seven steps with the word. The filled s
 
 ## Text
 
-The app includes its own font, so that it looks the same on each operating system. The font is Inter until the owner chooses one.
+The app includes its own font, so that it looks the same on each operating system. The font is Noto Sans.
 
 | Use | Size | Weight |
 |---|---|---|

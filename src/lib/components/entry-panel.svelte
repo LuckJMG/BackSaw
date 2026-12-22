@@ -52,12 +52,10 @@ let {
 const id = untrack(() => entry.id);
 const save = (change: Partial<EntryInput>) => onSave(id, change);
 
-// A pending entry has no rating and no template, unless it has an earlier run.
-const wasTried = $derived(
+// The user did not try a pending entry yet, unless it has an earlier run.
+const hasRating = $derived(
 	entry.status !== "pending" || entry.earlier.length > 0,
 );
-
-const shownTemplate = $derived(wasTried ? template : null);
 
 let openRun = $state<number | null>(null);
 
@@ -77,14 +75,15 @@ function saveReview() {
 	if (unsaved === null) return;
 	const text = unsaved;
 	unsaved = null;
-	save({ review: reviewToStore(text, shownTemplate) });
+	save({ review: reviewToStore(text, template) });
 }
 onDestroy(saveReview);
 
 function onkeydown(e: KeyboardEvent) {
 	const pressed = shortcut(e);
 	const rating = RATING_VALUES.find((value) => String(value) === pressed);
-	if (wasTried && (rating || pressed === "0")) save({ rating: rating ?? null });
+	if (hasRating && (rating || pressed === "0"))
+		save({ rating: rating ?? null });
 	if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
 	e.preventDefault();
 	// A blur saves the field that the user edits.
@@ -133,7 +132,7 @@ function onkeydown(e: KeyboardEvent) {
 			autocomplete="off"
 			onchange={(e) => saveField(e, (input) => ({ title: input.value.trim() }))}
 		/>
-		{#if wasTried}
+		{#if hasRating}
 			<RatingBar value={entry.rating} onChange={(rating) => save({ rating })} />
 		{/if}
 		<div class="grid grid-cols-2 gap-4">
@@ -240,7 +239,7 @@ function onkeydown(e: KeyboardEvent) {
 		</div>
 		<ReviewEditor
 			class={expanded ? "min-h-96 p-4 text-base/relaxed" : "min-h-48"}
-			value={entry.review ?? shownTemplate ?? ""}
+			value={entry.review ?? template ?? ""}
 			onInput={(text) => {
 				unsaved = text;
 				clearTimeout(typing);

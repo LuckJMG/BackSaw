@@ -133,4 +133,5 @@
 ## Review template
 
 - Requirement (user, 2026-12-22): a backlog can have a template that each review starts with.
-- Agent choices: the template is not stored in the entry until the user changes the text, and a pending entry does not show it, because there is nothing to review.
+- Agent choices: the template is not stored in the entry until the user changes the text.
+- Decision (user, 2026-12-22): a pending entry shows the template too, because it is confusing if the text appears later.

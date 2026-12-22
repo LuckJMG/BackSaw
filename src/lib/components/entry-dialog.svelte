@@ -155,7 +155,7 @@ async function submit() {
 				<p class="font-medium" aria-hidden="true">Rating</p>
 				<RatingBar value={form.rating} onChange={(rating) => (form.rating = rating)} />
 			</div>
-			<ReviewEditor class="min-h-24" value={form.review ?? (form.status === "pending" ? "" : (backlog.template ?? ""))} onInput={(text) => (form.review = text)} />
+			<ReviewEditor class="min-h-24" value={form.review ?? backlog.template ?? ""} onInput={(text) => (form.review = text)} />
 		{/if}
 		{#if error}
 			<p role="alert" class="text-danger">{error}</p>

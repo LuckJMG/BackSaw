@@ -26,6 +26,10 @@ let {
 	lead,
 	children,
 }: Props = $props();
+
+// A save makes a new `entry`, and only a new review must run the parser again.
+const review = $derived(entry.review);
+const extract = $derived(review && firstSentence(review));
 </script>
 
 <!-- The button covers the whole row. -->
@@ -51,8 +55,8 @@ let {
 			<span class="truncate">{entry.title}</span>
 			<RunCount count={runCount} />
 		</button>
-		{#if isEnded(entry.status) && entry.review}
-			<p class="truncate text-xs text-muted">{firstSentence(entry.review)}</p>
+		{#if isEnded(entry.status) && review}
+			<p class="truncate text-xs text-muted">{extract}</p>
 		{/if}
 	</div>
 	{@render children()}

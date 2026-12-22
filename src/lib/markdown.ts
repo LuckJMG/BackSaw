@@ -21,6 +21,8 @@ import {
 	Strikethrough,
 } from "@lezer/markdown";
 
+import { MOD } from "./shortcuts.ts";
+
 // A review is prose, so the syntax that surprises in prose is out: a line of dashes
 // that makes a title of the text above it, an indent that makes code, and HTML.
 const REVIEW_SYNTAX: MarkdownConfig[] = [
@@ -134,8 +136,6 @@ const TEXT_CLASSES: Record<string, string> = {
 	InlineCode: "rounded-sm bg-selected px-1",
 };
 
-const LINK_KEY = /Mac/.test(navigator.platform) ? "Cmd" : "Ctrl";
-
 const LINE_CLASSES: Record<string, string> = {
 	ATXHeading1: "text-xl font-semibold",
 	ATXHeading2: "text-lg font-semibold",
@@ -204,7 +204,7 @@ export function preview(state: EditorState, focused: boolean): DecorationSet {
 					class: "underline underline-offset-2",
 					attributes: {
 						"data-address": address,
-						title: `${LINK_KEY}+click to open ${address}`,
+						title: `${MOD}+click to open ${address}`,
 					},
 				}).range(from, to),
 			);

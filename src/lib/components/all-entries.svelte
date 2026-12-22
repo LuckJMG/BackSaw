@@ -6,6 +6,7 @@ import ListFilterIcon from "@lucide/svelte/icons/list-filter";
 import SearchIcon from "@lucide/svelte/icons/search";
 import Trash2Icon from "@lucide/svelte/icons/trash-2";
 import XIcon from "@lucide/svelte/icons/x";
+import { tick } from "svelte";
 import { slide } from "svelte/transition";
 import Checkbox from "#lib/components/checkbox.svelte";
 import EntryFilters from "#lib/components/entry-filters.svelte";
@@ -32,6 +33,7 @@ import {
 import { duration } from "#lib/motion.ts";
 import { endedRuns, shownStatus } from "#lib/runs.ts";
 import { followOpen, pick, stepTarget } from "#lib/selection.ts";
+import { MOD, shortcut } from "#lib/shortcuts.ts";
 import { nextSort, type Sort, type SortKey, sortEntries } from "#lib/sort.ts";
 
 type Props = {
@@ -86,6 +88,7 @@ const COLUMNS: { key: SortKey; label: string; class: string }[] = [
 ];
 
 let query = $state("");
+let searchInput = $state<HTMLInputElement>();
 let filters = $state.raw(NO_FILTERS);
 let filtersOpen = $state(false);
 let sort = $state<Sort | null>({ key: "title", desc: false });
@@ -118,6 +121,13 @@ function clearPicked() {
 	lastPicked = null;
 }
 
+// The selection takes the place of the search.
+export async function focusSearch() {
+	clearPicked();
+	await tick();
+	searchInput?.select();
+}
+
 function setFilters(next: Filters) {
 	filters = next;
 	page = 1;
@@ -125,6 +135,12 @@ function setFilters(next: Filters) {
 </script>
 
 <svelte:window
+	onkeydowncapture={(e) => {
+		// Before the open entry, because the selection is the last thing that the user made.
+		if (chosen.length === 0 || shortcut(e) !== "Delete") return;
+		e.preventDefault();
+		onDelete(chosen);
+	}}
 	onkeydown={(e) => {
 		const next = stepTarget(e, rows.map((entry) => entry.id), selectedId);
 		const closes = e.key === "Escape" && !e.defaultPrevented && selectedId === null;
@@ -185,7 +201,7 @@ function setFilters(next: Filters) {
 			type="button"
 			class="btn btn-outline px-2 @lg:px-3"
 			aria-label="Delete"
-			title="Delete"
+			title="Delete selection (Delete)"
 			onclick={() => onDelete(chosen)}
 		>
 			<Trash2Icon class="text-danger" />
@@ -200,6 +216,8 @@ function setFilters(next: Filters) {
 			type="search"
 			class="field pl-8"
 			placeholder="Search"
+			title="Search ({MOD}+F)"
+			bind:this={searchInput}
 			aria-label="Search by title"
 			bind:value={query}
 			oninput={() => (page = 1)}

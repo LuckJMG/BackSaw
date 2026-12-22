@@ -128,3 +128,4 @@
 - Decision (user, 2026-12-22): in All, the user can select several entries to change the status or the interest, or to delete them. A group that ends keeps an unknown end date empty.
 - Decision (user, 2026-12-22): no edits inside the table for now. The arrow keys open the next entry in the panel. If this is not enough, edit only the score and the duration in the table.
 - Agent choice: an entry that goes back to pending loses a start date of today, because the start was a mistake.
+- Decision (user, 2026-12-22): shortcuts for a new entry, the search, the three views, Undo, the rating, and the delete. Ctrl+Z works only while the Undo message is visible.

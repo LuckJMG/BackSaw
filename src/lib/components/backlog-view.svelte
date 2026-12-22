@@ -2,7 +2,7 @@
 import PencilIcon from "@lucide/svelte/icons/pencil";
 import PlusIcon from "@lucide/svelte/icons/plus";
 import UndoIcon from "@lucide/svelte/icons/undo-2";
-import { onDestroy, onMount, untrack } from "svelte";
+import { onDestroy, onMount, tick, untrack } from "svelte";
 import { fly } from "svelte/transition";
 import AllEntries from "#lib/components/all-entries.svelte";
 import BacklogDialog from "#lib/components/backlog-dialog.svelte";
@@ -25,6 +25,7 @@ import {
 } from "#lib/db.ts";
 import { duration } from "#lib/motion.ts";
 import { loadWidth } from "#lib/panels.ts";
+import { MOD, shortcut } from "#lib/shortcuts.ts";
 
 type Props = {
 	backlog: Backlog;
@@ -44,6 +45,7 @@ let expanded = $state(false);
 let panelWidth = $state(loadWidth("entry"));
 let dragging = $state(false);
 let addOpen = $state(false);
+let all = $state<AllEntries>();
 let editOpen = $state(false);
 let deleteOpen = $state(false);
 let deleteEntryOpen = $state(false);
@@ -145,7 +147,35 @@ function revert() {
 	write(undo.previous);
 	undo = null;
 }
+
+// The expanded entry covers the list.
+function show(next: (typeof VIEWS)[number]) {
+	view = next;
+	expanded = false;
+}
+
+async function search() {
+	show("All");
+	await tick();
+	all?.focusSearch();
+}
+
+function onkeydown(e: KeyboardEvent) {
+	const pressed = shortcut(e);
+	if (pressed === "Mod+n") addOpen = true;
+	else if (pressed === "Mod+f") search();
+	else if (pressed === "Mod+1") show("Up next");
+	else if (pressed === "Mod+2") show("History");
+	else if (pressed === "Mod+3") show("All");
+	else if (pressed === "Mod+z" && undo) revert();
+	else if (pressed === "Delete" && selected) askToDelete([selected.id]);
+	else return;
+	// The web view has its own actions for some of these keys.
+	e.preventDefault();
+}
 </script>
+
+<svelte:window {onkeydown} />
 
 <!-- The list keeps 24rem. Without space for both, the panel covers its end little by
      little, because the list would jump if the panel started to cover it at once. -->
@@ -173,9 +203,10 @@ function revert() {
 			</button>
 		</div>
 		<div class="flex shrink-0 gap-0.5 rounded-md bg-selected p-0.5" role="group" aria-label="View">
-			{#each VIEWS as name (name)}
+			{#each VIEWS as name, i (name)}
 				<button
 					type="button"
+					title="{name} ({MOD}+{i + 1})"
 					aria-pressed={view === name}
 					class="btn h-7 rounded-sm text-muted hover:text-text aria-pressed:bg-raised aria-pressed:text-text aria-pressed:shadow-xs"
 					onclick={() => (view = name)}
@@ -188,7 +219,7 @@ function revert() {
 			type="button"
 			class="btn btn-primary ml-auto px-2 @lg:px-3"
 			aria-label="Add entry"
-			title="Add entry"
+			title="Add entry ({MOD}+N)"
 			onclick={() => (addOpen = true)}
 		>
 			<PlusIcon />
@@ -210,6 +241,7 @@ function revert() {
 			<History {entries} {selectedId} onSelect={select} />
 		{:else}
 			<AllEntries
+				bind:this={all}
 				{entries}
 				unit={backlog.unit}
 				{selectedId}
@@ -265,7 +297,7 @@ function revert() {
 		<p transition:fly={{ y: 80, opacity: 1, duration: duration(150) }} class="flex items-center gap-2 rounded-md bg-text py-1 pr-1 pl-4 text-on-solid shadow-lg">
 			<span class="capitalize">{undo.field === "earlier" ? "runs" : undo.field}</span>
 			saved{undo.previous.length > 1 ? ` for ${undo.previous.length} entries` : ""}
-			<button type="button" class="btn hover:bg-on-solid/15" onclick={revert}>
+			<button type="button" class="btn hover:bg-on-solid/15" title="Undo ({MOD}+Z)" onclick={revert}>
 				<UndoIcon />
 				Undo
 			</button>

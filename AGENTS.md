@@ -64,6 +64,7 @@ If you run `just clean`, it deletes the local database with all entries. It work
 
 ## Traps
 
+- The component of an action handles its keys, and `src/lib/shortcuts.ts` has the list that Settings shows. Change both together.
 - The permission in `src-tauri/capabilities/default.json` also limits the links to `http` and `https`. A new kind of link needs a change there and in `addressOf` in `src/lib/markdown.ts`.
 - `src/lib/components/review-editor.svelte` uses CodeMirror, whose own styles are outside the layers of Tailwind. A Tailwind class for a property that CodeMirror sets needs `!`.
 - On Wayland, Tauri adds its own tall title bar. `src-tauri/src/lib.rs` removes it, so that the desktop draws the native one. The window starts hidden for this reason.

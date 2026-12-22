@@ -11,6 +11,7 @@ import Modal from "#lib/components/modal.svelte";
 import OptionGroup from "#lib/components/option-group.svelte";
 import { type Backlog, exportBacklogs, importBacklogs } from "#lib/db.ts";
 import { loadMotion, MOTIONS, saveMotion } from "#lib/motion.ts";
+import { SHORTCUTS } from "#lib/shortcuts.ts";
 import { applyTheme, loadTheme, THEMES } from "#lib/theme.ts";
 
 type Props = {
@@ -96,6 +97,15 @@ async function runImport() {
 			<span class="capitalize">{option}</span>
 		{/snippet}
 	</OptionGroup>
+	<section>
+		<h3 class="mb-2 font-medium">Keyboard shortcuts</h3>
+		<dl class="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
+			{#each SHORTCUTS as [action, keys] (action)}
+				<dt class="text-muted">{action}</dt>
+				<dd class="text-right">{keys}</dd>
+			{/each}
+		</dl>
+	</section>
 	<div class="grid grid-cols-2 gap-2">
 		<button type="button" class="btn btn-outline" disabled={busy} onclick={pickImportFile}>
 			<UploadIcon />

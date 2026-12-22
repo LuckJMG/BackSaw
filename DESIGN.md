@@ -187,6 +187,13 @@ The app follows the theme of the system by default. The user can select system, 
 - A date field accepts text, and its button opens a calendar. The calendar starts with the years, then goes to the months and the days. Each step saves the date, so the user can stop at the year or at the month.
 - Started and Ended go side by side, because they belong together. While an entry is active, Ended is disabled and says "In progress". Added goes apart from them.
 
+## Keyboard
+
+- A shortcut is only for an action that the user does often. Settings shows the list, and the tooltip of a button shows its keys.
+- A key without Ctrl does nothing to an entry while the user writes in a field. A single letter is never a shortcut, because it is easy to press by mistake.
+- The number keys rate the open entry, only if it shows its rating.
+- Delete always asks first. If entries are selected in All, it deletes them and not the open one.
+
 ## Buttons
 
 - A view has one primary button, solid in `text`. Other buttons use an outline or no border.

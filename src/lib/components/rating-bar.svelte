@@ -44,7 +44,7 @@ const color = $derived(
 			</span>
 		</label>
 		{#each RATING_VALUES as step (step)}
-			<label class="py-3 pr-1" onpointerenter={() => (hovered = step)}>
+			<label class="py-3 pr-1" title="{RATING_LABELS[step]} ({step})" onpointerenter={() => (hovered = step)}>
 				{@render option(step, RATING_LABELS[step])}
 				<span
 					class="block h-2 w-5 rounded-xs outline-offset-2 outline-text peer-focus-visible:outline-2"

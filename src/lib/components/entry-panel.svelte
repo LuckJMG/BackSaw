@@ -21,8 +21,10 @@ import {
 	ENTRY_STATUSES,
 	type EntryInput,
 	isEnded,
+	RATING_VALUES,
 } from "#lib/db.ts";
 import { cancelRun, startAgain } from "#lib/runs.ts";
+import { shortcut } from "#lib/shortcuts.ts";
 
 type Props = {
 	entry: DbEntry;
@@ -45,6 +47,11 @@ let {
 // When the panel closes, the props can already hold the next entry.
 const id = untrack(() => entry.id);
 const save = (change: Partial<EntryInput>) => onSave(id, change);
+
+// The user did not try a pending entry yet, unless it has an earlier run.
+const hasRating = $derived(
+	entry.status !== "pending" || entry.earlier.length > 0,
+);
 
 let openRun = $state<number | null>(null);
 
@@ -69,6 +76,8 @@ function saveReview() {
 onDestroy(saveReview);
 
 function onkeydown(e: KeyboardEvent) {
+	const rating = RATING_VALUES.find((value) => String(value) === shortcut(e));
+	if (rating && hasRating) save({ rating });
 	if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
 	e.preventDefault();
 	// A blur saves the field that the user edits.
@@ -117,7 +126,7 @@ function onkeydown(e: KeyboardEvent) {
 			autocomplete="off"
 			onchange={(e) => saveField(e, (input) => ({ title: input.value.trim() }))}
 		/>
-		{#if entry.status !== "pending" || entry.earlier.length > 0}
+		{#if hasRating}
 			<RatingBar value={entry.rating} onChange={(rating) => save({ rating })} />
 		{/if}
 		<div class="grid grid-cols-2 gap-4">
@@ -235,6 +244,7 @@ function onkeydown(e: KeyboardEvent) {
 		<button
 			type="button"
 			class="btn btn-ghost -ml-3 self-start text-danger hover:text-danger"
+			title="Delete entry (Delete)"
 			onclick={onDelete}
 		>
 			<Trash2Icon />

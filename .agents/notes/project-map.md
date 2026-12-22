@@ -7,7 +7,7 @@ Desktop app to track a media backlog. It ranks pending entries by a priority sco
 Stated by the user on 2026-12-18. None of these settle technical choices.
 - Pleasant, efficient, cross-platform, local-first, intuitive UI.
 - CRUD of entries with states: pending, in progress, completed, dropped, 100% (fully exhausted, distinct from completed).
-- Personal rating with a user-chosen scale. User default: 1-7 with labels (1 Blasfemia, 2 Horrible, 3 Malo, 4 Neutral, 5 Bueno, 6 Excelente, 7 Obra Maestra). Other users may want yes/no or 1-10 with decimals.
+- Personal rating on one fixed 1-7 scale with labels (1 Blasfemia, 2 Horrible, 3 Malo, 4 Neutral, 5 Bueno, 6 Excelente, 7 Obra Maestra). Changed 2026-12-22 from a user-chosen scale: the product is opinionated.
 - Markdown review per entry, ideally with live (WYSIWYG-like) editing.
 - Timestamps: added, started, finished/dropped/100%. Used for statistics and sorting.
 - Several backlogs (one per media or category: games, movies, books, series).
@@ -45,6 +45,8 @@ Settings --dialog/fs plugins--> JSON file <--> import_entries / export_entries
 - Stack: keep Tauri 2 + Rust + SvelteKit (user, 2026-12-18).
 - Restructure to match the user's workflow, then README. Structure grows feature by feature (user, 2026-12-18).
 - No migrations until a final version. Schema change = DB reset (user, 2026-12-18).
+- Own UI components, no shadcn-svelte or bits-ui (user, 2026-12-22).
+- Fixed 1-7 rating scale (user, 2026-12-22).
 
 ## Unknowns
 - Data model for multiple backlogs, custom rating scales, timestamps, ranking.

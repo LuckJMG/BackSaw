@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src-tauri/icons/source/logo-small-auto.svg" alt="" width="96">
+  <img src="src-tauri/icons/source/logo-auto.svg" alt="" width="96">
 </p>
 
 # BackSaw

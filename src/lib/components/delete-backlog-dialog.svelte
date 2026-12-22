@@ -44,12 +44,11 @@ async function confirm() {
 
 <Modal
 	bind:open
-	dismissible={false}
+	alert
 	onClosed={() => {
 		// This removes the view that holds the dialog.
 		if (deleted) onDeleted();
 	}}
-	role="alertdialog"
 	aria-labelledby="{id}-title"
 	aria-describedby="{id}-description"
 >

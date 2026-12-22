@@ -6,8 +6,8 @@ import { duration } from "#lib/motion.ts";
 
 type Props = Omit<HTMLDialogAttributes, "open"> & {
 	open: boolean;
-	// Adds a close button and closes on backdrop click. Escape always closes.
-	dismissible?: boolean;
+	// A question that needs an answer: it is small, and only its buttons and Escape close it.
+	alert?: boolean;
 	wide?: boolean;
 	// Runs after the closing animation. A change to the content before it is visible.
 	onClosed?: () => void;
@@ -16,7 +16,7 @@ type Props = Omit<HTMLDialogAttributes, "open"> & {
 
 let {
 	open = $bindable(false),
-	dismissible = true,
+	alert = false,
 	wide = false,
 	onClosed,
 	children,
@@ -45,18 +45,19 @@ $effect(() => {
 <dialog
 	bind:this={dialog}
 	{...restProps}
+	role={alert ? "alertdialog" : undefined}
 	inert={!open}
 	class={[
 		"m-auto w-full rounded-md border border-border bg-surface text-text shadow-2xl outline-none backdrop:bg-black/40",
 		open
 			? "animate-pop-in backdrop:animate-fade-in"
 			: "animate-pop-out backdrop:animate-fade-out",
-		dismissible
-			? [
+		alert
+			? "max-w-xs sm:max-w-lg"
+			: [
 					"max-w-[calc(100%-2rem)] text-sm",
 					wide ? "sm:max-w-xl" : "sm:max-w-md",
-				]
-			: "max-w-xs sm:max-w-lg",
+				],
 	]}
 	oncancel={(e) => {
 		e.preventDefault();
@@ -69,12 +70,12 @@ $effect(() => {
 	}}
 	onpointerdown={(e) => (pressedBackdrop = e.target === dialog)}
 	onclick={(e) => {
-		if (dismissible && pressedBackdrop && e.target === dialog) open = false;
+		if (!alert && pressedBackdrop && e.target === dialog) open = false;
 	}}
 >
 	<div class="relative grid gap-6 p-6">
 		{@render children()}
-		{#if dismissible}
+		{#if !alert}
 			<button
 				type="button"
 				class="btn btn-ghost absolute top-4 right-4 size-8 px-0"

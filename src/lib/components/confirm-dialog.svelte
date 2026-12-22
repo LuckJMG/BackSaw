@@ -29,8 +29,7 @@ let confirmed = false;
 		if (confirmed) onConfirm();
 		confirmed = false;
 	}}
-	dismissible={false}
-	role="alertdialog"
+	alert
 	aria-labelledby="{id}-title"
 	aria-describedby="{id}-description"
 >

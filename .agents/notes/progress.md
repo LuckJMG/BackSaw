@@ -1,9 +1,9 @@
 # Cobuild Progress
 
 ## Pending decision
-- Decision: scope of the list that shows everything (one backlog, or all backlogs together), whether active entries get a position, and what opens when the user selects an entry (page, side panel, or dialog).
-- Stage: awaiting reasoning. The agent recommends a third view "All" in each backlog, positions only for pending entries, and a full page.
-- Awaited reply: the user's choice on the three. After it: the design system document and its implementation.
+- Decision: what opens when the user selects an entry (page, side panel, or dialog; the agent recommends a page), and the exact meaning of the alignment rule for options with an icon.
+- Stage: awaiting reasoning. The agent showed the three options as mockups.
+- Awaited reply: the user's choice on both. After it: the design system document and its implementation.
 
 ## Stack
 - Decision (user, 2026-12-18): keep Tauri 2 + Rust + SvelteKit/Svelte 5. Reason: it is the stack that best meets the stated goals.
@@ -69,3 +69,6 @@ Not fixed at user request (2026-12-22), because many parts will change.
 - Decision (user, 2026-12-22): a backlog has two views, "Up next" (active and pending entries) and "History" (ended entries). Reason: ranking and statistics are easy to add as views later.
 - Decision (user, 2026-12-22): "Up next" is always in priority order. It shows the position (1, 2, 3) before the title, not the 0 to 100 value.
 - Requirement (user, 2026-12-22): a list of everything, seen and pending, to explore with search and sorting by any value.
+- Decision (user, 2026-12-22): the list of everything is a third view, "All", inside each backlog. It does not mix backlogs.
+- Decision (user, 2026-12-22): active entries have no position number.
+- Decision (user, 2026-12-22): in columns, numbers align to the right and text to the left. Options without an icon are centered. Options with an icon go to the right (exact meaning not confirmed).

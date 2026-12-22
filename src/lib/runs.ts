@@ -12,10 +12,7 @@ type CurrentRun = Pick<DbEntry, "status" | "started" | "ended" | "earlier">;
 export function endedRuns(entry: DbEntry): Run[] {
 	const { status, started, ended, rating, earlier } = entry;
 	if (!isEnded(status)) return earlier;
-	return [
-		...earlier,
-		{ status: status as Run["status"], started, ended, rating },
-	];
+	return [...earlier, { status, started, ended, rating }];
 }
 
 function bestStatus(runs: Run[]): Run["status"] {

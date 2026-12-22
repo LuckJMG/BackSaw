@@ -13,8 +13,8 @@ export type EntryStatus = (typeof ENTRY_STATUSES)[number];
 
 export const RUN_STATUSES = ["dropped", "finished", "completed"] as const;
 
-export function isEnded(status: EntryStatus): boolean {
-	return status !== "pending" && status !== "active";
+export function isEnded(status: EntryStatus): status is Run["status"] {
+	return (RUN_STATUSES as readonly EntryStatus[]).includes(status);
 }
 
 export const ENTRY_INTERESTS = ["low", "neutral", "high"] as const;

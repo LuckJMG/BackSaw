@@ -1,5 +1,4 @@
 <script lang="ts">
-import BanIcon from "@lucide/svelte/icons/ban";
 import type { Snippet } from "svelte";
 import DateField from "#lib/components/date-field.svelte";
 import InterestLabel from "#lib/components/interest-label.svelte";
@@ -55,9 +54,7 @@ function next<T>({ include, exclude }: Choice<T>, item: T): Choice<T> {
 {#snippet status(value: EntryStatus)}<StatusLabel status={value} />{/snippet}
 {#snippet interest(value: EntryInterest)}<InterestLabel interest={value} />{/snippet}
 {#snippet rating(value: EntryRating | null)}
-	{#if value}<RatingChip rating={value} />{:else}
-		<BanIcon class="size-4" aria-label="Not rated" role="img" />
-	{/if}
+	{#if value}<RatingChip rating={value} />{:else}Not rated{/if}
 {/snippet}
 
 {#snippet choices<T>({ label, options, choice, render, onChoose }: ChoicesProps<T>)}

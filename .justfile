@@ -1,13 +1,12 @@
-_default:
-	@just --list --unsorted
-
-# Install the dependencies
-setup:
-	bun install
+# The first recipe is the default one.
 
 # Run the app with its own development data
 dev: _desktop-entry
 	__NV_DISABLE_EXPLICIT_SYNC=1 bun tauri dev
+
+# Install the dependencies
+setup:
+	bun install
 
 # Lint and format the code, and write the fixes
 lint:

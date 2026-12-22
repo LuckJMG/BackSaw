@@ -52,7 +52,7 @@ Build one feature at a time, and add only the structure that the feature needs. 
 
 ## Commands
 
-There is no CI. `just check` runs the lint, the types, and all the tests. The lint writes fixes, also in Rust files. To see the other commands, run `just`.
+There is no CI. `just check` runs the lint, the types, and all the tests. The lint writes fixes, also in Rust files. To see the other commands, run `just --list`, because `just` alone runs the app.
 
 To run the app, use `just dev` and not `bun tauri dev`. It sets an NVIDIA workaround for Linux and writes the desktop entry that gives the window its icon on Wayland.
 

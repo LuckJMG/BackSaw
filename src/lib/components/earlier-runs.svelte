@@ -61,16 +61,16 @@ function period({ started, ended }: Run): string {
 						<div class="grid grid-cols-2 gap-4">
 							<!-- The dates start a new row, because they belong together. -->
 							<div class="col-span-full w-1/2 pr-2">
-						<Select
-							label="Status"
-							value={run.status}
-							options={RUN_STATUSES}
-							onChange={(status) => change({ status })}
-						>
-							{#snippet render(status)}
-								<StatusLabel {status} />
-							{/snippet}
-						</Select>
+								<Select
+									label="Status"
+									value={run.status}
+									options={RUN_STATUSES}
+									onChange={(status) => change({ status })}
+								>
+									{#snippet render(status)}
+										<StatusLabel {status} />
+									{/snippet}
+								</Select>
 							</div>
 							<DateField
 								label="Started"

@@ -1,13 +1,13 @@
 <script module lang="ts">
 import type { BacklogIconName } from "#lib/components/backlog-icon.svelte";
 
-// The drafts of the backlogs that are not open. They last until the app closes.
 type Form = {
 	name: string;
 	unit: string;
 	icon: BacklogIconName | "";
 	template: string;
 };
+// The drafts of the backlogs that are not open. They last until the app closes.
 const drafts = new Map<number | undefined, Form>();
 </script>
 

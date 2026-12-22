@@ -15,41 +15,41 @@ Stated by the user on 2026-12-18. None of these settle technical choices.
 - Optional integration with external sources for score, duration, and cover art.
 - Import and export in a standard format, always available.
 - Priority 0-100 (100 = highest, integer) or an ordinal 1, 2, 3. Inputs beyond score and duration: interest (low/neutral/high), maybe time in backlog.
-- Open question from the user: a single table may not be the right view for this much data.
+- Answered 2026-12-22: each backlog has three views, because a single table was not right for this much data.
 
 ## Components
-Implemented (verified 2026-12-18):
-- Frontend: SvelteKit 2 SPA (Svelte 5, TS strict), own components, Tailwind v4. `src/routes/+page.svelte`, `src/lib/`.
+Implemented (verified 2026-12-22):
+- Frontend: SvelteKit 3 SPA (Svelte 5, TS strict), own components, Tailwind v4. `src/routes/+page.svelte`, `src/lib/`.
 - Priority: `src/lib/priority.ts` orders entries by score / duration * interest multiplier. Pending and active entries are ordered separately.
 - Backend: Tauri 2, Rust, rusqlite (bundled SQLite). `src-tauri/src/db.rs` holds all SQL and the commands.
-- Import/export: JSON `{ backlogs: [{ name, unit, entries }] }` through tauri-plugin-dialog and tauri-plugin-fs.
+- Import/export: JSON `{ backlogs: [{ name, unit, icon, template, entries }] }`. tauri-plugin-dialog picks the file. tauri-plugin-fs reads an import, and `db.rs` writes an export.
 
 ## Main Flow
 ```
-UI (+page.svelte) --invoke()--> db.ts wrappers --Tauri IPC--> db.rs commands --SQL--> SQLite file (~/.local/share/com.luckjmg.backsaw/backsaw.db)
+UI (+page.svelte) --invoke()--> db.ts wrappers --Tauri IPC--> db.rs commands --SQL--> SQLite file (~/.local/share/com.luckjmg.backsaw/backsaw.db, or com.luckjmg.backsaw.dev in a debug build)
 UI --byPriority()--> Up next. History and All read the same entries.
-Settings --dialog/fs plugins--> JSON file <--> import_backlogs / export_backlogs
+Import: dialog --> fs plugin reads the JSON file --> import_backlogs
+Export: dialog --> export_backlogs writes the JSON file
 ```
 
 ## Data and Trust Boundaries
-- Local SQLite file only. No network, no auth.
+- The backlogs are in a local SQLite file. `localStorage` holds the settings of the view, and `window.json` holds the window size. No network, no auth.
 - Tables `backlogs` and `entries`. Deleting a backlog cascades to its entries. No migrations: `CREATE TABLE IF NOT EXISTS`, schema change needs DB reset.
 - Fixed rating scale 1-7 validated in Rust.
 - External services: none yet.
 
 ## Build and Deployment
-- `just dev`, `just clean`, `just lint` in `.justfile`. `bun run check`. `cargo check` in `src-tauri/`.
+- `just dev`, `just clean`, `just lint` in `.justfile`. `bun run check`. `bun run test`. `cargo test` in `src-tauri/`. `bun tauri build` makes the packages.
 
 ## Decisions
 - Stack: keep Tauri 2 + Rust + SvelteKit (user, 2026-12-18).
-- Restructure to match the user's workflow, then README. Structure grows feature by feature (user, 2026-12-18).
+- Structure grows feature by feature (user, 2026-12-18).
 - No migrations until a final version. Schema change = DB reset (user, 2026-12-18).
 - Own UI components, no shadcn-svelte or bits-ui (user, 2026-12-22).
 - Fixed 1-7 rating scale (user, 2026-12-22).
 - Duration has no assumed unit. The user sets it, default none (user, 2026-12-22).
-- Generic entries, priority and ranking per backlog, a replay is the same entry (user, 2026-12-22).
+- Generic entries, priority and ranking per backlog, a replay is the same entry, with its earlier runs in `earlier` (user, 2026-12-22).
 
 ## Unknowns
-- Multiple runs of one entry.
 - External metadata sources and how they fit local-first.
-- Standard export format.
+- Version and compatibility of the export format after version 1.

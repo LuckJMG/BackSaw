@@ -24,13 +24,13 @@
 - Decision (user, 2026-12-22): remove the modern-web-guidance skill. Reason: the product is not a web page.
 
 ## Pending work
-- README rewrite. AGENTS.md was rewritten on 2026-12-22.
+- The README was rewritten on 2026-12-22. The repository has no LICENSE file, and `package.json` declares MIT.
 - Baseline target not chosen. Default in use: Widely available.
 
 ## Data model
 - Decision (user, 2026-12-22): entries are generic, with no media-specific data. Users decide how to classify them.
 - Decision (user, 2026-12-22): one priority and one ranking per backlog. No global one.
-- Decision (user, 2026-12-22): a replay is the same entry. How to handle multiple runs stays open.
+- Decision (user, 2026-12-22): a replay is the same entry. The section Runs has the later decision about multiple runs.
 - Decision (user, 2026-12-22): duration is an amount of time or progress with no assumed unit. The user configures the unit, and the default is none. Reason: books use pages, movies minutes, games hours. Later: a list of common units plus a custom one. The agent inferred that the unit belongs to the backlog, from the examples per medium.
 
 ## Product principle
@@ -86,7 +86,7 @@
 
 ## First use of the app (user, 2026-12-22)
 - Decision: the product is called BackSaw. Reason: logs are processed with saws. The identifier is now `com.luckjmg.backsaw`.
-- Decision: several runs of one entry wait. The core of the product must work first.
+- Superseded (see Runs): several runs of one entry wait. The core of the product must work first.
 - Requirement: a native title bar that takes little space.
 - Requirement: History shows only the first sentence of the review, or a separate summary field. The agent chose the first sentence, because it needs no extra field.
 - Requirement: controls show the hand pointer, menus follow the style of the app and show symbols, dates can also come from a calendar, all fields can filter the list, and a second click on an entry closes it.

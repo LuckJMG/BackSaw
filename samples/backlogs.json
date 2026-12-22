@@ -7,15 +7,23 @@
 			"entries": [
 				{
 					"title": "Undertale",
-					"status": "completed",
+					"status": "dropped",
 					"score": 9.0,
 					"duration": 7,
 					"interest": "high",
 					"rating": 7,
-					"comments": "No maté a nadie, y aun así me sentí culpable. La música sigue en mi cabeza.",
+					"comments": "No maté a nadie, y aun así me sentí culpable. La música sigue en mi cabeza.\n\nIntenté la ruta genocida y no fui capaz.",
 					"added": "2025-01-10",
-					"started": "2019",
-					"ended": "2019"
+					"started": "2026-05-02",
+					"ended": "2026-05-10",
+					"earlier": [
+						{
+							"status": "completed",
+							"started": "2019",
+							"ended": "2019",
+							"rating": 7
+						}
+					]
 				},
 				{
 					"title": "Mighty No. 9",
@@ -79,15 +87,29 @@
 				},
 				{
 					"title": "Hollow Knight",
-					"status": "finished",
+					"status": "completed",
 					"score": 9.0,
 					"duration": 40,
 					"interest": "high",
-					"rating": 6,
-					"comments": "Me costó al principio, y después no pude soltarlo.",
+					"rating": 7,
+					"comments": "Me costó al principio, y después no pude soltarlo.\n\n2019: lo dejé en el primer jefe. Me pareció lento.\n\n2024: lo terminé y entendí por qué gusta tanto.\n\n2025: 112%. Es de mis favoritos.",
 					"added": "2025-02-03",
 					"started": "2025-07-04",
-					"ended": "2025-11"
+					"ended": "2025-11",
+					"earlier": [
+						{
+							"status": "dropped",
+							"started": "2019",
+							"ended": "2019",
+							"rating": 4
+						},
+						{
+							"status": "finished",
+							"started": "2024-03-15",
+							"ended": "2024-04-20",
+							"rating": 5
+						}
+					]
 				},
 				{
 					"title": "Portal 2",
@@ -351,11 +373,19 @@
 					"score": 8.8,
 					"duration": 6,
 					"interest": "low",
-					"rating": null,
+					"rating": 5,
 					"comments": null,
 					"added": "2026-06-24",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"earlier": [
+						{
+							"status": "finished",
+							"started": null,
+							"ended": "2022-05",
+							"rating": 5
+						}
+					]
 				}
 			]
 		},
@@ -395,10 +425,24 @@
 					"duration": 96,
 					"interest": "neutral",
 					"rating": 7,
-					"comments": null,
+					"comments": "De niño no lo entendí. Cada vez que lo leo es otro libro.",
 					"added": "2025-03-01",
-					"started": null,
-					"ended": "2009"
+					"started": "2025-12",
+					"ended": "2025-12-30",
+					"earlier": [
+						{
+							"status": "finished",
+							"started": null,
+							"ended": null,
+							"rating": 4
+						},
+						{
+							"status": "finished",
+							"started": null,
+							"ended": "2009",
+							"rating": 6
+						}
+					]
 				},
 				{
 					"title": "Rayuela",
@@ -493,15 +537,35 @@
 				},
 				{
 					"title": "El viaje de Chihiro",
-					"status": "completed",
+					"status": "finished",
 					"score": 8.6,
 					"duration": 125,
 					"interest": "high",
 					"rating": 7,
 					"comments": "La veo una vez al año.",
 					"added": "2025-04-12",
-					"started": null,
-					"ended": "2005"
+					"started": "2026-07-11",
+					"ended": "2026-07-11",
+					"earlier": [
+						{
+							"status": "finished",
+							"started": null,
+							"ended": "2005",
+							"rating": 7
+						},
+						{
+							"status": "finished",
+							"started": "2024-07-13",
+							"ended": "2024-07-13",
+							"rating": 7
+						},
+						{
+							"status": "finished",
+							"started": "2025-07-12",
+							"ended": "2025-07-12",
+							"rating": 7
+						}
+					]
 				},
 				{
 					"title": "Interstellar",
@@ -596,15 +660,23 @@
 			"entries": [
 				{
 					"title": "Breaking Bad",
-					"status": "finished",
+					"status": "active",
 					"score": 9.5,
 					"duration": 62,
 					"interest": "neutral",
 					"rating": 7,
 					"comments": null,
 					"added": "2026-02-01",
-					"started": "2017",
-					"ended": "2018"
+					"started": "2026-11-20",
+					"ended": null,
+					"earlier": [
+						{
+							"status": "finished",
+							"started": "2017",
+							"ended": "2018",
+							"rating": 7
+						}
+					]
 				},
 				{
 					"title": "Severance",

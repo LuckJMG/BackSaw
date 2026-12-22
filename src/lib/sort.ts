@@ -1,10 +1,11 @@
 import { type DbEntry, INTEREST_RANK, isEnded, STATUS_RANK } from "./db";
+import { shownStatus } from "./runs";
 
-export type SortKey = Exclude<keyof DbEntry, "id" | "comments">;
+export type SortKey = Exclude<keyof DbEntry, "id" | "comments" | "earlier">;
 export type Sort = { key: SortKey; desc: boolean };
 
 function sortValue(entry: DbEntry, key: SortKey): string | number | undefined {
-	if (key === "status") return STATUS_RANK[entry.status];
+	if (key === "status") return STATUS_RANK[shownStatus(entry)];
 	if (key === "interest")
 		return isEnded(entry.status) ? undefined : INTEREST_RANK[entry.interest];
 	return entry[key] ?? undefined;

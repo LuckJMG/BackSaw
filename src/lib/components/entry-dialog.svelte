@@ -67,6 +67,7 @@ async function submit() {
 			started: form.status === "active" ? today() : null,
 			// The entry can have ended long ago, so only the user knows the date.
 			ended: isEnded(form.status) ? form.ended : null,
+			earlier: [],
 		});
 		onAdded(entry);
 		if (bulk) {

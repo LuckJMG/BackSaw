@@ -5,6 +5,7 @@ import {
 	type EntryStatus,
 	isEnded,
 } from "./db";
+import { shownStatus } from "./runs";
 
 export type Choice<T> = { include: T[]; exclude: T[] };
 type Range<T> = { from: T | null; to: T | null };
@@ -69,8 +70,9 @@ function dateInRange(
 }
 
 export function matchesFilters(entry: DbEntry, filters: Filters): boolean {
+	const runs = [entry, ...entry.earlier];
 	return (
-		isChosen(entry.status, filters.status) &&
+		isChosen(shownStatus(entry), filters.status) &&
 		// The app does not show the interest of an ended entry.
 		(isEnded(entry.status)
 			? filters.interest.include.length === 0
@@ -79,7 +81,7 @@ export function matchesFilters(entry: DbEntry, filters: Filters): boolean {
 		numberInRange(entry.score, filters.score) &&
 		numberInRange(entry.duration, filters.duration) &&
 		dateInRange(entry.added, filters.added) &&
-		dateInRange(entry.started, filters.started) &&
-		dateInRange(entry.ended, filters.ended)
+		runs.some((run) => dateInRange(run.started, filters.started)) &&
+		runs.some((run) => dateInRange(run.ended, filters.ended))
 	);
 }

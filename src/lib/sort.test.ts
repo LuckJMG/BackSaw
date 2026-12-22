@@ -14,6 +14,7 @@ const entry = (over: Partial<DbEntry>): DbEntry => ({
 	added: null,
 	started: null,
 	ended: null,
+	earlier: [],
 	...over,
 });
 

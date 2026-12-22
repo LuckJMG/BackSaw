@@ -105,7 +105,8 @@ A review line has a maximum width of 36 em.
 Tabs next to the name of the backlog switch the view. The ranking and the statistics can become tabs later.
 
 - Up next: what to do now. Active entries come first, with their symbol and no position. Pending entries follow in priority order, with their position (1, 2, 3) before the title. The order is fixed.
-- History: what the user tried. Each row has the title, the first sentence of the review, the end date, and the rating. The last entry that ended goes first, and entries without an end date go last.
+- History: what the user tried. Each row has the title, the first sentence of the review, the end date, and the rating. The last entry that ended goes first, and entries without an end date go last. An entry that the user runs again stays here.
+- An ended entry shows the best result of its runs, because a dropped replay does not take away a completed one. `×2` after the title is the number of runs that ended.
 - All: every entry of the backlog, to explore. It has search, sorting by any column, and a filter for each field. The Filter button opens the filters above the list and shows how many fields filter it.
 
 ## An open entry
@@ -116,6 +117,8 @@ Tabs next to the name of the backlog switch the view. The ranking and the statis
 - The delete button is at the end of the entry, away from the buttons that only change the view.
 - The buttons of the panel stay in the same place when it expands or collapses.
 - When the list is narrow, it hides the score, the duration, the interest, and the dates in All. The open entry shows them.
+- A replay stays in the same entry, with one review that the user updates. "Start again" starts a new run, and "Cancel this run" goes back to the last one. With only one run, the panel does not mention runs.
+- The earlier runs go below the fields of the current run. Each row has the status, the dates, and the rating of that time. A click opens its fields.
 - Each edit saves on its own. A message with an Undo button appears for 8 seconds.
 - The user can expand the panel to the full main area for deep edits, such as the review.
 - A new entry uses a dialog, because it has only short values.

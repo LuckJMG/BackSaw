@@ -10,6 +10,8 @@ export const ENTRY_STATUSES = [
 
 export type EntryStatus = (typeof ENTRY_STATUSES)[number];
 
+export const RUN_STATUSES = ["dropped", "finished", "completed"] as const;
+
 export function isEnded(status: EntryStatus): boolean {
 	return status !== "pending" && status !== "active";
 }
@@ -52,6 +54,15 @@ export const INTEREST_MULTIPLIER: Record<EntryInterest, number> = {
 	low: 0.8,
 };
 
+// One time that the user went through an entry and ended it.
+export type Run = {
+	status: (typeof RUN_STATUSES)[number];
+	started: string | null;
+	ended: string | null;
+	// The rating of the entry when the next run started.
+	rating: EntryRating | null;
+};
+
 export type EntryInput = {
 	title: string;
 	rating: EntryRating | null;
@@ -64,6 +75,8 @@ export type EntryInput = {
 	added: string | null;
 	started: string | null;
 	ended: string | null;
+	// The runs before the current one, in no order. The other fields hold the current run.
+	earlier: Run[];
 };
 
 export type DbEntry = EntryInput & { id: number };

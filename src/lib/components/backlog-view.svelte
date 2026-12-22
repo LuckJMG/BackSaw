@@ -89,7 +89,7 @@ function save(id: number, change: Partial<EntryInput>) {
 	clearTimeout(undoTimer);
 	undoTimer = setTimeout(() => (undo = null), UNDO_MS);
 	const dates = change.status && datesAfter(current, change.status, today());
-	write({ ...current, ...change, ...dates });
+	write({ ...current, ...dates, ...change });
 }
 
 function revert() {
@@ -175,7 +175,7 @@ function revert() {
 		<p transition:fly={{ y: 80, opacity: 1, duration: duration(150) }} class="rounded-md bg-danger px-4 py-2 text-on-solid shadow-lg">{error}</p>
 	{:else if undo}
 		<p transition:fly={{ y: 80, opacity: 1, duration: duration(150) }} class="flex items-center gap-2 rounded-md bg-text py-1 pr-1 pl-4 text-on-solid shadow-lg">
-			<span class="capitalize">{undo.field}</span> saved
+			<span class="capitalize">{undo.field === "earlier" ? "runs" : undo.field}</span> saved
 			<button type="button" class="btn hover:bg-on-solid/15" onclick={revert}>
 				<UndoIcon />
 				Undo

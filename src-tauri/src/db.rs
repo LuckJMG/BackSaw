@@ -47,6 +47,15 @@ struct FileBacklog {
     entries: Vec<EntryInput>,
 }
 
+// One time that the user went through an entry and ended it.
+#[derive(Deserialize, Serialize)]
+pub struct Run {
+    pub status: String,
+    pub started: Option<String>,
+    pub ended: Option<String>,
+    pub rating: Option<i64>,
+}
+
 #[derive(Deserialize, Serialize)]
 pub struct EntryInput {
     pub title: String,
@@ -59,6 +68,9 @@ pub struct EntryInput {
     pub added: Option<String>,
     pub started: Option<String>,
     pub ended: Option<String>,
+    // The runs before the current one. An export from before this field has none.
+    #[serde(default)]
+    pub earlier: Vec<Run>,
 }
 
 impl EntryInput {
@@ -66,13 +78,19 @@ impl EntryInput {
         if self.title.trim().is_empty() {
             return Err("title is required".to_string());
         }
-        if let Some(r) = self.rating {
+        let ratings = self.earlier.iter().map(|run| run.rating);
+        for r in ratings.chain([self.rating]).flatten() {
             if !(1..=7).contains(&r) {
                 return Err(format!("invalid rating: {r}"));
             }
         }
         if !STATUSES.contains(&self.status.as_str()) {
             return Err(format!("invalid status: {}", self.status));
+        }
+        for run in &self.earlier {
+            if !ENDED_STATUSES.contains(&run.status.as_str()) {
+                return Err(format!("invalid status of an earlier run: {}", run.status));
+            }
         }
         if self.score <= 0.0 {
             return Err("score must be positive".to_string());
@@ -83,8 +101,10 @@ impl EntryInput {
         if !INTERESTS.contains(&self.interest.as_str()) {
             return Err(format!("invalid interest: {}", self.interest));
         }
+        let run_dates = self.earlier.iter().flat_map(|r| [&r.started, &r.ended]);
         for date in [&self.added, &self.started, &self.ended]
             .into_iter()
+            .chain(run_dates)
             .flatten()
         {
             if !is_date(date) {
@@ -121,6 +141,7 @@ fn is_date(s: &str) -> bool {
 }
 
 const STATUSES: &[&str] = &["pending", "active", "dropped", "finished", "completed"];
+const ENDED_STATUSES: &[&str] = &["dropped", "finished", "completed"];
 const INTERESTS: &[&str] = &["low", "neutral", "high"];
 
 // SQLite ignores the foreign_keys pragma inside a transaction, so keep it outside one.
@@ -144,13 +165,25 @@ CREATE TABLE IF NOT EXISTS entries (
     comments TEXT,
     added TEXT,
     started TEXT,
-    ended TEXT
+    ended TEXT,
+    -- JSON, because the app always reads and writes the runs with their entry.
+    earlier TEXT NOT NULL DEFAULT '[]'
 )";
 
-const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, comments, added, started, ended) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)";
+const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, comments, added, started, ended, earlier) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)";
 
 fn sql_err(e: rusqlite::Error) -> String {
     e.to_string()
+}
+
+fn runs_to_json(runs: &[Run]) -> Result<String, String> {
+    serde_json::to_string(runs).map_err(|e| e.to_string())
+}
+
+fn runs_from_json(json: &str) -> rusqlite::Result<Vec<Run>> {
+    serde_json::from_str(json).map_err(|e| {
+        rusqlite::Error::FromSqlConversionFailure(11, rusqlite::types::Type::Text, Box::new(e))
+    })
 }
 
 fn name_err(e: rusqlite::Error) -> String {
@@ -179,7 +212,8 @@ fn insert(conn: &Connection, backlog_id: i64, input: EntryInput) -> Result<Entry
             input.comments,
             input.added,
             input.started,
-            input.ended
+            input.ended,
+            runs_to_json(&input.earlier)?
         ],
     )
     .map_err(sql_err)?;
@@ -260,7 +294,7 @@ fn remove_backlog(conn: &Connection, id: i64) -> Result<(), String> {
 fn list(conn: &Connection, backlog_id: i64) -> Result<Vec<Entry>, String> {
     let mut stmt = conn
         .prepare(
-            "SELECT id, title, rating, status, score, duration, interest, comments, added, started, ended FROM entries WHERE backlog_id = ?1 ORDER BY id",
+            "SELECT id, title, rating, status, score, duration, interest, comments, added, started, ended, earlier FROM entries WHERE backlog_id = ?1 ORDER BY id",
         )
         .map_err(sql_err)?;
     let rows = stmt
@@ -278,6 +312,7 @@ fn list(conn: &Connection, backlog_id: i64) -> Result<Vec<Entry>, String> {
                     added: r.get(8)?,
                     started: r.get(9)?,
                     ended: r.get(10)?,
+                    earlier: runs_from_json(&r.get::<_, String>(11)?)?,
                 },
             })
         })
@@ -289,7 +324,7 @@ fn update(conn: &Connection, id: i64, input: EntryInput) -> Result<Entry, String
     input.verify()?;
     let rows = conn
         .execute(
-            "UPDATE entries SET title = ?2, rating = ?3, status = ?4, score = ?5, duration = ?6, interest = ?7, comments = ?8, added = ?9, started = ?10, ended = ?11 WHERE id = ?1",
+            "UPDATE entries SET title = ?2, rating = ?3, status = ?4, score = ?5, duration = ?6, interest = ?7, comments = ?8, added = ?9, started = ?10, ended = ?11, earlier = ?12 WHERE id = ?1",
             params![
                 id,
                 input.title,
@@ -301,7 +336,8 @@ fn update(conn: &Connection, id: i64, input: EntryInput) -> Result<Entry, String
                 input.comments,
                 input.added,
                 input.started,
-                input.ended
+                input.ended,
+                runs_to_json(&input.earlier)?
             ],
         )
         .map_err(sql_err)?;
@@ -438,6 +474,15 @@ mod tests {
         insert_backlog(c, named(name)).unwrap().id
     }
 
+    fn run() -> Run {
+        Run {
+            status: "finished".to_string(),
+            started: None,
+            ended: Some("2019".to_string()),
+            rating: Some(5),
+        }
+    }
+
     fn valid() -> EntryInput {
         EntryInput {
             title: "Hades".to_string(),
@@ -450,6 +495,7 @@ mod tests {
             added: Some("2024-03-15".to_string()),
             started: Some("2024-03".to_string()),
             ended: Some("2024".to_string()),
+            earlier: vec![run()],
         }
     }
 
@@ -485,6 +531,27 @@ mod tests {
                 interest: "bogus".into(),
                 ..valid()
             },
+            EntryInput {
+                earlier: vec![Run {
+                    status: "active".into(),
+                    ..run()
+                }],
+                ..valid()
+            },
+            EntryInput {
+                earlier: vec![Run {
+                    rating: Some(8),
+                    ..run()
+                }],
+                ..valid()
+            },
+            EntryInput {
+                earlier: vec![Run {
+                    ended: Some("2024-13".into()),
+                    ..run()
+                }],
+                ..valid()
+            },
         ];
         for input in invalid {
             assert!(input.verify().is_err());
@@ -518,11 +585,13 @@ mod tests {
     }
 
     #[test]
-    fn import_accepts_entries_without_dates() {
+    fn import_accepts_entries_without_dates_or_runs() {
         let mut c = conn();
         let json = r#"{"backlogs":[{"name":"A","unit":null,"entries":[{"title":"T","rating":null,"status":"finished","score":1,"duration":1,"interest":"low","comments":null}]}]}"#;
         let id = import(&mut c, json).unwrap()[0].id;
-        assert_eq!(list(&c, id).unwrap()[0].input.ended, None);
+        let entry = &list(&c, id).unwrap()[0].input;
+        assert_eq!(entry.ended, None);
+        assert!(entry.earlier.is_empty());
     }
 
     #[test]
@@ -536,6 +605,7 @@ mod tests {
         assert_eq!(listed[0].id, added.id);
         assert_eq!(listed[0].input.title, "Hades");
         assert_eq!(listed[0].input.rating, Some(7));
+        assert_eq!(listed[0].input.earlier[0].ended.as_deref(), Some("2019"));
         assert!(list(&c, books).unwrap().is_empty());
     }
 

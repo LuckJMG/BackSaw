@@ -9,6 +9,7 @@ import EntryFilters from "$lib/components/entry-filters.svelte";
 import InterestLabel from "$lib/components/interest-label.svelte";
 import Pagination from "$lib/components/pagination.svelte";
 import RatingChip from "$lib/components/rating-chip.svelte";
+import RunCount from "$lib/components/run-count.svelte";
 import StatusLabel from "$lib/components/status-label.svelte";
 import { formatDate } from "$lib/dates";
 import { type DbEntry, isEnded } from "$lib/db";
@@ -19,6 +20,7 @@ import {
 	NO_FILTERS,
 } from "$lib/filters";
 import { duration } from "$lib/motion";
+import { endedRuns, shownStatus } from "$lib/runs";
 import { nextSort, type Sort, type SortKey, sortEntries } from "$lib/sort";
 
 type Props = {
@@ -169,13 +171,14 @@ function setFilters(next: Filters) {
 						{#if column.key === "title"}
 							<button
 								type="button"
-								class="block w-full truncate text-left font-medium"
+								class="flex w-full gap-2 text-left font-medium"
 								aria-pressed={entry.id === selectedId}
 							>
-								{entry.title}
+								<span class="truncate">{entry.title}</span>
+								<RunCount count={endedRuns(entry).length} />
 							</button>
 						{:else if column.key === "status"}
-							<StatusLabel status={entry.status} />
+							<StatusLabel status={shownStatus(entry)} />
 						{:else if column.key === "score"}
 							<span class="text-muted tabular-nums">{entry.score}</span>
 						{:else if column.key === "duration"}

@@ -1,15 +1,19 @@
 <script lang="ts">
 import MaximizeIcon from "@lucide/svelte/icons/maximize-2";
 import MinimizeIcon from "@lucide/svelte/icons/minimize-2";
+import PlusIcon from "@lucide/svelte/icons/plus";
+import RepeatIcon from "@lucide/svelte/icons/repeat";
 import Trash2Icon from "@lucide/svelte/icons/trash-2";
 import XIcon from "@lucide/svelte/icons/x";
 import { onDestroy, untrack } from "svelte";
 import DateField from "$lib/components/date-field.svelte";
+import EarlierRuns from "$lib/components/earlier-runs.svelte";
 import InterestLabel from "$lib/components/interest-label.svelte";
 import OptionGroup from "$lib/components/option-group.svelte";
 import RatingBar from "$lib/components/rating-bar.svelte";
 import Select from "$lib/components/select.svelte";
 import StatusLabel from "$lib/components/status-label.svelte";
+import { today } from "$lib/dates";
 import {
 	type DbEntry,
 	ENTRY_INTERESTS,
@@ -17,6 +21,7 @@ import {
 	type EntryInput,
 	isEnded,
 } from "$lib/db";
+import { cancelRun, startAgain } from "$lib/runs";
 
 type Props = {
 	entry: DbEntry;
@@ -39,6 +44,8 @@ let {
 // When the panel closes, the props can already hold the next entry.
 const id = untrack(() => entry.id);
 const save = (change: Partial<EntryInput>) => onSave(id, change);
+
+let openRun = $state<number | null>(null);
 
 // Saves a field when the user leaves it. An invalid value shows the reason and stays unsaved.
 function saveField(
@@ -108,7 +115,7 @@ function onkeydown(e: KeyboardEvent) {
 			autocomplete="off"
 			onchange={(e) => saveField(e, (input) => ({ title: input.value.trim() }))}
 		/>
-		{#if entry.status !== "pending"}
+		{#if entry.status !== "pending" || entry.earlier.length > 0}
 			<RatingBar value={entry.rating} onChange={(rating) => save({ rating })} />
 		{/if}
 		<div class="grid grid-cols-2 gap-4">
@@ -165,6 +172,49 @@ function onkeydown(e: KeyboardEvent) {
 				{/snippet}
 			</OptionGroup>
 		{/if}
+		{#if entry.earlier.length > 0}
+			<EarlierRuns
+				runs={entry.earlier}
+				bind:open={openRun}
+				onChange={(earlier) => save({ earlier })}
+			/>
+		{/if}
+		<div class="flex flex-wrap gap-2">
+			{#if isEnded(entry.status)}
+				<button
+					type="button"
+					class="btn btn-outline"
+					onclick={() => save(startAgain(entry, today()))}
+				>
+					<RepeatIcon />
+					Start again
+				</button>
+			{:else if entry.earlier.length > 0}
+				<button
+					type="button"
+					class="btn btn-outline"
+					onclick={() => {
+						openRun = null;
+						save(cancelRun(entry) ?? {});
+					}}
+				>
+					<XIcon />
+					Cancel this run
+				</button>
+			{/if}
+			<button
+				type="button"
+				class="btn btn-ghost"
+				onclick={() => {
+					openRun = entry.earlier.length;
+					const run = { status: "finished", started: null, ended: null, rating: null } as const;
+					save({ earlier: [...entry.earlier, run] });
+				}}
+			>
+				<PlusIcon />
+				Add earlier run
+			</button>
+		</div>
 		<label class="flex flex-col gap-2 font-medium">
 			Comments
 			<textarea

@@ -19,6 +19,7 @@ const entry = (over: Partial<DbEntry>): DbEntry => ({
 	added: null,
 	started: null,
 	ended: null,
+	earlier: [],
 	...over,
 });
 
@@ -27,6 +28,21 @@ const not = <T>(...exclude: T[]) => ({ include: [], exclude });
 
 const matches = (over: Partial<DbEntry>, filters: Partial<Filters>) =>
 	matchesFilters(entry(over), { ...NO_FILTERS, ...filters });
+
+test("a date or a status can come from an earlier run", () => {
+	const over: Partial<DbEntry> = {
+		status: "dropped",
+		ended: "2024",
+		earlier: [
+			{ status: "completed", started: null, ended: "2019", rating: null },
+		],
+	};
+	expect(matches(over, { ended: { from: "2019", to: "2019" } })).toBe(true);
+	expect(matches(over, { ended: { from: "2024", to: null } })).toBe(true);
+	expect(matches(over, { ended: { from: "2020", to: "2023" } })).toBe(false);
+	expect(matches(over, { status: only("completed") })).toBe(true);
+	expect(matches(over, { status: only("dropped") })).toBe(false);
+});
 
 test("no filter matches everything, and each used field counts once", () => {
 	expect(matches({}, {})).toBe(true);

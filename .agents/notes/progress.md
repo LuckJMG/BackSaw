@@ -101,3 +101,10 @@
 - The user doubted that delete belongs at the top of the panel. The agent moved it to the end of the entry.
 - Decision (user, 2026-12-22): each backlog can have a symbol from a set in the style of the app, and the closed sidebar shows it. The first letter is the default. No "Add entry" symbol there, because the button is always visible at the top of the view.
 - Requirement (user, 2026-12-22): dialogs also animate when they close.
+
+## Runs
+- Decision (user, 2026-12-22): several runs live in the same entry, with one review. Reason: the user likes to update the review with each new experience. A user who wants to keep an old opinion can write sections in the review, so the app does not store old versions.
+- Decision (user, 2026-12-22): each earlier run keeps the rating that the entry had, so that the change of opinion is visible.
+- Decision (user, 2026-12-22): an ended entry shows the best result of its runs.
+- The user noted that the runs also show when an entry was finished and when it was completed, with no extra field.
+- Implemented (2026-12-22). Agent choices: a replay stays in History while it is active, the date and status filters look at the runs, and the user can add an earlier run by hand.

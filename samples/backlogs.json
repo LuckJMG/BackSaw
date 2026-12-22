@@ -99,7 +99,15 @@
 					"comments": "Corto, gracioso y sin nada de relleno.",
 					"added": "2025-01-10",
 					"started": "2013",
-					"ended": "2013"
+					"ended": "2013",
+					"earlier": [
+						{
+							"status": "finished",
+							"started": "2011",
+							"ended": "2011",
+							"rating": 6
+						}
+					]
 				},
 				{
 					"title": "Outer Wilds",
@@ -135,7 +143,15 @@
 					"comments": null,
 					"added": "2026-01-07",
 					"started": "2026-09",
-					"ended": null
+					"ended": null,
+					"earlier": [
+						{
+							"status": "dropped",
+							"started": "2023-08",
+							"ended": "2023-10",
+							"rating": 5
+						}
+					]
 				},
 				{
 					"title": "Hades",

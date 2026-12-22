@@ -19,21 +19,40 @@ const MARGIN = 8;
 const GAP = 4;
 let root: HTMLElement;
 
+// A panel or a dialog around this can still move when the user opens it.
+function isMoving(node: HTMLElement): boolean {
+	return document.getAnimations().some(({ effect }) => {
+		const target = (effect as KeyframeEffect | null)?.target;
+		return target && target !== node && target.contains(node);
+	});
+}
+
 // A fixed position keeps the content whole when a parent scrolls or clips.
-// The start position can differ from 0, because a parent can be its origin.
 function place(node: HTMLElement) {
-	const anchor = root.getBoundingClientRect();
-	const box = node.getBoundingClientRect();
-	const above = anchor.top - GAP - box.height;
-	const below = anchor.bottom + GAP;
-	const fits = below + box.height <= innerHeight - MARGIN;
-	const top = fits || above < MARGIN ? below : above;
-	const left = Math.max(
-		MARGIN,
-		Math.min(anchor.left, innerWidth - MARGIN - box.width),
-	);
-	node.style.top = `${top - box.top}px`;
-	node.style.left = `${left - box.left}px`;
+	let frame = 0;
+	function update() {
+		// The start position can differ from 0, because a parent can be its origin.
+		node.style.top = node.style.left = "0";
+		const anchor = root.getBoundingClientRect();
+		const box = node.getBoundingClientRect();
+		// The opening animation scales the box from its center.
+		const { offsetWidth: width, offsetHeight: height } = node;
+		const startTop = box.top + (box.height - height) / 2;
+		const startLeft = box.left + (box.width - width) / 2;
+		const above = anchor.top - GAP - height;
+		const below = anchor.bottom + GAP;
+		const fits = below + height <= innerHeight - MARGIN;
+		const top = fits || above < MARGIN ? below : above;
+		const left = Math.max(
+			MARGIN,
+			Math.min(anchor.left, innerWidth - MARGIN - width),
+		);
+		node.style.top = `${top - startTop}px`;
+		node.style.left = `${left - startLeft}px`;
+		if (isMoving(node)) frame = requestAnimationFrame(update);
+	}
+	update();
+	return () => cancelAnimationFrame(frame);
 }
 </script>
 

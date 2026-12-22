@@ -1,14 +1,20 @@
 use rusqlite::{params, Connection, ErrorCode};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
-use std::sync::Mutex;
+use std::sync::{Mutex, MutexGuard};
 use std::time::Duration;
 use tauri::{AppHandle, Manager, State};
 
 // Short, because the window does not respond while it waits.
 const BUSY_TIMEOUT: Duration = Duration::from_millis(500);
 
-pub struct Db(pub Mutex<Connection>);
+pub struct Db(Mutex<Connection>);
+
+impl Db {
+    fn lock(&self) -> Result<MutexGuard<'_, Connection>, String> {
+        self.0.lock().map_err(|e| e.to_string())
+    }
+}
 
 #[derive(Deserialize, Serialize)]
 pub struct Entry {
@@ -493,57 +499,57 @@ pub fn init_db(app: AppHandle) -> Result<(), String> {
 
 #[tauri::command]
 pub fn list_backlogs(db: State<'_, Db>) -> Result<Vec<Backlog>, String> {
-    list_all_backlogs(&*db.0.lock().map_err(|e| e.to_string())?)
+    list_all_backlogs(&*db.lock()?)
 }
 
 #[tauri::command]
 pub fn add_backlog(db: State<'_, Db>, input: BacklogInput) -> Result<Backlog, String> {
-    insert_backlog(&*db.0.lock().map_err(|e| e.to_string())?, input)
+    insert_backlog(&*db.lock()?, input)
 }
 
 #[tauri::command]
 pub fn update_backlog(db: State<'_, Db>, id: i64, input: BacklogInput) -> Result<Backlog, String> {
-    change_backlog(&*db.0.lock().map_err(|e| e.to_string())?, id, input)
+    change_backlog(&*db.lock()?, id, input)
 }
 
 #[tauri::command]
 pub fn reorder_backlogs(db: State<'_, Db>, ids: Vec<i64>) -> Result<(), String> {
-    order_backlogs(&mut *db.0.lock().map_err(|e| e.to_string())?, &ids)
+    order_backlogs(&mut *db.lock()?, &ids)
 }
 
 #[tauri::command]
 pub fn delete_backlog(db: State<'_, Db>, id: i64) -> Result<(), String> {
-    remove_backlog(&*db.0.lock().map_err(|e| e.to_string())?, id)
+    remove_backlog(&*db.lock()?, id)
 }
 
 #[tauri::command]
 pub fn list_entries(db: State<'_, Db>, backlog_id: i64) -> Result<Vec<Entry>, String> {
-    list(&*db.0.lock().map_err(|e| e.to_string())?, backlog_id)
+    list(&*db.lock()?, backlog_id)
 }
 
 #[tauri::command]
 pub fn add_entry(db: State<'_, Db>, backlog_id: i64, input: EntryInput) -> Result<Entry, String> {
-    insert(&*db.0.lock().map_err(|e| e.to_string())?, backlog_id, input)
+    insert(&*db.lock()?, backlog_id, input)
 }
 
 #[tauri::command]
 pub fn update_entries(db: State<'_, Db>, entries: Vec<Entry>) -> Result<(), String> {
-    update_many(&mut *db.0.lock().map_err(|e| e.to_string())?, entries)
+    update_many(&mut *db.lock()?, entries)
 }
 
 #[tauri::command]
 pub fn delete_entries(db: State<'_, Db>, ids: Vec<i64>) -> Result<(), String> {
-    remove_entries(&mut *db.0.lock().map_err(|e| e.to_string())?, &ids)
+    remove_entries(&mut *db.lock()?, &ids)
 }
 
 #[tauri::command]
 pub fn import_backlogs(db: State<'_, Db>, json: String) -> Result<Vec<Backlog>, String> {
-    import(&mut *db.0.lock().map_err(|e| e.to_string())?, &json)
+    import(&mut *db.lock()?, &json)
 }
 
 #[tauri::command]
 pub fn export_backlogs(db: State<'_, Db>, path: String) -> Result<(), String> {
-    let json = export(&*db.0.lock().map_err(|e| e.to_string())?)?;
+    let json = export(&*db.lock()?)?;
     write_export(Path::new(&path), &json)
 }
 

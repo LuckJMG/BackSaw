@@ -340,11 +340,14 @@ function setFilters(next: Filters) {
 					else picked = new Set(rows.map((entry) => entry.id));
 				}}
 			>
-				<Checkbox
-					checked={allChosen}
-					partial={chosen.length > 0 && !allChosen}
-					label="Select all {rows.length} entries"
-				/>
+				<!-- Without rows, a click would check it and select nothing. -->
+				{#if rows.length > 0}
+					<Checkbox
+						checked={allChosen}
+						partial={chosen.length > 0 && !allChosen}
+						label="Select all {rows.length} entries"
+					/>
+				{/if}
 			</th>
 			{#each COLUMNS as column (column.key)}
 				{const active = $derived(sort?.key === column.key ? sort : null)}

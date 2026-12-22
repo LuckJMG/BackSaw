@@ -692,6 +692,12 @@ mod tests {
     }
 
     #[test]
+    fn the_samples_have_the_current_format() {
+        let json = include_str!("../../samples/backlogs.json");
+        assert!(!import(&mut conn(), json).unwrap().is_empty());
+    }
+
+    #[test]
     fn list_returns_only_entries_of_the_backlog() {
         let c = conn();
         let games = add_backlog_named(&c, "Games");

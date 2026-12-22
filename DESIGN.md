@@ -113,7 +113,7 @@ Tabs next to the name of the backlog switch the view. The ranking and the statis
 
 - A selected entry opens in a panel at the right of the list. The panel is for a look and for quick edits. The list stays visible and keeps the entry selected.
 - A second click on the open entry closes the panel.
-- The panel slides over the list, and the list keeps its layout below. The expanded panel has a border and a shadow, so that its edge is clear while it moves.
+- When the panel opens or closes, the list changes its width at the same pace, so that it moves with the edge of the panel. The columns that do not fit fold at the same time. When the panel expands, it slides over the list. The expanded panel has a border and a shadow, so that its edge is clear while it moves.
 - The delete button is at the end of the entry, away from the buttons that only change the view.
 - The buttons of the panel stay in the same place when it expands or collapses.
 - When the list is narrow, it hides the score, the duration, the interest, and the dates in All. The open entry shows them.
@@ -126,7 +126,7 @@ Tabs next to the name of the backlog switch the view. The ranking and the statis
 ## Animation
 
 - An animation shows where a thing comes from or where it goes. Do not add one only for decoration.
-- Content stays solid and keeps its layout during an animation. Do not fade content over other content, and do not crush text. Only the backdrop of a dialog fades.
+- Content stays solid during an animation, and moves without jumps. Do not fade content over other content, and do not crush text. Only the backdrop of a dialog fades.
 - A dialog closes with the reverse of its opening. It has a border, so that its edge is clear while the backdrop fades. Its content does not change until it is closed.
 - The user selects the speed in Settings: off, slow, normal, or fast. If the system asks for less motion, the default is off.
 - In CSS, use the default transition time or multiply by `--motion`. In a Svelte transition, use `duration()` from `src/lib/motion.ts`.

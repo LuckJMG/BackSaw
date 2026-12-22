@@ -50,6 +50,29 @@ let undoTimer: ReturnType<typeof setTimeout> | undefined;
 
 const selected = $derived(entries?.find((e) => e.id === selectedId) ?? null);
 
+// The space for the list changes at once, so that its columns fold from the start.
+// The list itself then moves to its new width at the pace of the panel.
+const panelOpen = $derived(selected !== null);
+let space: HTMLElement;
+let main: HTMLElement;
+let spaceBefore = 0;
+$effect.pre(() => {
+	panelOpen;
+	spaceBefore = space?.offsetWidth ?? 0;
+});
+$effect(() => {
+	panelOpen;
+	const change = space.offsetWidth - spaceBefore;
+	if (!spaceBefore || !change) return;
+	// A second click can come before the first movement ends.
+	const current = Number.parseFloat(getComputedStyle(main).marginRight);
+	main.animate(
+		[{ marginRight: `${current + change}px` }, { marginRight: "0px" }],
+		// The default curve of `fly`.
+		{ duration: duration(200), easing: "cubic-bezier(0.33, 1, 0.67, 1)" },
+	);
+});
+
 onMount(async () => {
 	entries = await listEntries(backlog.id);
 });
@@ -100,9 +123,10 @@ function revert() {
 </script>
 
 <div class="relative min-w-0 flex-1 overflow-clip">
-<!-- The open entry slides over the list. The list keeps its layout, so that it never looks crushed. -->
+<div bind:this={space} class={["@container h-full", panelOpen && "lg:mr-88"]}>
 <main
-	class={["@container h-full overflow-y-auto px-8 py-4", selected && "lg:mr-88"]}
+	bind:this={main}
+	class="h-full overflow-x-hidden overflow-y-auto px-8 py-4"
 	inert={expanded && selected !== null}
 >
 	<header class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -146,6 +170,7 @@ function revert() {
 		{/if}
 	{/if}
 </main>
+</div>
 
 {#if selected}
 	<aside

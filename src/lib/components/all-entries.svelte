@@ -34,37 +34,41 @@ let { entries, unit, selectedId, onSelect }: Props = $props();
 
 const PER_PAGE = 20;
 
-// The columns with `hidden` do not fit next to the open entry.
+// The columns with `fold` do not fit next to the open entry.
 const COLUMNS: { key: SortKey; label: string; class: string }[] = [
-	{ key: "title", label: "Title", class: "w-full max-w-0 text-left" },
-	{ key: "status", label: "Status", class: "text-left" },
-	{ key: "score", label: "Score", class: "hidden text-right @2xl:table-cell" },
+	{ key: "title", label: "Title", class: "w-full max-w-0 px-2 text-left" },
+	{ key: "status", label: "Status", class: "px-2 text-left" },
+	{
+		key: "score",
+		label: "Score",
+		class: "fold text-right @2xl:unfold",
+	},
 	{
 		key: "duration",
 		label: "Duration",
-		class: "hidden text-right @2xl:table-cell",
+		class: "fold text-right @2xl:unfold",
 	},
 	{
 		key: "interest",
 		label: "Interest",
-		class: "hidden text-left @2xl:table-cell",
+		class: "fold text-left @2xl:unfold",
 	},
 	{
 		key: "added",
 		label: "Added",
-		class: "hidden text-right @3xl:table-cell",
+		class: "fold text-right @3xl:unfold",
 	},
 	{
 		key: "started",
 		label: "Started",
-		class: "hidden text-right @5xl:table-cell",
+		class: "fold text-right @5xl:unfold",
 	},
 	{
 		key: "ended",
 		label: "Ended",
-		class: "hidden text-right @3xl:table-cell",
+		class: "fold text-right @3xl:unfold",
 	},
-	{ key: "rating", label: "Rating", class: "text-center" },
+	{ key: "rating", label: "Rating", class: "px-2 text-center" },
 ];
 
 let query = $state("");
@@ -135,7 +139,7 @@ function setFilters(next: Filters) {
 			{#each COLUMNS as column (column.key)}
 				{const active = $derived(sort?.key === column.key ? sort : null)}
 				<th
-					class={["h-8 px-2", column.class]}
+					class={["h-8", column.class]}
 					aria-sort={active ? (active.desc ? "descending" : "ascending") : "none"}
 				>
 					<button
@@ -167,7 +171,7 @@ function setFilters(next: Filters) {
 				onclick={() => onSelect(entry.id)}
 			>
 				{#each COLUMNS as column (column.key)}
-					<td class={["px-2", column.class]}>
+					<td class={column.class}>
 						{#if column.key === "title"}
 							<button
 								type="button"

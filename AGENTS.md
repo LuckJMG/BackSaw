@@ -71,7 +71,7 @@ A debug build adds `.dev` to the identifier in `src-tauri/src/lib.rs`, so its da
 - The component of an action handles its keys, and `src/lib/shortcuts.ts` has the list that the app shows. Change both together.
 - The permission in `src-tauri/capabilities/default.json` also limits the links to `http` and `https`. A new kind of link needs a change there and in `addressOf` in `src/lib/markdown.ts`.
 - `src/lib/components/review-editor.svelte` uses CodeMirror, whose own styles are outside the layers of Tailwind. A Tailwind class for a property that CodeMirror sets needs `!`.
-- On Wayland, Tauri adds its own tall title bar. `src-tauri/src/lib.rs` removes it, so that the desktop draws the native one. The window starts hidden for this reason.
+- On Wayland, Tauri adds its own tall title bar. `src-tauri/src/lib.rs` removes it, so that the desktop draws the native one. The window starts hidden for this reason, and because it would show a white background before the page loads.
 - On Wayland, a window has no icon of its own. The desktop reads it from `backsaw.desktop`, because the app id is `backsaw`. `just dev` writes that file in `~/.local/share/applications`.
 - A native `<select>` and `<input type="date">` do not follow `DESIGN.md` in WebKitGTK. Use `select.svelte` and `date-field.svelte`.
 - `README.md` is still the Tauri template. It does not describe this project.

@@ -129,12 +129,13 @@ function revert() {
 }
 </script>
 
-<!-- The list keeps 24rem next to the panel. Without space for both, the panel covers it. -->
+<!-- The list keeps 24rem. Without space for both, the panel covers its end little by
+     little, because the list would jump if the panel started to cover it at once. -->
 <div
 	class="@container relative min-w-0 flex-1 overflow-clip"
 	style:--panel="clamp(22rem, {panelWidth}px, 100% - 24rem)"
 >
-<div bind:this={space} class={["@container h-full", panelOpen && "@3xl:mr-(--panel)"]}>
+<div bind:this={space} class={["@container h-full", panelOpen && "mr-[min(var(--panel),max(0px,100%-24rem))]"]}>
 <main
 	bind:this={main}
 	class="h-full overflow-x-hidden overflow-y-auto px-8 py-4"
@@ -198,7 +199,7 @@ function revert() {
 			// The time and the curve of the list, so that both edges move together.
 			!dragging &&
 				"transition-[width,background-color] duration-[calc(200ms*var(--motion))] ease-[cubic-bezier(0.33,1,0.67,1)]",
-			expanded ? "w-full border-l border-border bg-surface shadow-2xl" : "w-(--panel) bg-app @max-3xl:shadow-2xl",
+			expanded ? "w-full border-l border-border bg-surface shadow-2xl" : "w-(--panel) bg-app @max-[46rem]:shadow-2xl",
 		]}
 		transition:fly={{ x: "100%", opacity: 1, duration: duration(200) }}
 	>

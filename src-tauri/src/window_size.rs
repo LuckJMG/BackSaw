@@ -33,6 +33,10 @@ pub fn restore(window: &WebviewWindow) -> tauri::Result<()> {
 }
 
 pub fn save(window: &WebviewWindow) -> Result<(), Box<dyn std::error::Error>> {
+    // On Windows, a minimized window has a size of 0.
+    if window.is_minimized()? {
+        return Ok(());
+    }
     let maximized = window.is_maximized()?;
     let size = if maximized {
         read(window).and_then(|saved| saved.size)

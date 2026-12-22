@@ -4,6 +4,11 @@ use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let mut context = tauri::generate_context!();
+    if cfg!(debug_assertions) {
+        // The identifier names the data folder, so development never touches the real backlogs.
+        context.config_mut().identifier.push_str(".dev");
+    }
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
@@ -35,6 +40,6 @@ pub fn run() {
             db::import_backlogs,
             db::export_backlogs
         ])
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("error while running tauri application");
 }

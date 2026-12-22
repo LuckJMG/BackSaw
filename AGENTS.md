@@ -59,7 +59,9 @@ bun run test                   # TypeScript tests
 cd src-tauri && cargo test     # Rust tests
 ```
 
-If you run `just clean`, it deletes the local database with all entries. It works only on Linux.
+If you run `just clean`, it deletes the development database with all entries. It works only on Linux.
+
+A debug build adds `.dev` to the identifier in `src-tauri/src/lib.rs`, so its data is in `com.luckjmg.backsaw.dev`. The installed app uses `com.luckjmg.backsaw`. Never delete that folder.
 
 `samples/backlogs.json` has example backlogs for development. To load them, import the file in Settings. If you change the export format, change this file too.
 

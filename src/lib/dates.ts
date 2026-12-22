@@ -43,8 +43,11 @@ export function datesAfter(
 ): Pick<EntryInput, "started" | "ended"> {
 	// An entry that already ended without a date keeps it unknown.
 	const ended = entry.ended ?? (isEnded(entry.status) ? null : now);
+	// A start of today that goes back to pending was a mistake.
+	const isMistake = status === "pending" && entry.started === now;
+	const started = isMistake ? null : entry.started;
 	return {
-		started: entry.started ?? (status === "active" ? now : null),
+		started: started ?? (status === "active" ? now : null),
 		ended: isEnded(status) ? ended : null,
 	};
 }

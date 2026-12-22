@@ -44,6 +44,13 @@ test("a status change sets the dates that are empty", () => {
 	});
 });
 
+test("an entry that goes back to pending loses only a start of today", () => {
+	const active = { status: "active", started: NOW, ended: null } as const;
+	expect(datesAfter(active, "pending", NOW).started).toBeNull();
+	const old = { ...active, started: "2025-03" };
+	expect(datesAfter(old, "pending", NOW).started).toBe("2025-03");
+});
+
 test("a change between ended statuses does not invent a date", () => {
 	const unknown = { status: "finished", started: null, ended: null } as const;
 	expect(datesAfter(unknown, "completed", NOW).ended).toBeNull();

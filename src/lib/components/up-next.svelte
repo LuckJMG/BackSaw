@@ -1,9 +1,14 @@
 <script lang="ts">
+import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
+import PlayIcon from "@lucide/svelte/icons/play";
+import { tick } from "svelte";
 import { flip } from "svelte/animate";
 import EntryRow from "#lib/components/entry-row.svelte";
 import InterestLabel from "#lib/components/interest-label.svelte";
+import Menu from "#lib/components/menu.svelte";
 import StatusIcon from "#lib/components/status-icon.svelte";
-import type { DbEntry } from "#lib/db.ts";
+import StatusLabel from "#lib/components/status-label.svelte";
+import { type DbEntry, ENTRY_STATUSES, type EntryStatus } from "#lib/db.ts";
 import { duration } from "#lib/motion.ts";
 import { byPriority } from "#lib/priority.ts";
 
@@ -12,9 +17,10 @@ type Props = {
 	unit: string | null;
 	selectedId: number | null;
 	onSelect: (id: number) => void;
+	onStatus: (id: number, status: EntryStatus) => void;
 };
 
-let { entries, unit, selectedId, onSelect }: Props = $props();
+let { entries, unit, selectedId, onSelect, onStatus }: Props = $props();
 
 const active = $derived(
 	byPriority(entries.filter((e) => e.status === "active")),
@@ -22,6 +28,28 @@ const active = $derived(
 const pending = $derived(
 	byPriority(entries.filter((e) => e.status === "pending")),
 );
+const items = $derived([
+	...group("In progress", active),
+	...group("Up next", pending),
+]);
+// The row that changes its group passes over the others.
+let movedId = $state<number | null>(null);
+
+function group(title: string, list: DbEntry[]) {
+	if (list.length === 0) return [];
+	const rows = list.map((entry, i) => ({
+		key: entry.id,
+		entry,
+		position: entry.status === "pending" ? i + 1 : null,
+		last: i === list.length - 1,
+	}));
+	return [{ key: title, title }, ...rows];
+}
+
+function setStatus(id: number, status: EntryStatus) {
+	movedId = id;
+	onStatus(id, status);
+}
 </script>
 
 {#snippet row(entry: DbEntry, position: number | null)}
@@ -39,6 +67,43 @@ const pending = $derived(
 				{/if}
 			</span>
 		{/snippet}
+		<!-- It covers the end of the title, so that no space stays empty without the pointer. -->
+		<div
+			data-actions
+			class="absolute inset-y-0 right-42 flex items-center opacity-0 group-hover:opacity-100 has-focus-visible:opacity-100 has-aria-expanded:opacity-100"
+		>
+			{#if position}
+				<button
+					type="button"
+					class="btn btn-outline bg-surface"
+					aria-label="Start {entry.title}"
+					onclick={async (e) => {
+						const item = e.currentTarget.closest("li");
+						setStatus(entry.id, "active");
+						// This button goes away, and the keyboard must stay in the row.
+						await tick();
+						item?.querySelector<HTMLElement>("[aria-haspopup]")?.focus({ preventScroll: true });
+					}}
+				>
+					<PlayIcon />
+					Start
+				</button>
+			{:else}
+				<Menu
+					label="Status"
+					value={entry.status}
+					options={ENTRY_STATUSES}
+					onPick={(status) => setStatus(entry.id, status)}
+					triggerProps={{ class: "btn btn-outline bg-surface", "aria-label": `Status of ${entry.title}` }}
+				>
+					{#snippet render(status)}
+						<StatusLabel {status} />
+					{/snippet}
+					Status
+					<ChevronDownIcon />
+				</Menu>
+			{/if}
+		</div>
 		<span class="w-20 text-right text-muted tabular-nums">{entry.duration} {unit}</span>
 		<span class="w-14">
 			{#if entry.interest !== "neutral"}
@@ -48,22 +113,25 @@ const pending = $derived(
 	</EntryRow>
 {/snippet}
 
-{#if active.length > 0}
-	<h2 class="mb-1 text-xs font-medium text-muted">In progress</h2>
-	<ul class="-mx-2 mb-6 divide-y divide-line">
-		{#each active as entry (entry.id)}
-			<li animate:flip={{ duration: duration(200) }}>{@render row(entry, null)}</li>
+{#if items.length > 0}
+	<!-- One list, so that a row moves from one group to the other. -->
+	<ul class="-mx-2">
+		{#each items as item (item.key)}
+			<li
+				animate:flip={{ duration: duration(200) }}
+				class={"title" in item
+					? "px-2 pt-6 pb-1 first:pt-0"
+					: ["group", !item.last && "border-b border-line", item.key === movedId && "relative z-10"]}
+			>
+				{#if "title" in item}
+					<h2 class="text-xs font-medium text-muted">{item.title}</h2>
+				{:else}
+					{@render row(item.entry, item.position)}
+				{/if}
+			</li>
 		{/each}
 	</ul>
-{/if}
-{#if pending.length > 0}
-	<h2 class="mb-1 text-xs font-medium text-muted">Up next</h2>
-	<ol class="-mx-2 divide-y divide-line">
-		{#each pending as entry, i (entry.id)}
-			<li animate:flip={{ duration: duration(200) }}>{@render row(entry, i + 1)}</li>
-		{/each}
-	</ol>
-{:else if active.length === 0}
+{:else}
 	<p class="py-16 text-center text-muted">
 		Nothing is waiting. Add an entry to see what to start next.
 	</p>

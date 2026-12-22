@@ -182,7 +182,13 @@ function revert() {
 
 	{#if entries}
 		{#if view === "Up next"}
-			<UpNext {entries} unit={backlog.unit} {selectedId} onSelect={select} />
+			<UpNext
+				{entries}
+				unit={backlog.unit}
+				{selectedId}
+				onSelect={select}
+				onStatus={(id, status) => save(id, { status })}
+			/>
 		{:else if view === "History"}
 			<History {entries} {selectedId} onSelect={select} />
 		{:else}

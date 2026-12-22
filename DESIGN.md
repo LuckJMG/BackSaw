@@ -115,7 +115,7 @@ A review is Markdown, and the user edits the formatted text directly. The marks,
 
 Tabs next to the name of the backlog switch the view. When the list is narrow, "Add entry" shows only its symbol, so that the header stays in one line. The ranking and the statistics can become tabs later.
 
-- Up next: what to do now. Active entries come first, with their symbol and no position. Pending entries follow in priority order, with their position (1, 2, 3) before the title. The order is fixed.
+- Up next: what to do now. Active entries come first, with their symbol and no position. Pending entries follow in priority order, with their position (1, 2, 3) before the title. The order is fixed. A row under the pointer shows a button before the duration: "Start" in a pending entry, and a menu with the statuses in an active one. The row then moves to its new group. The rows do not drag, because the user would expect to change the order.
 - History: what the user tried. Each row has the title, the first sentence of the review, the end date, and the rating. The last entry that ended goes first, and entries without an end date go last. An entry that the user runs again stays here.
 - An ended entry shows the best result of its runs, because a dropped replay does not take away a completed one. `×2` after the title is the number of runs that ended.
 - All: every entry of the backlog, to explore. It has search, sorting by any column, and a filter for each field. The Filter button opens the filters above the list and shows how many fields filter it.

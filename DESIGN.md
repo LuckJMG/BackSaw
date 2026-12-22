@@ -68,7 +68,7 @@ In an open entry, the rating is a bar of seven steps with the word. The filled s
 
 ## Text
 
-The app includes its own font, so that it looks the same on each operating system. The font is Noto Sans.
+The app includes its own font, so that it looks the same on each operating system. The font is Noto Sans. Scripts that it does not include, such as Japanese, use the fonts of the system, so that the app stays light.
 
 | Use | Size | Weight |
 |---|---|---|

@@ -65,7 +65,8 @@ function change() {
 		<Calendar
 			{value}
 			onPick={(date) => {
-				open = false;
+				// A year or a month can be the final answer, or a step to the day.
+				if (date.length === 10) open = false;
 				input.value = date;
 				input.setCustomValidity("");
 				onChange(date);

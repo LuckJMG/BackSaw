@@ -22,6 +22,9 @@ const entry = (over: Partial<DbEntry>): DbEntry => ({
 	...over,
 });
 
+const only = <T>(...include: T[]) => ({ include, exclude: [] });
+const not = <T>(...exclude: T[]) => ({ include: [], exclude });
+
 const matches = (over: Partial<DbEntry>, filters: Partial<Filters>) =>
 	matchesFilters(entry(over), { ...NO_FILTERS, ...filters });
 
@@ -31,18 +34,30 @@ test("no filter matches everything, and each used field counts once", () => {
 	expect(
 		countFilters({
 			...NO_FILTERS,
-			status: ["pending", "active"],
+			status: only("pending", "active"),
 			score: { from: 1, to: 9 },
 		}),
 	).toBe(2);
 });
 
 test("lists match any of their values, and fields combine", () => {
-	expect(matches({}, { status: ["active", "pending"] })).toBe(true);
-	expect(matches({}, { status: ["pending"], interest: ["low"] })).toBe(false);
-	expect(matches({}, { rating: [null] })).toBe(true);
-	expect(matches({ rating: 7 }, { rating: [null, 6] })).toBe(false);
-	expect(matches({ status: "finished" }, { interest: ["high"] })).toBe(false);
+	expect(matches({}, { status: only("active", "pending") })).toBe(true);
+	expect(matches({}, { status: only("pending"), interest: only("low") })).toBe(
+		false,
+	);
+	expect(matches({}, { rating: only(null) })).toBe(true);
+	expect(matches({ rating: 7 }, { rating: only(null, 6) })).toBe(false);
+	expect(matches({ status: "finished" }, { interest: only("high") })).toBe(
+		false,
+	);
+});
+
+test("an excluded value removes only its entries", () => {
+	expect(matches({}, { status: not("active") })).toBe(true);
+	expect(matches({}, { status: not("active", "pending") })).toBe(false);
+	expect(matches({}, { rating: not(null) })).toBe(false);
+	expect(matches({ status: "finished" }, { interest: not("high") })).toBe(true);
+	expect(countFilters({ ...NO_FILTERS, rating: not(null) })).toBe(1);
 });
 
 test("number ranges include their ends", () => {

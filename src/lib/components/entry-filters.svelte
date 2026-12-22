@@ -1,4 +1,5 @@
 <script lang="ts">
+import BanIcon from "@lucide/svelte/icons/ban";
 import type { Snippet } from "svelte";
 import DateField from "$lib/components/date-field.svelte";
 import InterestLabel from "$lib/components/interest-label.svelte";
@@ -12,7 +13,7 @@ import {
 	type EntryStatus,
 	RATING_VALUES,
 } from "$lib/db";
-import type { Filters } from "$lib/filters";
+import type { Choice, Filters } from "$lib/filters";
 
 type Props = {
 	filters: Filters;
@@ -33,54 +34,68 @@ const DATES = [
 	{ key: "added", label: "Added" },
 ] as const;
 
-function toggle<T>(list: T[], item: T): T[] {
-	return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
+// Each click goes to the next state: include, exclude, then no filter.
+function next<T>({ include, exclude }: Choice<T>, item: T): Choice<T> {
+	const without = (list: T[]) => list.filter((x) => x !== item);
+	if (include.includes(item))
+		return { include: without(include), exclude: [...exclude, item] };
+	if (exclude.includes(item)) return { include, exclude: without(exclude) };
+	return { include: [...include, item], exclude };
 }
 </script>
 
 {#snippet status(value: EntryStatus)}<StatusLabel status={value} />{/snippet}
 {#snippet interest(value: EntryInterest)}<InterestLabel interest={value} />{/snippet}
 {#snippet rating(value: EntryRating | null)}
-	{#if value}<RatingChip rating={value} />{:else}Not rated{/if}
+	{#if value}<RatingChip rating={value} />{:else}
+		<BanIcon class="size-4" aria-label="Not rated" role="img" />
+	{/if}
 {/snippet}
 
-{#snippet checks<T>(
+{#snippet choices<T>(
 	label: string,
 	options: readonly T[],
-	checked: T[],
+	choice: Choice<T>,
 	render: Snippet<[T]>,
-	onToggle: (next: T[]) => void,
+	onChoose: (choice: Choice<T>) => void,
 )}
 	<div class="flex gap-2" role="group" aria-label={label}>
 		<span class="w-24 shrink-0 py-1.5 text-muted" aria-hidden="true">{label}</span>
 		<div class="flex flex-wrap gap-1">
 			{#each options as option (option)}
-				<label>
-					<input
-						type="checkbox"
-						class="peer sr-only"
-						checked={checked.includes(option)}
-						onchange={() => onToggle(toggle(checked, option))}
-					/>
-					<span
-						class="flex h-8 items-center rounded-md border border-transparent px-2 outline-offset-2 outline-text peer-checked:border-border peer-checked:bg-selected peer-focus-visible:outline-2 hover:bg-hover"
-					>
-						{@render render(option)}
-					</span>
-				</label>
+				{@const included = choice.include.includes(option)}
+				{@const excluded = choice.exclude.includes(option)}
+				<button
+					type="button"
+					class={[
+						"relative flex h-8 items-center rounded-md border px-2 hover:bg-hover",
+						included || excluded ? "border-border" : "border-transparent",
+						included && "bg-selected",
+						// The line also crosses an option that has no text.
+						excluded &&
+							"after:absolute after:inset-x-1 after:top-1/2 after:h-px after:bg-text",
+					]}
+					title={included ? "Click to exclude" : excluded ? "Click to clear" : "Click to include"}
+					onclick={() => onChoose(next(choice, option))}
+				>
+					<span class={excluded ? "opacity-70" : undefined}>{@render render(option)}</span>
+					{#if included || excluded}
+						<span class="sr-only">{included ? "included" : "excluded"}</span>
+					{/if}
+				</button>
 			{/each}
 		</div>
 	</div>
 {/snippet}
 
 <div class="mb-4 flex flex-col gap-2 rounded-md border border-border p-4">
-	{@render checks("Status", ENTRY_STATUSES, filters.status, status, (status) =>
+	{@render choices("Status", ENTRY_STATUSES, filters.status, status, (status) =>
 		onChange({ ...filters, status }),
 	)}
-	{@render checks("Interest", ENTRY_INTERESTS, filters.interest, interest, (interest) =>
+	{@render choices("Interest", ENTRY_INTERESTS, filters.interest, interest, (interest) =>
 		onChange({ ...filters, interest }),
 	)}
-	{@render checks("Rating", RATINGS, filters.rating, rating, (rating) =>
+	{@render choices("Rating", RATINGS, filters.rating, rating, (rating) =>
 		onChange({ ...filters, rating }),
 	)}
 	<div class="grid gap-x-8 gap-y-2 @2xl:grid-cols-2">

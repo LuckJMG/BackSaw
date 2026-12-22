@@ -6,14 +6,15 @@ import {
 	isEnded,
 } from "./db";
 
+export type Choice<T> = { include: T[]; exclude: T[] };
 type Range<T> = { from: T | null; to: T | null };
 
-// An empty list or an empty range does not filter.
+// An empty choice or an empty range does not filter.
 export type Filters = {
-	status: EntryStatus[];
-	interest: EntryInterest[];
+	status: Choice<EntryStatus>;
+	interest: Choice<EntryInterest>;
 	// Null is an entry without a rating.
-	rating: (EntryRating | null)[];
+	rating: Choice<EntryRating | null>;
 	score: Range<number>;
 	duration: Range<number>;
 	added: Range<string>;
@@ -22,9 +23,9 @@ export type Filters = {
 };
 
 export const NO_FILTERS: Filters = {
-	status: [],
-	interest: [],
-	rating: [],
+	status: { include: [], exclude: [] },
+	interest: { include: [], exclude: [] },
+	rating: { include: [], exclude: [] },
 	score: { from: null, to: null },
 	duration: { from: null, to: null },
 	added: { from: null, to: null },
@@ -33,13 +34,20 @@ export const NO_FILTERS: Filters = {
 };
 
 function isActive(filter: Filters[keyof Filters]): boolean {
-	return Array.isArray(filter)
-		? filter.length > 0
+	return "include" in filter
+		? filter.include.length > 0 || filter.exclude.length > 0
 		: filter.from !== null || filter.to !== null;
 }
 
 export function countFilters(filters: Filters): number {
 	return Object.values(filters).filter(isActive).length;
+}
+
+function isChosen<T>(value: T, { include, exclude }: Choice<T>): boolean {
+	return (
+		(include.length === 0 || include.includes(value)) &&
+		!exclude.includes(value)
+	);
 }
 
 function numberInRange(value: number, { from, to }: Range<number>): boolean {
@@ -61,13 +69,13 @@ function dateInRange(
 }
 
 export function matchesFilters(entry: DbEntry, filters: Filters): boolean {
-	const { status, interest, rating } = filters;
 	return (
-		(status.length === 0 || status.includes(entry.status)) &&
+		isChosen(entry.status, filters.status) &&
 		// The app does not show the interest of an ended entry.
-		(interest.length === 0 ||
-			(!isEnded(entry.status) && interest.includes(entry.interest))) &&
-		(rating.length === 0 || rating.includes(entry.rating)) &&
+		(isEnded(entry.status)
+			? filters.interest.include.length === 0
+			: isChosen(entry.interest, filters.interest)) &&
+		isChosen(entry.rating, filters.rating) &&
 		numberInRange(entry.score, filters.score) &&
 		numberInRange(entry.duration, filters.duration) &&
 		dateInRange(entry.added, filters.added) &&

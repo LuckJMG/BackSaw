@@ -129,7 +129,7 @@ function revert() {
 	class="h-full overflow-x-hidden overflow-y-auto px-8 py-4"
 	inert={expanded && selected !== null}
 >
-	<header class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+	<header class="mb-4 flex items-center gap-4">
 		<div class="flex min-w-0 items-center gap-1">
 			<h1 class="truncate text-lg font-semibold">{backlog.name}</h1>
 			<button
@@ -142,7 +142,7 @@ function revert() {
 				<PencilIcon />
 			</button>
 		</div>
-		<div class="flex gap-0.5 rounded-md bg-selected p-0.5" role="group" aria-label="View">
+		<div class="flex shrink-0 gap-0.5 rounded-md bg-selected p-0.5" role="group" aria-label="View">
 			{#each VIEWS as name (name)}
 				<button
 					type="button"
@@ -154,9 +154,16 @@ function revert() {
 				</button>
 			{/each}
 		</div>
-		<button type="button" class="btn btn-primary ml-auto" onclick={() => (addOpen = true)}>
+		<button
+			type="button"
+			class="btn btn-primary ml-auto px-2 @lg:px-3"
+			aria-label="Add entry"
+			title="Add entry"
+			onclick={() => (addOpen = true)}
+		>
 			<PlusIcon />
-			Add entry
+			<!-- The negative margin takes away the gap while the text is folded. -->
+			<span class="fold -ml-1.5 @lg:unfold @lg:ml-0 @lg:px-0"><span>Add entry</span></span>
 		</button>
 	</header>
 

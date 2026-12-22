@@ -132,7 +132,7 @@
 	@apply h-8 w-full min-w-0 rounded-md border border-border bg-surface px-2.5 text-sm placeholder:text-muted disabled:bg-transparent;
 }
 
-/* A table column that changes its width, because the other columns would jump if it
+/* A column or a text that changes its width, because the rest would jump if it
    disappeared at once. Its content leaves first and comes back last, so that the
    cut text does not stand out, and it fades, because it would come out of nowhere. */
 @utility fold {

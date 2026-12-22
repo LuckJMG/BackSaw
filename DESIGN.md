@@ -102,7 +102,7 @@ A review line has a maximum width of 36 em.
 
 ## Views of a backlog
 
-Tabs next to the name of the backlog switch the view. The ranking and the statistics can become tabs later.
+Tabs next to the name of the backlog switch the view. When the list is narrow, "Add entry" shows only its symbol, so that the header stays in one line. The ranking and the statistics can become tabs later.
 
 - Up next: what to do now. Active entries come first, with their symbol and no position. Pending entries follow in priority order, with their position (1, 2, 3) before the title. The order is fixed.
 - History: what the user tried. Each row has the title, the first sentence of the review, the end date, and the rating. The last entry that ended goes first, and entries without an end date go last. An entry that the user runs again stays here.

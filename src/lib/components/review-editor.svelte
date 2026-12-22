@@ -20,6 +20,10 @@ const id = $props.id();
 const fromOutside = Annotation.define<boolean>();
 let parent: HTMLElement;
 let view: EditorView | undefined;
+// While the user holds Ctrl or Cmd, a click opens a link.
+let linkKeyHeld = $state(false);
+
+const isLinkKey = (e: KeyboardEvent) => e.key === "Control" || e.key === "Meta";
 
 const theme = EditorView.theme({
 	"&": { flex: "1", minWidth: "0" },
@@ -102,12 +106,23 @@ $effect(() => {
 });
 </script>
 
+<svelte:window
+	onkeydown={(e) => {
+		if (isLinkKey(e)) linkKeyHeld = true;
+	}}
+	onkeyup={(e) => {
+		if (isLinkKey(e)) linkKeyHeld = false;
+	}}
+	onblur={() => (linkKeyHeld = false)}
+/>
+
 <div class="flex flex-col gap-2">
 	<span {id} class="font-medium">Review</span>
 	<div
 		bind:this={parent}
 		class={[
 			"field flex h-auto cursor-text py-2 outline-offset-2 outline-text has-focus-visible:outline-2",
+			linkKeyHeld && "**:data-address:cursor-pointer",
 			className,
 		]}
 	></div>

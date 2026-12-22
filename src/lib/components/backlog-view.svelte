@@ -76,8 +76,7 @@ let deleteOpen = $state(false);
 let deleteEntryOpen = $state(false);
 let entriesToDelete = $state.raw<DbEntry[]>([]);
 let loadError = $state<string | null>(null);
-let error = $state<string | null>(null);
-let canRetry = $state(false);
+let error = $state<{ text: string; canRetry: boolean } | null>(null);
 // Fields that lost their value. It is apart from `error`, which goes away after a save.
 let invalid = $state<string | null>(null);
 // The entries before the last change, and the field that changed.
@@ -179,8 +178,7 @@ async function flush(): Promise<boolean> {
 	}
 	if (destroyed) onLost(backlogId, reason);
 	// The list keeps the change, so that the user does not lose the text.
-	error = `The change was not saved. ${reason}`;
-	canRetry = true;
+	error = { text: `The change was not saved. ${reason}`, canRetry: true };
 	undo = null;
 	return false;
 }
@@ -435,13 +433,13 @@ function onkeydown(e: KeyboardEvent) {
 
 <ErrorMessage
 	bind:message={
-		() => error ?? invalid,
+		() => error?.text ?? invalid,
 		() => {
 			if (error) error = null;
 			else invalid = null;
 		}
 	}
-	onRetry={error && canRetry
+	onRetry={error?.canRetry
 		? () => {
 				error = null;
 				flush();
@@ -470,8 +468,7 @@ function onkeydown(e: KeyboardEvent) {
 		try {
 			await deleteEntries(ids);
 		} catch (e) {
-			error = `Nothing was deleted. ${e}`;
-			canRetry = false;
+			error = { text: `Nothing was deleted. ${e}`, canRetry: false };
 			return;
 		}
 		const rows = [...main.querySelectorAll<HTMLElement>("[data-entry]")];

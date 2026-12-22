@@ -76,8 +76,10 @@ function saveReview() {
 onDestroy(saveReview);
 
 function onkeydown(e: KeyboardEvent) {
-	const rating = RATING_VALUES.find((value) => String(value) === shortcut(e));
-	if (rating && hasRating) save({ rating });
+	const pressed = shortcut(e);
+	const rating = RATING_VALUES.find((value) => String(value) === pressed);
+	if (hasRating && (rating || pressed === "0"))
+		save({ rating: rating ?? null });
 	if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
 	e.preventDefault();
 	// A blur saves the field that the user edits.

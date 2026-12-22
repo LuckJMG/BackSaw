@@ -191,7 +191,7 @@ The app follows the theme of the system by default. The user can select system, 
 
 - A shortcut is only for an action that the user does often. Settings shows the list, and the tooltip of a button shows its keys.
 - A key without Ctrl does nothing to an entry while the user writes in a field. A single letter is never a shortcut, because it is easy to press by mistake.
-- The number keys rate the open entry, only if it shows its rating.
+- The keys 1 to 7 rate the open entry, and 0 removes the rating, only if it shows its rating.
 - Delete always asks first. If entries are selected in All, it deletes them and not the open one.
 
 ## Buttons

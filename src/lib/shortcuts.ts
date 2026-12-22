@@ -11,6 +11,7 @@ export const SHORTCUTS: [action: string, keys: string][] = [
 	["Undo the last change", `${MOD}+Z`],
 	["Open the entry above or below", "↑ ↓"],
 	["Rate the open entry", "1 to 7"],
+	["Remove the rating", "0"],
 	["Delete the open or selected entries", "Delete"],
 	["Close the entry, or clear the selection", "Escape"],
 	["Bold or italic in a review", `${MOD}+B, I`],

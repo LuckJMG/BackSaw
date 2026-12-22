@@ -35,7 +35,7 @@ const color = $derived(
 <fieldset class="flex h-8 items-center gap-2">
 	<legend class="sr-only">Rating</legend>
 	<div class="flex items-center" onpointerleave={() => (hovered = undefined)} role="presentation">
-		<label class="mr-2" title="Not rated" onpointerenter={() => (hovered = null)}>
+		<label class="mr-2" title="Not rated (0)" onpointerenter={() => (hovered = null)}>
 			{@render option(null, "Not rated")}
 			<span
 				class="flex size-6 items-center justify-center rounded-md border border-transparent text-muted outline-offset-2 outline-text peer-checked:border-border peer-checked:bg-selected peer-checked:text-text peer-focus-visible:outline-2 hover:text-text"

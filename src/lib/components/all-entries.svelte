@@ -1,6 +1,7 @@
 <script lang="ts">
 import ArrowDownIcon from "@lucide/svelte/icons/arrow-down";
 import ArrowUpIcon from "@lucide/svelte/icons/arrow-up";
+import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
 import ListFilterIcon from "@lucide/svelte/icons/list-filter";
 import SearchIcon from "@lucide/svelte/icons/search";
 import InterestLabel from "$lib/components/interest-label.svelte";
@@ -78,7 +79,7 @@ const shownPage = $derived(Math.min(page, lastPage));
 	<div class="relative">
 		<ListFilterIcon class="pointer-events-none absolute top-2 left-2.5 size-4 text-muted" />
 		<select
-			class="field w-40 pl-8 capitalize"
+			class="field w-40 appearance-none px-8 capitalize"
 			aria-label="Filter by status"
 			bind:value={status}
 			onchange={() => (page = 1)}
@@ -88,6 +89,7 @@ const shownPage = $derived(Math.min(page, lastPage));
 				<option value={option}>{option}</option>
 			{/each}
 		</select>
+		<ChevronDownIcon class="pointer-events-none absolute top-2 right-2.5 size-4 text-muted" />
 	</div>
 </div>
 

@@ -1,5 +1,6 @@
 <script lang="ts">
 import ArrowLeftIcon from "@lucide/svelte/icons/arrow-left";
+import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
 import MaximizeIcon from "@lucide/svelte/icons/maximize-2";
 import MinimizeIcon from "@lucide/svelte/icons/minimize-2";
 import Trash2Icon from "@lucide/svelte/icons/trash-2";
@@ -146,7 +147,7 @@ function onkeydown(e: KeyboardEvent) {
 						<StatusIcon status={entry.status} />
 					</span>
 					<select
-						class="field pl-8 font-normal capitalize"
+						class="field appearance-none px-8 font-normal capitalize"
 						value={entry.status}
 						onchange={(e) => save({ status: e.currentTarget.value as EntryStatus })}
 					>
@@ -154,6 +155,7 @@ function onkeydown(e: KeyboardEvent) {
 							<option value={status}>{status}</option>
 						{/each}
 					</select>
+					<ChevronDownIcon class="pointer-events-none absolute top-2 right-2.5 size-4 text-muted" />
 				</span>
 			</label>
 			<label class="flex flex-col gap-2 font-medium">

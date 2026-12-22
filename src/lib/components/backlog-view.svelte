@@ -53,8 +53,10 @@ onMount(async () => {
 });
 onDestroy(() => clearTimeout(undoTimer));
 
+// A second click on the open entry closes it.
 function select(id: number) {
-	selectedId = id;
+	if (id === selectedId) close();
+	else selectedId = id;
 }
 
 function close() {

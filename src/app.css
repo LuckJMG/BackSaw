@@ -124,6 +124,11 @@
 	body {
 		@apply bg-surface text-sm text-text;
 	}
+	/* The user expects the pointer of a web page on each control. */
+	button,
+	label:has(input:is([type="radio"], [type="checkbox"])) {
+		cursor: pointer;
+	}
 	:focus-visible {
 		@apply outline-2 outline-offset-2 outline-text;
 	}

@@ -83,7 +83,7 @@ async function submit() {
 }
 </script>
 
-<Modal bind:open aria-labelledby="{id}-heading">
+<Modal bind:open wide aria-labelledby="{id}-heading">
 	<h2 id="{id}-heading" class="text-lg leading-none font-semibold">New entry</h2>
 	<form
 		class="flex flex-col gap-4"
@@ -140,9 +140,6 @@ async function submit() {
 			</label>
 			{#if isEnded(form.status)}
 				<DateField label="Ended" value={form.ended} onChange={(ended) => (form.ended = ended)} />
-				<p class="self-end pb-1.5 text-xs text-muted">
-					The year is enough. If you do not remember it, leave it empty.
-				</p>
 			{/if}
 		</div>
 		{#if bulk}

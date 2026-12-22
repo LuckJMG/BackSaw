@@ -1,6 +1,5 @@
 <script lang="ts">
 import ArrowLeftIcon from "@lucide/svelte/icons/arrow-left";
-import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
 import MaximizeIcon from "@lucide/svelte/icons/maximize-2";
 import MinimizeIcon from "@lucide/svelte/icons/minimize-2";
 import Trash2Icon from "@lucide/svelte/icons/trash-2";
@@ -10,13 +9,13 @@ import DateField from "$lib/components/date-field.svelte";
 import InterestLabel from "$lib/components/interest-label.svelte";
 import OptionGroup from "$lib/components/option-group.svelte";
 import RatingBar from "$lib/components/rating-bar.svelte";
-import StatusIcon from "$lib/components/status-icon.svelte";
+import Select from "$lib/components/select.svelte";
+import StatusLabel from "$lib/components/status-label.svelte";
 import {
 	type DbEntry,
 	ENTRY_INTERESTS,
 	ENTRY_STATUSES,
 	type EntryInput,
-	type EntryStatus,
 	isEnded,
 } from "$lib/db";
 
@@ -140,25 +139,18 @@ function onkeydown(e: KeyboardEvent) {
 		{#if entry.status !== "pending"}
 			<RatingBar value={entry.rating} onChange={(rating) => save({ rating })} />
 		{/if}
-		<div class={["grid gap-4", expanded ? "grid-cols-3" : "grid-cols-2"]}>
-			<label class={["flex flex-col gap-2 font-medium", !expanded && "col-span-2"]}>
-				Status
-				<span class="relative">
-					<span class="pointer-events-none absolute inset-y-0 left-2.5 flex items-center">
-						<StatusIcon status={entry.status} />
-					</span>
-					<select
-						class="field appearance-none px-8 font-normal capitalize"
-						value={entry.status}
-						onchange={(e) => save({ status: e.currentTarget.value as EntryStatus })}
-					>
-						{#each ENTRY_STATUSES as status (status)}
-							<option value={status}>{status}</option>
-						{/each}
-					</select>
-					<ChevronDownIcon class="pointer-events-none absolute top-2 right-2.5 size-4 text-muted" />
-				</span>
-			</label>
+		<div class="grid grid-cols-2 gap-4">
+			<Select
+				label="Status"
+				value={entry.status}
+				options={ENTRY_STATUSES}
+				onChange={(status) => save({ status })}
+			>
+				{#snippet render(status)}
+					<StatusLabel {status} />
+				{/snippet}
+			</Select>
+			<DateField label="Added" value={entry.added} onChange={(added) => save({ added })} />
 			<label class="flex flex-col gap-2 font-medium">
 				Score
 				<input
@@ -182,16 +174,12 @@ function onkeydown(e: KeyboardEvent) {
 					onchange={(e) => saveField(e, (input) => ({ duration: input.valueAsNumber }))}
 				/>
 			</label>
-			<DateField label="Added" value={entry.added} onChange={(added) => save({ added })} />
 			{#if entry.status !== "pending"}
 				<DateField label="Started" value={entry.started} onChange={(started) => save({ started })} />
 			{/if}
 			{#if isEnded(entry.status)}
 				<DateField label="Ended" value={entry.ended} onChange={(ended) => save({ ended })} />
 			{/if}
-			<p class="col-span-full -mt-2 text-xs text-muted">
-				The month and the day are optional.
-			</p>
 		</div>
 		{#if !isEnded(entry.status)}
 			<OptionGroup

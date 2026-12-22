@@ -7,6 +7,7 @@ type Props = Omit<HTMLDialogAttributes, "open"> & {
 	open: boolean;
 	// Adds a close button and closes on backdrop click. Escape always closes.
 	dismissible?: boolean;
+	wide?: boolean;
 	// Runs when the user closes the dialog, not when the parent sets `open`.
 	onDismiss?: () => void;
 	children: Snippet;
@@ -15,6 +16,7 @@ type Props = Omit<HTMLDialogAttributes, "open"> & {
 let {
 	open = $bindable(false),
 	dismissible = true,
+	wide = false,
 	onDismiss,
 	children,
 	...restProps
@@ -37,7 +39,10 @@ $effect(() => {
 	class={[
 		"m-auto w-full rounded-md bg-surface text-text shadow-2xl outline-none open:animate-dialog-in backdrop:bg-black/40 open:backdrop:animate-fade-in",
 		dismissible
-			? "max-w-[calc(100%-2rem)] text-sm sm:max-w-md"
+			? [
+					"max-w-[calc(100%-2rem)] text-sm",
+					wide ? "sm:max-w-xl" : "sm:max-w-md",
+				]
 			: "max-w-xs sm:max-w-lg",
 	]}
 	onclose={() => {

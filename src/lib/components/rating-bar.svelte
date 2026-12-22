@@ -1,4 +1,5 @@
 <script lang="ts">
+import BanIcon from "@lucide/svelte/icons/ban";
 import { type EntryRating, RATING_LABELS, RATING_VALUES } from "$lib/db";
 
 type Props = {
@@ -9,8 +10,9 @@ type Props = {
 let { value, onChange }: Props = $props();
 
 const name = $props.id();
-let hovered = $state<EntryRating | null>(null);
-const shown = $derived(hovered ?? value);
+// Undefined means that the pointer is not on an option, and null is "not rated".
+let hovered = $state<EntryRating | null>();
+const shown = $derived(hovered === undefined ? value : hovered);
 // The ends have a solid fill, and the middle ones have a pale fill.
 const color = $derived(
 	shown &&
@@ -18,22 +20,34 @@ const color = $derived(
 );
 </script>
 
+{#snippet option(step: EntryRating | null, label: string)}
+	<input
+		type="radio"
+		class="peer sr-only"
+		{name}
+		value={step}
+		checked={value === step}
+		onchange={() => onChange(step)}
+		aria-label={label}
+	/>
+{/snippet}
+
 <fieldset class="flex h-8 items-center gap-2">
 	<legend class="sr-only">Rating</legend>
-	<div class="flex" onpointerleave={() => (hovered = null)} role="presentation">
+	<div class="flex items-center" onpointerleave={() => (hovered = undefined)} role="presentation">
+		<label class="mr-2" title="Not rated" onpointerenter={() => (hovered = null)}>
+			{@render option(null, "Not rated")}
+			<span
+				class="flex size-6 items-center justify-center rounded-md border border-transparent text-muted outline-offset-2 outline-text peer-checked:border-border peer-checked:bg-selected peer-checked:text-text peer-focus-visible:outline-2 hover:text-text"
+			>
+				<BanIcon class="size-4" />
+			</span>
+		</label>
 		{#each RATING_VALUES as step (step)}
-			<label class="cursor-pointer py-3 pr-1" onpointerenter={() => (hovered = step)}>
-				<input
-					type="radio"
-					class="peer sr-only"
-					{name}
-					value={step}
-					checked={value === step}
-					onchange={() => onChange(step)}
-					aria-label={RATING_LABELS[step]}
-				/>
+			<label class="py-3 pr-1" onpointerenter={() => (hovered = step)}>
+				{@render option(step, RATING_LABELS[step])}
 				<span
-					class="block h-2 w-4 rounded-xs outline-offset-2 outline-text peer-focus-visible:outline-2"
+					class="block h-2 w-5 rounded-xs outline-offset-2 outline-text peer-focus-visible:outline-2"
 					style:background={shown && step <= shown ? color : "var(--step-empty)"}
 				></span>
 			</label>
@@ -42,9 +56,4 @@ const color = $derived(
 	<span class={shown ? "font-medium" : "text-muted"}>
 		{shown ? RATING_LABELS[shown] : "Not rated"}
 	</span>
-	{#if value}
-		<button type="button" class="btn btn-ghost ml-auto px-2" onclick={() => onChange(null)}>
-			Clear
-		</button>
-	{/if}
 </fieldset>

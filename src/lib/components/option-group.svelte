@@ -28,7 +28,7 @@ const name = $props.id();
 					onchange={() => onChange?.(option)}
 				/>
 				<span
-					class="flex h-8 items-center gap-1.5 rounded-md border border-transparent px-2.5 outline-offset-2 outline-text peer-checked:border-border peer-checked:bg-selected peer-focus-visible:outline-2 hover:bg-hover"
+					class="flex h-8 items-center gap-1.5 rounded-md border border-transparent px-2 outline-offset-2 outline-text peer-checked:border-border peer-checked:bg-selected peer-focus-visible:outline-2 hover:bg-hover"
 				>
 					{@render render(option)}
 				</span>

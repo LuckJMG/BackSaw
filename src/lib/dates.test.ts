@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { datesAfter, formatDate, parseDate } from "./dates";
+import { datesAfter, formatDate, monthGrid, parseDate } from "./dates";
 
 const NOW = "2026-12-22";
 
@@ -50,4 +50,13 @@ test("a change between ended statuses does not invent a date", () => {
 	const known = { ...unknown, ended: "2020" };
 	expect(datesAfter(known, "completed", NOW).ended).toBe("2020");
 	expect(datesAfter(known, "active", NOW).ended).toBeNull();
+});
+
+test("a calendar month starts on Monday and always has 6 weeks", () => {
+	const march = monthGrid("2024-03");
+	expect(march).toHaveLength(42);
+	expect(march[0]).toBe("2024-02-26");
+	expect(march[4]).toBe("2024-03-01");
+	expect(monthGrid("2024-01")[0]).toBe("2024-01-01");
+	expect(monthGrid("2024-12").at(-1)).toBe("2025-01-05");
 });

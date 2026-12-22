@@ -25,7 +25,11 @@ const pending = $derived(
 {#snippet row(entry: DbEntry, position: number | null)}
 	<EntryRow {entry} selected={entry.id === selectedId} {onSelect}>
 		{#snippet lead()}
-			<span class="flex w-6 justify-end font-medium text-muted tabular-nums">
+			<!-- Every row has the width of the widest position, and at least of the symbol. -->
+			<span
+				class="flex shrink-0 justify-end font-medium text-muted tabular-nums"
+				style:width="max(1rem, {String(pending.length).length}ch)"
+			>
 				{#if position}
 					{position}
 				{:else}
@@ -34,7 +38,7 @@ const pending = $derived(
 			</span>
 		{/snippet}
 		<span class="w-20 text-right text-muted tabular-nums">{entry.duration} {unit}</span>
-		<span class="w-16">
+		<span class="w-14">
 			{#if entry.interest !== "neutral"}
 				<InterestLabel interest={entry.interest} />
 			{/if}

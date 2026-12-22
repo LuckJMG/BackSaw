@@ -14,7 +14,7 @@ export function isEnded(status: EntryStatus): boolean {
 	return status !== "pending" && status !== "active";
 }
 
-export const ENTRY_INTERESTS = ["neutral", "high", "low"] as const;
+export const ENTRY_INTERESTS = ["low", "neutral", "high"] as const;
 
 export type EntryInterest = (typeof ENTRY_INTERESTS)[number];
 

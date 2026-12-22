@@ -1,6 +1,7 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import { type DbEntry, isEnded } from "$lib/db";
+import { firstSentence } from "$lib/text";
 
 type Props = {
 	entry: DbEntry;
@@ -17,7 +18,7 @@ let { entry, selected, onSelect, lead, children }: Props = $props();
 <!-- The button covers the whole row. -->
 <li
 	class={[
-		"relative -mx-3 flex min-h-10 items-center gap-4 px-3",
+		"relative -mx-2 flex min-h-10 items-center gap-3 px-2",
 		selected ? "bg-selected" : "hover:bg-hover",
 	]}
 >
@@ -32,7 +33,7 @@ let { entry, selected, onSelect, lead, children }: Props = $props();
 			{entry.title}
 		</button>
 		{#if isEnded(entry.status) && entry.comments}
-			<p class="truncate text-xs text-muted">{entry.comments}</p>
+			<p class="truncate text-xs text-muted">{firstSentence(entry.comments)}</p>
 		{/if}
 	</div>
 	{@render children()}

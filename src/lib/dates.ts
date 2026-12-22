@@ -48,3 +48,14 @@ export function datesAfter(
 		ended: isEnded(status) ? ended : null,
 	};
 }
+
+// The 42 days that a calendar shows for a month such as "2024-03". Weeks start on Monday.
+export function monthGrid(month: string): string[] {
+	const first = new Date(`${month}-01T00:00:00Z`);
+	const offset = (first.getUTCDay() + 6) % 7;
+	return Array.from({ length: 42 }, (_, i) => {
+		const day = new Date(first);
+		day.setUTCDate(1 - offset + i);
+		return day.toISOString().slice(0, 10);
+	});
+}

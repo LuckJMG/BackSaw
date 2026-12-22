@@ -1,15 +1,31 @@
 <script lang="ts">
+import CalendarIcon from "@lucide/svelte/icons/calendar";
+import Calendar from "$lib/components/calendar.svelte";
+import Popover from "$lib/components/popover.svelte";
 import { parseDate } from "$lib/dates";
 
 type Props = {
 	label: string;
+	// Hides the label from view, for a field whose place shows its meaning.
+	labelHidden?: boolean;
+	placeholder?: string;
 	value: string | null;
 	onChange: (value: string | null) => void;
 };
 
-let { label, value, onChange }: Props = $props();
+let {
+	label,
+	labelHidden = false,
+	placeholder = "YYYY-MM-DD",
+	value,
+	onChange,
+}: Props = $props();
 
-function change(input: HTMLInputElement) {
+const id = $props.id();
+let open = $state(false);
+let input: HTMLInputElement;
+
+function change() {
 	const date = parseDate(input.value);
 	if (input.value.trim() && !date)
 		input.setCustomValidity(
@@ -22,14 +38,38 @@ function change(input: HTMLInputElement) {
 </script>
 
 <!-- A native date input does not accept a year alone. -->
-<label class="flex flex-col gap-2 font-medium">
-	{label}
-	<input
-		class="field font-normal tabular-nums"
-		placeholder="YYYY-MM-DD"
-		autocomplete="off"
-		{value}
-		oninput={(e) => e.currentTarget.setCustomValidity("")}
-		onchange={(e) => change(e.currentTarget)}
-	/>
-</label>
+<div class="flex min-w-0 flex-col gap-2 font-medium">
+	<label for={id} class={labelHidden ? "sr-only" : undefined}>{label}</label>
+	<Popover bind:open class="w-64 p-2">
+		{#snippet trigger()}
+			<input
+				bind:this={input}
+				{id}
+				class="field pr-8 font-normal tabular-nums"
+				{placeholder}
+				autocomplete="off"
+				{value}
+				oninput={() => input.setCustomValidity("")}
+				onchange={change}
+			/>
+			<button
+				type="button"
+				class="btn btn-ghost absolute top-0 right-0 w-8 px-0 -outline-offset-2"
+				aria-label="Open calendar for {label}"
+				aria-expanded={open}
+				onclick={() => (open = !open)}
+			>
+				<CalendarIcon />
+			</button>
+		{/snippet}
+		<Calendar
+			{value}
+			onPick={(date) => {
+				open = false;
+				input.value = date;
+				input.setCustomValidity("");
+				onChange(date);
+			}}
+		/>
+	</Popover>
+</div>

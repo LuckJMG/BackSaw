@@ -120,7 +120,7 @@ fn is_date(s: &str) -> bool {
 }
 
 const STATUSES: &[&str] = &["pending", "active", "dropped", "finished", "completed"];
-const INTERESTS: &[&str] = &["neutral", "high", "low"];
+const INTERESTS: &[&str] = &["low", "neutral", "high"];
 
 // SQLite ignores the foreign_keys pragma inside a transaction, so keep it outside one.
 const SCHEMA: &str = "PRAGMA foreign_keys = ON;

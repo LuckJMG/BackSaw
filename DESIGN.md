@@ -162,7 +162,7 @@ The app follows the theme of the system by default. The user can select system, 
 - In a filter, the first click on an option includes it, the second one excludes it, and the third one clears it. A line crosses an excluded option.
 - A set of options goes in one line, from low to high if it has an order: Low, Neutral, High.
 - A date field accepts text, and its button opens a calendar. The calendar starts with the years, then goes to the months and the days. Each step saves the date, so the user can stop at the year or at the month.
-- Started and Ended go side by side, because they belong together. Added goes apart from them.
+- Started and Ended go side by side, because they belong together. While an entry is active, Ended is disabled and says "In progress". Added goes apart from them.
 
 ## Buttons
 

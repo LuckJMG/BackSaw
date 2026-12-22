@@ -9,6 +9,7 @@ type Props = {
 	// Hides the label from view, for a field whose place shows its meaning.
 	labelHidden?: boolean;
 	placeholder?: string;
+	disabled?: boolean;
 	value: string | null;
 	onChange: (value: string | null) => void;
 };
@@ -17,6 +18,7 @@ let {
 	label,
 	labelHidden = false,
 	placeholder = "YYYY-MM-DD",
+	disabled = false,
 	value,
 	onChange,
 }: Props = $props();
@@ -47,6 +49,7 @@ function change() {
 				{id}
 				class="field pr-8 font-normal tabular-nums"
 				{placeholder}
+				{disabled}
 				autocomplete="off"
 				{value}
 				oninput={() => input.setCustomValidity("")}
@@ -57,6 +60,7 @@ function change() {
 				class="btn btn-ghost absolute top-0 right-0 w-8 px-0 -outline-offset-2"
 				aria-label="Open calendar for {label}"
 				aria-expanded={open}
+				{disabled}
 				onclick={() => (open = !open)}
 			>
 				<CalendarIcon />

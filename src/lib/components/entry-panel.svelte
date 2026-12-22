@@ -155,9 +155,14 @@ function onkeydown(e: KeyboardEvent) {
 			</label>
 			{#if entry.status !== "pending"}
 				<DateField label="Started" value={entry.started} onChange={(started) => save({ started })} />
-			{/if}
-			{#if isEnded(entry.status)}
-				<DateField label="Ended" value={entry.ended} onChange={(ended) => save({ ended })} />
+				<!-- An active entry has no end yet, and the disabled field keeps the row complete. -->
+				<DateField
+					label="Ended"
+					value={entry.ended}
+					disabled={!isEnded(entry.status)}
+					placeholder={isEnded(entry.status) ? undefined : "In progress"}
+					onChange={(ended) => save({ ended })}
+				/>
 			{/if}
 		</div>
 		{#if !isEnded(entry.status)}

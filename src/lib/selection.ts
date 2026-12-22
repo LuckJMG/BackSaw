@@ -1,3 +1,5 @@
+import { isDialogOpen } from "./shortcuts.ts";
+
 // A control that uses the arrows itself. A checkbox does not.
 const USES_ARROWS =
 	"input:not([type=checkbox]), textarea, [contenteditable=true], [role=listbox], [data-popover]";
@@ -11,7 +13,7 @@ export function stepTarget(
 	const step = { ArrowUp: -1, ArrowDown: 1 }[e.key];
 	if (!step || openId === null || e.defaultPrevented) return null;
 	if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return null;
-	if (document.querySelector("dialog[open]")) return null;
+	if (isDialogOpen()) return null;
 	if ((e.target as Element).closest?.(USES_ARROWS)) return null;
 	e.preventDefault();
 	return neighbor(ids, openId, step);

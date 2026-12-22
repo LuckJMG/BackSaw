@@ -26,7 +26,7 @@ import {
 import { refocus } from "#lib/focus.ts";
 import { cancelRun, startAgain } from "#lib/runs.ts";
 import { checkScore } from "#lib/score.ts";
-import { isComposing, shortcut } from "#lib/shortcuts.ts";
+import { isComposing, isDialogOpen, shortcut } from "#lib/shortcuts.ts";
 import { reviewToStore } from "#lib/text.ts";
 
 const PAUSE_MS = 800;
@@ -122,7 +122,7 @@ function onkeydown(e: KeyboardEvent) {
 	const rating = RATING_VALUES.find((value) => String(value) === pressed);
 	if (hasRating && (rating || pressed === "0"))
 		save({ rating: rating ?? null });
-	if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
+	if (e.key !== "Escape" || isDialogOpen()) return;
 	e.preventDefault();
 	// A blur saves the field that the user edits.
 	const active = document.activeElement as HTMLElement | null;

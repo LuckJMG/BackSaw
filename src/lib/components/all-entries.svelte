@@ -35,7 +35,7 @@ import {
 	stepTarget,
 	tabStop,
 } from "#lib/selection.ts";
-import { isComposing, MOD, shortcut } from "#lib/shortcuts.ts";
+import { isComposing, isDialogOpen, MOD, shortcut } from "#lib/shortcuts.ts";
 import { nextSort, type Sort, type SortKey, sortEntries } from "#lib/sort.ts";
 
 type Props = {
@@ -210,7 +210,7 @@ function setFilters(next: Filters) {
 		if (isComposing(e)) return;
 		const next = stepTarget(e, ids, selectedId);
 		const closes = e.key === "Escape" && !e.defaultPrevented && selectedId === null;
-		if (closes && !document.querySelector("dialog[open]")) clearPicked();
+		if (closes && !isDialogOpen()) clearPicked();
 		if (next === null) return;
 		page = Math.floor(rows.findIndex((entry) => entry.id === next) / PER_PAGE) + 1;
 		onSelect(next);

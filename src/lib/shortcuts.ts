@@ -84,6 +84,10 @@ export function keyName(e: Keys, isMac = IS_MAC): string | null {
 export const isComposing = (e: KeyboardEvent) =>
 	e.isComposing || e.keyCode === 229;
 
+// An open dialog gets the keys, and the view behind it must not react.
+export const isDialogOpen = () =>
+	document.querySelector("dialog[open]") !== null;
+
 const TEXT_FIELDS =
 	"input:not([type=checkbox], [type=radio]), textarea, [contenteditable=true], [data-popover]";
 // These leave a text field, so they also work inside one.
@@ -91,7 +95,7 @@ const WORK_IN_FIELDS = ["Mod+n", "Mod+f", "Mod+1", "Mod+2", "Mod+3"];
 
 // The shortcut that the user pressed, or null if the key belongs to a field or a dialog.
 export function shortcut(e: KeyboardEvent): string | null {
-	if (e.defaultPrevented || document.querySelector("dialog[open]")) return null;
+	if (e.defaultPrevented || isDialogOpen()) return null;
 	const name = keyName(e);
 	if (!name || WORK_IN_FIELDS.includes(name)) return name;
 	return (e.target as Element).closest?.(TEXT_FIELDS) ? null : name;

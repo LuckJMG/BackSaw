@@ -26,7 +26,7 @@ Implemented (verified 2026-12-18):
 
 ## Main Flow
 ```
-UI (+page.svelte) --invoke()--> db.ts wrappers --Tauri IPC--> db.rs commands --SQL--> SQLite file (~/.local/share/com.luck.backsaw/backsaw.db)
+UI (+page.svelte) --invoke()--> db.ts wrappers --Tauri IPC--> db.rs commands --SQL--> SQLite file (~/.local/share/com.luckjmg.backsaw/backsaw.db)
 UI --byPriority()--> Up next. History and All read the same entries.
 Settings --dialog/fs plugins--> JSON file <--> import_backlogs / export_backlogs
 ```

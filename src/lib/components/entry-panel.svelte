@@ -279,7 +279,6 @@ function onkeydown(e: KeyboardEvent) {
 						refocus(() => runButtons?.firstElementChild);
 					}}
 				>
-					<XIcon />
 					Cancel run
 				</button>
 			{/if}

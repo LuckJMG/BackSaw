@@ -1,6 +1,5 @@
 <script lang="ts">
 import DownloadIcon from "@lucide/svelte/icons/download";
-import KeyboardIcon from "@lucide/svelte/icons/keyboard";
 import MonitorIcon from "@lucide/svelte/icons/monitor";
 import MoonIcon from "@lucide/svelte/icons/moon";
 import SunIcon from "@lucide/svelte/icons/sun";
@@ -129,7 +128,6 @@ async function runImport() {
 				open = false;
 			}}
 		>
-			<KeyboardIcon />
 			Keyboard shortcuts
 		</button>
 		<button type="button" class="btn btn-outline" disabled={busy} onclick={pickImportFile}>

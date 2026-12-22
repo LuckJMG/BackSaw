@@ -18,7 +18,6 @@ const drafts = new Map<number, typeof EMPTY>();
 </script>
 
 <script lang="ts">
-import PlusIcon from "@lucide/svelte/icons/plus";
 import { onDestroy, untrack } from "svelte";
 import Checkbox from "#lib/components/checkbox.svelte";
 import DateField from "#lib/components/date-field.svelte";
@@ -220,7 +219,6 @@ async function submit() {
 				</button>
 			{/if}
 			<button type="submit" class="btn btn-primary" disabled={submitting}>
-				<PlusIcon />
 				{bulk ? "Add and continue" : "Add entry"}
 			</button>
 		</div>

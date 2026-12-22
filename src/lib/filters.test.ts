@@ -6,22 +6,10 @@ import {
 	matchesFilters,
 	NO_FILTERS,
 } from "./filters";
+import { entry as testEntry } from "./test-entry";
 
-const entry = (over: Partial<DbEntry>): DbEntry => ({
-	id: 1,
-	title: "t",
-	rating: null,
-	status: "pending",
-	score: 8,
-	duration: 10,
-	interest: "high",
-	review: null,
-	added: null,
-	started: null,
-	ended: null,
-	earlier: [],
-	...over,
-});
+const entry = (over: Partial<DbEntry>) =>
+	testEntry({ score: 8, duration: 10, interest: "high", ...over });
 
 const only = <T>(...include: T[]) => ({ include, exclude: [] });
 const not = <T>(...exclude: T[]) => ({ include: [], exclude });

@@ -1,22 +1,7 @@
 import { expect, test } from "bun:test";
 import type { DbEntry } from "./db";
 import { byPriority } from "./priority";
-
-const entry = (over: Partial<DbEntry>): DbEntry => ({
-	id: 1,
-	title: "t",
-	rating: null,
-	status: "pending",
-	score: 10,
-	duration: 10,
-	interest: "neutral",
-	review: null,
-	added: null,
-	started: null,
-	ended: null,
-	earlier: [],
-	...over,
-});
+import { entry } from "./test-entry";
 
 test("the best score per unit of duration goes first", () => {
 	const out = byPriority([

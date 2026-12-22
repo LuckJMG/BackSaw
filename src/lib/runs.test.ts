@@ -1,24 +1,9 @@
 import { expect, test } from "bun:test";
 import type { DbEntry, Run } from "./db";
 import { asEnded, cancelRun, shownStatus, startAgain } from "./runs";
+import { entry } from "./test-entry";
 
 const NOW = "2026-12-22";
-
-const entry = (over: Partial<DbEntry>): DbEntry => ({
-	id: 1,
-	title: "t",
-	rating: null,
-	status: "pending",
-	score: 8,
-	duration: 10,
-	interest: "neutral",
-	review: null,
-	added: null,
-	started: null,
-	ended: null,
-	earlier: [],
-	...over,
-});
 
 const run = (over: Partial<Run>): Run => ({
 	status: "finished",

@@ -1,22 +1,7 @@
 import { expect, test } from "bun:test";
 import type { DbEntry } from "./db";
 import { nextSort, type Sort, type SortKey, sortEntries } from "./sort";
-
-const entry = (over: Partial<DbEntry>): DbEntry => ({
-	id: 1,
-	title: "t",
-	rating: null,
-	status: "pending",
-	score: 1,
-	duration: 1,
-	interest: "neutral",
-	review: null,
-	added: null,
-	started: null,
-	ended: null,
-	earlier: [],
-	...over,
-});
+import { entry } from "./test-entry";
 
 const ids = (entries: DbEntry[], key: SortKey, desc: boolean) =>
 	sortEntries(entries, { key, desc }).map((e) => e.id);

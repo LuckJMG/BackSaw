@@ -127,7 +127,8 @@ const SCHEMA: &str = "PRAGMA foreign_keys = ON;
 CREATE TABLE IF NOT EXISTS backlogs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE COLLATE NOCASE,
-    unit TEXT
+    unit TEXT,
+    position INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS entries (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -192,7 +193,7 @@ fn init(conn: &Connection) -> Result<(), String> {
 
 fn list_all_backlogs(conn: &Connection) -> Result<Vec<Backlog>, String> {
     let mut stmt = conn
-        .prepare("SELECT id, name, unit FROM backlogs ORDER BY id")
+        .prepare("SELECT id, name, unit FROM backlogs ORDER BY position, id")
         .map_err(sql_err)?;
     let rows = stmt
         .query_map([], |r| {
@@ -211,7 +212,7 @@ fn list_all_backlogs(conn: &Connection) -> Result<Vec<Backlog>, String> {
 fn insert_backlog(conn: &Connection, input: BacklogInput) -> Result<Backlog, String> {
     input.verify()?;
     conn.execute(
-        "INSERT INTO backlogs (name, unit) VALUES (?1, ?2)",
+        "INSERT INTO backlogs (name, unit, position) VALUES (?1, ?2, (SELECT COALESCE(MAX(position), 0) + 1 FROM backlogs))",
         params![input.name, input.unit],
     )
     .map_err(name_err)?;
@@ -233,6 +234,18 @@ fn rename_backlog(conn: &Connection, id: i64, input: BacklogInput) -> Result<Bac
         return Err("backlog not found".to_string());
     }
     Ok(Backlog { id, input })
+}
+
+fn order_backlogs(conn: &mut Connection, ids: &[i64]) -> Result<(), String> {
+    let tx = conn.transaction().map_err(sql_err)?;
+    for (position, id) in (1_i64..).zip(ids) {
+        tx.execute(
+            "UPDATE backlogs SET position = ?2 WHERE id = ?1",
+            params![id, position],
+        )
+        .map_err(sql_err)?;
+    }
+    tx.commit().map_err(sql_err)
 }
 
 fn remove_backlog(conn: &Connection, id: i64) -> Result<(), String> {
@@ -350,6 +363,11 @@ pub fn add_backlog(db: State<'_, Db>, input: BacklogInput) -> Result<Backlog, St
 #[tauri::command]
 pub fn update_backlog(db: State<'_, Db>, id: i64, input: BacklogInput) -> Result<Backlog, String> {
     rename_backlog(&*db.0.lock().map_err(|e| e.to_string())?, id, input)
+}
+
+#[tauri::command]
+pub fn reorder_backlogs(db: State<'_, Db>, ids: Vec<i64>) -> Result<(), String> {
+    order_backlogs(&mut *db.0.lock().map_err(|e| e.to_string())?, &ids)
 }
 
 #[tauri::command]
@@ -544,6 +562,26 @@ mod tests {
             rename_backlog(&c, books, named("GAMES")).err().unwrap(),
             duplicate
         );
+    }
+
+    #[test]
+    fn backlogs_keep_their_order_after_an_import() {
+        let mut c = conn();
+        let ids: Vec<i64> = ["A", "B", "C"]
+            .iter()
+            .map(|n| add_backlog_named(&c, n))
+            .collect();
+        let names = |c: &Connection| -> Vec<String> {
+            let all = list_all_backlogs(c).unwrap();
+            all.into_iter().map(|b| b.input.name).collect()
+        };
+        assert_eq!(names(&c), ["A", "B", "C"]);
+        order_backlogs(&mut c, &[ids[2], ids[0], ids[1]]).unwrap();
+        add_backlog_named(&c, "D");
+        assert_eq!(names(&c), ["C", "A", "B", "D"]);
+        let json = export(&c).unwrap();
+        import(&mut c, &json).unwrap();
+        assert_eq!(names(&c), ["C", "A", "B", "D"]);
     }
 
     #[test]

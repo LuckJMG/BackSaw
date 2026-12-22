@@ -91,6 +91,10 @@ export async function updateBacklog(
 	return invoke<Backlog>("update_backlog", { id, input });
 }
 
+export async function reorderBacklogs(ids: number[]): Promise<void> {
+	await invoke("reorder_backlogs", { ids });
+}
+
 export async function deleteBacklog(id: number): Promise<void> {
 	await invoke("delete_backlog", { id });
 }

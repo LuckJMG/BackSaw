@@ -25,6 +25,7 @@ pub fn run() {
             db::list_backlogs,
             db::add_backlog,
             db::update_backlog,
+            db::reorder_backlogs,
             db::delete_backlog,
             db::list_entries,
             db::add_entry,

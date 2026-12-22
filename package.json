@@ -1,5 +1,5 @@
 {
-	"name": "backlog",
+	"name": "backsaw",
 	"version": "0.1.0",
 	"description": "Local-first backlog tracker with a priority score",
 	"type": "module",

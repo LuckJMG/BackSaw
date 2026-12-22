@@ -31,7 +31,7 @@ async function exportJson() {
 	busy = true;
 	try {
 		const path = await save({
-			defaultPath: "backlog.json",
+			defaultPath: "backsaw.json",
 			filters: [{ name: "JSON", extensions: ["json"] }],
 		});
 		if (!path) return;

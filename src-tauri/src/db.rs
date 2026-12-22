@@ -390,7 +390,7 @@ pub fn export_backlogs(db: State<'_, Db>) -> Result<String, String> {
 pub fn open(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let dir = app.path().app_data_dir()?;
     std::fs::create_dir_all(&dir)?;
-    let conn = Connection::open(dir.join("backlog.db"))?;
+    let conn = Connection::open(dir.join("backsaw.db"))?;
     app.manage(Db(Mutex::new(conn)));
     Ok(())
 }

@@ -11,6 +11,7 @@ import StatusLabel from "#lib/components/status-label.svelte";
 import { type DbEntry, ENTRY_STATUSES, type EntryStatus } from "#lib/db.ts";
 import { duration } from "#lib/motion.ts";
 import { byPriority } from "#lib/priority.ts";
+import { stepTarget } from "#lib/selection.ts";
 
 type Props = {
 	entries: DbEntry[];
@@ -51,6 +52,13 @@ function setStatus(id: number, status: EntryStatus) {
 	onStatus(id, status);
 }
 </script>
+
+<svelte:window
+	onkeydown={(e) => {
+		const next = stepTarget(e, [...active, ...pending].map((entry) => entry.id), selectedId);
+		if (next !== null) onSelect(next);
+	}}
+/>
 
 {#snippet row(entry: DbEntry, position: number | null)}
 	<EntryRow {entry} selected={entry.id === selectedId} {onSelect}>

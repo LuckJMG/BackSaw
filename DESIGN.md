@@ -124,6 +124,7 @@ Tabs next to the name of the backlog switch the view. When the list is narrow, "
 
 - A selected entry opens in a panel at the right of the list. The panel is for a look and for quick edits. The list stays visible and keeps the entry selected.
 - A second click on the open entry closes the panel.
+- With an open entry, the up and down arrow keys open the entry before or after it in the list, also when the panel covers the list. In a field, the arrows keep their normal use.
 - When the panel opens or closes, the list changes its width at the same pace, so that it moves with the edge of the panel. The columns that do not fit fold at the same time. When the panel expands, it slides over the list. The expanded panel has a border and a shadow, so that its edge is clear while it moves.
 - The delete button is at the end of the entry, away from the buttons that only change the view.
 - The buttons of the panel stay in the same place when it expands or collapses.

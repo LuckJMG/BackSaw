@@ -21,6 +21,7 @@ import {
 } from "#lib/filters.ts";
 import { duration } from "#lib/motion.ts";
 import { endedRuns, shownStatus } from "#lib/runs.ts";
+import { followOpen, stepTarget } from "#lib/selection.ts";
 import { nextSort, type Sort, type SortKey, sortEntries } from "#lib/sort.ts";
 
 type Props = {
@@ -96,6 +97,15 @@ function setFilters(next: Filters) {
 	page = 1;
 }
 </script>
+
+<svelte:window
+	onkeydown={(e) => {
+		const next = stepTarget(e, rows.map((entry) => entry.id), selectedId);
+		if (next === null) return;
+		page = Math.floor(rows.findIndex((entry) => entry.id === next) / PER_PAGE) + 1;
+		onSelect(next);
+	}}
+/>
 
 <div class="mb-2 flex gap-2">
 	<div class="relative flex-1">
@@ -175,7 +185,9 @@ function setFilters(next: Filters) {
 						{#if column.key === "title"}
 							<button
 								type="button"
-								class="flex w-full gap-2 text-left font-medium"
+								class="flex w-full scroll-my-12 gap-2 text-left font-medium"
+								data-entry
+								{@attach followOpen(() => entry.id === selectedId)}
 								aria-pressed={entry.id === selectedId}
 							>
 								<span class="truncate">{entry.title}</span>

@@ -2,6 +2,7 @@
 import type { Snippet } from "svelte";
 import RunCount from "#lib/components/run-count.svelte";
 import { type DbEntry, isEnded } from "#lib/db.ts";
+import { followOpen } from "#lib/selection.ts";
 import { firstSentence } from "#lib/text.ts";
 
 type Props = {
@@ -37,7 +38,9 @@ let {
 	<div class="min-w-0 flex-1">
 		<button
 			type="button"
-			class="flex w-full gap-2 text-left font-medium after:absolute after:inset-0"
+			class="flex w-full scroll-my-12 gap-2 text-left font-medium after:absolute after:inset-0"
+			data-entry
+			{@attach followOpen(() => selected)}
 			aria-pressed={selected}
 			onclick={() => onSelect(entry.id)}
 		>

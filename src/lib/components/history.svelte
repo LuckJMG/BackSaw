@@ -5,6 +5,7 @@ import StatusLabel from "#lib/components/status-label.svelte";
 import { formatDate } from "#lib/dates.ts";
 import type { DbEntry } from "#lib/db.ts";
 import { asEnded, endedRuns } from "#lib/runs.ts";
+import { stepTarget } from "#lib/selection.ts";
 import { sortEntries } from "#lib/sort.ts";
 
 type Props = {
@@ -26,6 +27,13 @@ const ended = $derived(
 	}),
 );
 </script>
+
+<svelte:window
+	onkeydown={(e) => {
+		const next = stepTarget(e, ended.map((entry) => entry.id), selectedId);
+		if (next !== null) onSelect(next);
+	}}
+/>
 
 {#if ended.length > 0}
 	<ul class="-mx-2 divide-y divide-line">

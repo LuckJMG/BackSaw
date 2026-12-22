@@ -19,7 +19,7 @@ Stated by the user on 2026-12-18. None of these settle technical choices.
 
 ## Components
 Implemented (verified 2026-12-18):
-- Frontend: SvelteKit 2 SPA (Svelte 5, TS strict), shadcn-svelte, Tailwind v4, TanStack table-core. `src/routes/+page.svelte`, `src/lib/`.
+- Frontend: SvelteKit 2 SPA (Svelte 5, TS strict), own components, Tailwind v4. `src/routes/+page.svelte`, `src/lib/`.
 - Priority: `src/lib/priority.ts` computes score / duration * interest multiplier, min-max normalized to 0-100 over non-finished rows.
 - Backend: Tauri 2, Rust, rusqlite (bundled SQLite). `src-tauri/src/db.rs` holds all SQL and 7 commands.
 - Import/export: JSON `{ entries: [...] }` through tauri-plugin-dialog and tauri-plugin-fs.

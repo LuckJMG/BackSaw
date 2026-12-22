@@ -1,10 +1,10 @@
 # Cobuild Progress
 
 ## Pending decision
-- Decision: Baseline target for the Tauri webviews, and whether to keep the modern-web-guidance skill.
+- Decision: data model for the planned features (first macro design topic).
 - Stage: awaiting reasoning.
-- Interim: the shadcn removal uses Baseline Widely available features only (conservative default).
-- Awaited reply: the user's Baseline target with a reason, and keep or remove the skill.
+- Proposed approach: none yet.
+- Awaited reply: which entities the user sees, what is common to all media, and what differs per medium.
 
 ## Stack
 - Decision (user, 2026-12-18): keep Tauri 2 + Rust + SvelteKit/Svelte 5. Reason: it is the stack that best meets the stated goals.
@@ -24,3 +24,16 @@
 
 ## Rating
 - Decision (user, 2026-12-22): one fixed rating scale, 1-7 (Blasfemia, Horrible, Malo, Neutral, Bueno, Excelente, Obra Maestra). Reason: a good product is opinionated. Replaces the earlier requirement of a user-chosen scale.
+
+## Dependencies
+- Decision (user, 2026-12-22): remove every dependency that is not necessary. Agent removed @tanstack/table-core (own `src/lib/sort.ts`) and @fontsource-variable/inter (never applied).
+- Decision (user, 2026-12-22): remove the modern-web-guidance skill. Reason: the product is not a web page.
+
+## Known defects
+Not fixed at user request (2026-12-22), because many parts will change.
+- The table sorts only the visible page (`+page.svelte` slices before `data-table.svelte` sorts).
+- After a saved edit, `editing` stays set, so "Add entry" opens the edit form of that entry and can overwrite it.
+
+## Pending work
+- AGENTS.md rewrite (it still describes shadcn-svelte and TanStack), then README.
+- Baseline target not chosen. Default in use: Widely available.

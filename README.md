@@ -16,7 +16,11 @@ It is a desktop app for games, books, movies, or anything else that piles up. It
 
 ## How it works
 
-You create a backlog for each kind of thing and choose how to measure its duration, for example in hours or pages. Each entry has a score, which is how good you expect it to be, and a duration. BackSaw divides the score by the duration and adjusts the result by your interest. This is why a great game of 4 hours goes before a great game of 100, which can wait for your next vacation.
+You create a backlog for each kind of thing and choose how to measure its duration, for example in hours or pages. Each entry has a score, which is how good you expect it to be, and a duration. With both, BackSaw calculates the priority:
+
+$$\text{priority} = \frac{\text{score}}{\text{duration}} \times \text{interest}$$
+
+The interest is 1.2 if it is high, 1 if it is neutral, and 0.8 if it is low. This is why a great game of 4 hours goes before a great game of 100, which can wait for your next vacation.
 
 Each backlog has three views:
 
@@ -24,7 +28,7 @@ Each backlog has three views:
 - History shows what you finished, completed, or dropped, with your rating and the first sentence of your review.
 - All shows every entry, with search, filters, and changes to several entries at once.
 
-The ratings go from Blasphemy to Masterpiece in seven steps, since with more of them the names would start to mean the same. An entry also holds a review in Markdown, its dates, and the earlier times that you went through it, so you can see how your opinion changed with each replay.
+The ratings go from Blasphemy to Masterpiece. An entry also holds a review in Markdown, its dates, and the earlier times that you went through it, so you can see how your opinion changed with each replay.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/entry-dark.png">
@@ -33,7 +37,7 @@ The ratings go from Blasphemy to Masterpiece in seven steps, since with more of 
 
 ## Where the idea comes from
 
-BackSaw started from [A Misguided Guide To Finishing Your Gaming Backlog](https://www.youtube.com/watch?v=nkgAlnDIPMU), a video by Daryl Talks Games. The video is about games, and BackSaw takes the idea to any kind of backlog.
+BackSaw started from [A Misguided Guide To Finishing Your Gaming Backlog](https://www.youtube.com/watch?v=nkgAlnDIPMU), a video by [Daryl Talks Games](https://www.youtube.com/@DarylTalksGames). The video is about game backlogs, and BackSaw takes it to any kind.
 
 ## Install
 
@@ -68,25 +72,15 @@ These parts are still to come:
 - Statistics about what you tried and when.
 - A stable database format, so that an update keeps your data.
 
-## Development
+## Contributing
 
-The common tasks are `just` commands, and `just` alone shows the full list.
+After you install the requirements above and run `just setup`, run the app from the source code with one command:
 
-| Command | Use |
-|---|---|
-| `just dev` | Run the app and reload it when the code changes |
-| `just check` | Lint the code, check the types, and run all the tests |
-| `just lint` | Lint and format the code, with automatic fixes |
-| `just types` | Check the Svelte and TypeScript types |
-| `just test` | Run the TypeScript and Rust tests |
-| `just clean` | Delete the development database, only on Linux |
+```sh
+just
+```
 
-The version that `just dev` runs keeps its data apart from the installed app, so you can break things without risk to your backlogs. To start with example entries, import `samples/backlogs.json`.
-
-Before you change the code, read these documents:
-
-- [AGENTS.md](AGENTS.md) has the product decisions, the rules of the code, and its traps.
-- [DESIGN.md](DESIGN.md) defines the look and the behavior of the interface.
+To learn how the project is organized and how to send a change, read the [contributing guide](CONTRIBUTING.md). The look and the behavior of the interface are in the [design document](DESIGN.md).
 
 ## Help
 

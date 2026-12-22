@@ -135,3 +135,9 @@
 - Requirement (user, 2026-12-22): a backlog can have a template that each review starts with.
 - Agent choices: the template is not stored in the entry until the user changes the text.
 - Decision (user, 2026-12-22): a pending entry shows the template too, because it is confusing if the text appears later.
+
+## Before version 1
+
+- Decision (user, 2026-12-22): no migrations, no version in the export file, and no automatic backups before version 1.
+- Decision (user, 2026-12-22): the development data is apart from the installed app, the errors are clear and short and give the solution, the app remembers the window size, and the search works as a person remembers a title.
+- Agent choices: the search accepts typos only if nothing else matches. The app saves the window size with own code, not with the plugin of Tauri.

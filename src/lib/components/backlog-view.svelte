@@ -10,6 +10,7 @@ import DeleteBacklogDialog from "#lib/components/delete-backlog-dialog.svelte";
 import DeleteEntryDialog from "#lib/components/delete-entry-dialog.svelte";
 import EntryDialog from "#lib/components/entry-dialog.svelte";
 import EntryPanel from "#lib/components/entry-panel.svelte";
+import ErrorMessage from "#lib/components/error-message.svelte";
 import History from "#lib/components/history.svelte";
 import ResizeHandle from "#lib/components/resize-handle.svelte";
 import UpNext from "#lib/components/up-next.svelte";
@@ -85,7 +86,11 @@ $effect(() => {
 });
 
 onMount(async () => {
-	entries = await listEntries(backlog.id);
+	try {
+		entries = await listEntries(backlog.id);
+	} catch (e) {
+		error = `The entries did not load. ${e}`;
+	}
 });
 onDestroy(() => clearTimeout(undoTimer));
 
@@ -107,7 +112,7 @@ async function write(changed: DbEntry[]) {
 	try {
 		await updateEntries(changed);
 	} catch (e) {
-		error = `The change was not saved: ${e}`;
+		error = `The change was not saved. ${e}`;
 		undo = null;
 		entries = await listEntries(backlog.id);
 	}
@@ -292,9 +297,7 @@ function onkeydown(e: KeyboardEvent) {
 </div>
 
 <div class="fixed bottom-4 left-1/2 z-20 -translate-x-1/2" role="status">
-	{#if error}
-		<p transition:fly={{ y: 80, opacity: 1, duration: duration(150) }} class="rounded-md bg-danger px-4 py-2 text-on-solid shadow-lg">{error}</p>
-	{:else if undo}
+	{#if undo && !error}
 		<p transition:fly={{ y: 80, opacity: 1, duration: duration(150) }} class="flex items-center gap-2 rounded-md bg-text py-1 pr-1 pl-4 text-on-solid shadow-lg">
 			<span class="capitalize">{undo.field === "earlier" ? "runs" : undo.field}</span>
 			saved{undo.previous.length > 1 ? ` for ${undo.previous.length} entries` : ""}
@@ -305,6 +308,8 @@ function onkeydown(e: KeyboardEvent) {
 		</p>
 	{/if}
 </div>
+
+<ErrorMessage bind:message={error} />
 
 <EntryDialog
 	bind:open={addOpen}
@@ -318,7 +323,13 @@ function onkeydown(e: KeyboardEvent) {
 	bind:open={deleteEntryOpen}
 	entries={entriesToDelete}
 	onConfirm={async (ids) => {
-		await deleteEntries(ids);
+		error = null;
+		try {
+			await deleteEntries(ids);
+		} catch (e) {
+			error = `Nothing was deleted. ${e}`;
+			return;
+		}
 		entries = (entries ?? []).filter((e) => !ids.includes(e.id));
 		undo = null;
 		if (!selected) close();

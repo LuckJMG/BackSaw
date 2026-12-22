@@ -6,6 +6,7 @@ import { onMount } from "svelte";
 import BacklogDialog from "#lib/components/backlog-dialog.svelte";
 import BacklogList from "#lib/components/backlog-list.svelte";
 import BacklogView from "#lib/components/backlog-view.svelte";
+import ErrorMessage from "#lib/components/error-message.svelte";
 import ResizeHandle from "#lib/components/resize-handle.svelte";
 import SettingsDialog from "#lib/components/settings-dialog.svelte";
 import ShortcutsDialog from "#lib/components/shortcuts-dialog.svelte";
@@ -23,6 +24,8 @@ let selectedId = $state(Number(localStorage.getItem("selectedBacklog")));
 let sidebarOpen = $state(localStorage.getItem("sidebar") !== "hidden");
 let sidebarWidth = $state(loadWidth("sidebar"));
 let draggingSidebar = $state(false);
+let loadError = $state<string | null>(null);
+let error = $state<string | null>(null);
 let addOpen = $state(false);
 let settingsOpen = $state(false);
 let shortcutsOpen = $state(false);
@@ -32,10 +35,17 @@ const selected = $derived(
 	backlogs?.find((b) => b.id === selectedId) ?? backlogs?.[0],
 );
 
-onMount(async () => {
-	await initDb();
-	backlogs = await listBacklogs();
-});
+async function load() {
+	try {
+		await initDb();
+		backlogs = await listBacklogs();
+		loadError = null;
+	} catch (e) {
+		loadError = String(e);
+	}
+}
+
+onMount(load);
 
 function select(id: number) {
 	selectedId = id;
@@ -43,9 +53,11 @@ function select(id: number) {
 }
 
 async function saveOrder() {
+	error = null;
 	try {
 		await reorderBacklogs((backlogs ?? []).map((b) => b.id));
-	} catch {
+	} catch (e) {
+		error = `The order was not saved. ${e}`;
 		// The list must show the order that the database has.
 		backlogs = await listBacklogs();
 	}
@@ -63,6 +75,13 @@ function toggleSidebar() {
 	}}
 />
 
+{#if loadError}
+	<main class="flex h-dvh flex-col items-center justify-center gap-2 p-8 text-center">
+		<h1 class="text-2xl font-semibold">Your backlogs did not load</h1>
+		<p class="max-w-xl text-balance wrap-anywhere whitespace-pre-line text-muted select-text">{loadError}</p>
+		<button type="button" class="btn btn-primary mt-4" onclick={load}>Try again</button>
+	</main>
+{:else}
 <div class="flex h-dvh">
 	<!-- The symbols stay in place, and the closed sidebar covers only the text. -->
 	<nav
@@ -155,7 +174,9 @@ function toggleSidebar() {
 		</main>
 	{/if}
 </div>
+{/if}
 
+<ErrorMessage bind:message={error} />
 <BacklogDialog
 	bind:open={addOpen}
 	onSubmitted={(b) => {

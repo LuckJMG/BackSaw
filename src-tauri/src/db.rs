@@ -1,7 +1,8 @@
-use rusqlite::{params, Connection};
+use rusqlite::{params, Connection, ErrorCode};
 use serde::{Deserialize, Serialize};
+use std::path::Path;
 use std::sync::Mutex;
-use tauri::{Manager, State};
+use tauri::{AppHandle, Manager, State};
 
 pub struct Db(pub Mutex<Connection>);
 
@@ -30,7 +31,7 @@ pub struct BacklogInput {
 impl BacklogInput {
     fn verify(&self) -> Result<(), String> {
         if self.name.trim().is_empty() {
-            return Err("name is required".to_string());
+            return Err("The name is empty. Write a name.".to_string());
         }
         Ok(())
     }
@@ -79,30 +80,36 @@ pub struct EntryInput {
 impl EntryInput {
     fn verify(&self) -> Result<(), String> {
         if self.title.trim().is_empty() {
-            return Err("title is required".to_string());
+            return Err("The title is empty. Write a title.".to_string());
         }
         let ratings = self.earlier.iter().map(|run| run.rating);
         for r in ratings.chain([self.rating]).flatten() {
             if !(1..=7).contains(&r) {
-                return Err(format!("invalid rating: {r}"));
+                return Err(format!(
+                    "The rating {r} does not exist. Use a number from 1 to 7."
+                ));
             }
         }
         if !STATUSES.contains(&self.status.as_str()) {
-            return Err(format!("invalid status: {}", self.status));
+            return Err(one_of("status", &self.status, STATUSES));
         }
         for run in &self.earlier {
             if !ENDED_STATUSES.contains(&run.status.as_str()) {
-                return Err(format!("invalid status of an earlier run: {}", run.status));
+                return Err(one_of(
+                    "status of an earlier run",
+                    &run.status,
+                    ENDED_STATUSES,
+                ));
             }
         }
         if self.score <= 0.0 {
-            return Err("score must be positive".to_string());
+            return Err("The score must be more than 0.".to_string());
         }
         if self.duration <= 0 {
-            return Err("duration must be positive".to_string());
+            return Err("The duration must be more than 0.".to_string());
         }
         if !INTERESTS.contains(&self.interest.as_str()) {
-            return Err(format!("invalid interest: {}", self.interest));
+            return Err(one_of("interest", &self.interest, INTERESTS));
         }
         let run_dates = self.earlier.iter().flat_map(|r| [&r.started, &r.ended]);
         for date in [&self.added, &self.started, &self.ended]
@@ -111,7 +118,9 @@ impl EntryInput {
             .flatten()
         {
             if !is_date(date) {
-                return Err(format!("invalid date: {date}"));
+                return Err(format!(
+                    "The date \"{date}\" is not valid. Use 2024, 2024-03, or 2024-03-15."
+                ));
             }
         }
         Ok(())
@@ -175,10 +184,33 @@ CREATE TABLE IF NOT EXISTS entries (
     earlier TEXT NOT NULL DEFAULT '[]'
 )";
 
+const SELECT_BACKLOGS: &str =
+    "SELECT id, name, unit, icon, template FROM backlogs ORDER BY position, id";
+const SELECT_ENTRIES: &str = "SELECT id, title, rating, status, score, duration, interest, review, added, started, ended, earlier FROM entries WHERE backlog_id = ?1 ORDER BY id";
 const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, review, added, started, ended, earlier) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)";
 
+fn one_of(field: &str, value: &str, options: &[&str]) -> String {
+    format!(
+        "The {field} \"{value}\" does not exist. Use one of these: {}.",
+        options.join(", ")
+    )
+}
+
+// The user reads this text, so it says what happened and what to do.
 fn sql_err(e: rusqlite::Error) -> String {
-    e.to_string()
+    match e.sqlite_error_code() {
+        Some(ErrorCode::DiskFull) => "The disk is full. Free some space and try again.".to_string(),
+        Some(ErrorCode::DatabaseBusy | ErrorCode::DatabaseLocked) => {
+            "A different program uses the data file. Close it and try again.".to_string()
+        }
+        Some(ErrorCode::ReadOnly | ErrorCode::CannotOpen | ErrorCode::PermissionDenied) => {
+            "BackSaw has no permission to use the data file. Change the permissions of the file and its folder, and try again.".to_string()
+        }
+        Some(ErrorCode::DatabaseCorrupt | ErrorCode::NotADatabase) => {
+            "The data file is damaged. Move it to a different folder and try again. BackSaw then starts empty, and you can import your last export.".to_string()
+        }
+        _ => format!("The data file gave this error: {e}."),
+    }
 }
 
 fn runs_to_json(runs: &[Run]) -> Result<String, String> {
@@ -191,12 +223,12 @@ fn runs_from_json(json: &str) -> rusqlite::Result<Vec<Run>> {
     })
 }
 
-fn name_err(e: rusqlite::Error) -> String {
+fn name_err(e: rusqlite::Error, name: &str) -> String {
     match e {
         rusqlite::Error::SqliteFailure(f, _)
             if f.extended_code.get() == rusqlite::ffi::SQLITE_CONSTRAINT_UNIQUE =>
         {
-            "a backlog with this name already exists".to_string()
+            format!("A backlog with the name \"{name}\" already exists. Use a different name.")
         }
         e => sql_err(e),
     }
@@ -229,13 +261,31 @@ fn insert(conn: &Connection, backlog_id: i64, input: EntryInput) -> Result<Entry
 }
 
 fn init(conn: &Connection) -> Result<(), String> {
-    conn.execute_batch(SCHEMA).map_err(sql_err)
+    conn.execute_batch(SCHEMA).map_err(sql_err)?;
+    // The tables of a different version can miss a column.
+    for select in [SELECT_BACKLOGS, SELECT_ENTRIES] {
+        if let Err(e) = conn.prepare(select) {
+            return Err(match e {
+                rusqlite::Error::SqlInputError { .. } => "The data file is from a different version of BackSaw. Open it with that version and export your data. Then move the file to a different folder, try again, and import the export.".to_string(),
+                e => sql_err(e),
+            });
+        }
+    }
+    Ok(())
+}
+
+fn open_file(file: &Path) -> Result<Connection, String> {
+    if let Some(dir) = file.parent() {
+        std::fs::create_dir_all(dir)
+            .map_err(|e| format!("BackSaw cannot make the folder for its data: {e}."))?;
+    }
+    let conn = Connection::open(file).map_err(sql_err)?;
+    init(&conn)?;
+    Ok(conn)
 }
 
 fn list_all_backlogs(conn: &Connection) -> Result<Vec<Backlog>, String> {
-    let mut stmt = conn
-        .prepare("SELECT id, name, unit, icon, template FROM backlogs ORDER BY position, id")
-        .map_err(sql_err)?;
+    let mut stmt = conn.prepare(SELECT_BACKLOGS).map_err(sql_err)?;
     let rows = stmt
         .query_map([], |r| {
             Ok(Backlog {
@@ -258,7 +308,7 @@ fn insert_backlog(conn: &Connection, input: BacklogInput) -> Result<Backlog, Str
         "INSERT INTO backlogs (name, unit, icon, template, position) VALUES (?1, ?2, ?3, ?4, (SELECT COALESCE(MAX(position), 0) + 1 FROM backlogs))",
         params![input.name, input.unit, input.icon, input.template],
     )
-    .map_err(name_err)?;
+    .map_err(|e| name_err(e, &input.name))?;
     Ok(Backlog {
         id: conn.last_insert_rowid(),
         input,
@@ -272,9 +322,9 @@ fn rename_backlog(conn: &Connection, id: i64, input: BacklogInput) -> Result<Bac
             "UPDATE backlogs SET name = ?2, unit = ?3, icon = ?4, template = ?5 WHERE id = ?1",
             params![id, input.name, input.unit, input.icon, input.template],
         )
-        .map_err(name_err)?;
+        .map_err(|e| name_err(e, &input.name))?;
     if rows == 0 {
-        return Err("backlog not found".to_string());
+        return Err("This backlog does not exist any more.".to_string());
     }
     Ok(Backlog { id, input })
 }
@@ -298,11 +348,7 @@ fn remove_backlog(conn: &Connection, id: i64) -> Result<(), String> {
 }
 
 fn list(conn: &Connection, backlog_id: i64) -> Result<Vec<Entry>, String> {
-    let mut stmt = conn
-        .prepare(
-            "SELECT id, title, rating, status, score, duration, interest, review, added, started, ended, earlier FROM entries WHERE backlog_id = ?1 ORDER BY id",
-        )
-        .map_err(sql_err)?;
+    let mut stmt = conn.prepare(SELECT_ENTRIES).map_err(sql_err)?;
     let rows = stmt
         .query_map([backlog_id], |r| {
             Ok(Entry {
@@ -348,7 +394,7 @@ fn update(conn: &Connection, id: i64, input: EntryInput) -> Result<Entry, String
         )
         .map_err(sql_err)?;
     if rows == 0 {
-        return Err("entry not found".to_string());
+        return Err("This entry does not exist any more.".to_string());
     }
     Ok(Entry { id, input })
 }
@@ -371,8 +417,13 @@ fn delete_all(conn: &mut Connection, ids: &[i64]) -> Result<(), String> {
 }
 
 fn import(conn: &mut Connection, json: &str) -> Result<Vec<Backlog>, String> {
-    let payload: FileEnvelope =
-        serde_json::from_str(json).map_err(|e| format!("invalid JSON: {e}"))?;
+    let payload: FileEnvelope = serde_json::from_str(json).map_err(|e| {
+        if e.is_data() {
+            format!("The file does not have the format of a BackSaw export: {e}.")
+        } else {
+            "The file is damaged or is not a BackSaw export. Choose a different file.".to_string()
+        }
+    })?;
     let tx = conn.transaction().map_err(sql_err)?;
     // The cascade deletes the entries.
     tx.execute("DELETE FROM backlogs", []).map_err(sql_err)?;
@@ -380,6 +431,10 @@ fn import(conn: &mut Connection, json: &str) -> Result<Vec<Backlog>, String> {
     for FileBacklog { backlog, entries } in payload.backlogs {
         let backlog = insert_backlog(&tx, backlog)?;
         for input in entries {
+            input.verify().map_err(|e| {
+                let (title, name) = (&input.title, &backlog.input.name);
+                format!("The entry \"{title}\" of \"{name}\" has an error. {e}")
+            })?;
             insert(&tx, backlog.id, input)?;
         }
         inserted.push(backlog);
@@ -401,9 +456,17 @@ fn export(conn: &Connection) -> Result<String, String> {
     serde_json::to_string_pretty(&FileEnvelope { backlogs }).map_err(|e| e.to_string())
 }
 
+// It opens the file here and not at the start of the app, so that the window can show an error.
 #[tauri::command]
-pub fn init_db(db: State<'_, Db>) -> Result<(), String> {
-    init(&*db.0.lock().map_err(|e| e.to_string())?)
+pub fn init_db(app: AppHandle) -> Result<(), String> {
+    if app.try_state::<Db>().is_some() {
+        return Ok(());
+    }
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let file = dir.join("backsaw.db");
+    let conn = open_file(&file).map_err(|e| format!("{e}\n\nData file: {}", file.display()))?;
+    app.manage(Db(Mutex::new(conn)));
+    Ok(())
 }
 
 #[tauri::command]
@@ -459,14 +522,6 @@ pub fn import_backlogs(db: State<'_, Db>, json: String) -> Result<Vec<Backlog>, 
 #[tauri::command]
 pub fn export_backlogs(db: State<'_, Db>) -> Result<String, String> {
     export(&*db.0.lock().map_err(|e| e.to_string())?)
-}
-
-pub fn open(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
-    let dir = app.path().app_data_dir()?;
-    std::fs::create_dir_all(&dir)?;
-    let conn = Connection::open(dir.join("backsaw.db"))?;
-    app.manage(Db(Mutex::new(conn)));
-    Ok(())
 }
 
 #[cfg(test)]
@@ -647,14 +702,13 @@ mod tests {
         let books = add_backlog_named(&c, "Books");
         assert_eq!(
             insert_backlog(&c, named("  ")).err().unwrap(),
-            "name is required"
+            "The name is empty. Write a name."
         );
-        let duplicate = "a backlog with this name already exists";
-        assert_eq!(insert_backlog(&c, named("games")).err().unwrap(), duplicate);
         assert_eq!(
-            rename_backlog(&c, books, named("GAMES")).err().unwrap(),
-            duplicate
+            insert_backlog(&c, named("games")).err().unwrap(),
+            "A backlog with the name \"games\" already exists. Use a different name."
         );
+        assert!(rename_backlog(&c, books, named("GAMES")).is_err());
     }
 
     #[test]
@@ -680,10 +734,13 @@ mod tests {
     #[test]
     fn update_missing_id_fails() {
         let c = conn();
-        assert_eq!(update(&c, 99, valid()).err().unwrap(), "entry not found");
+        assert_eq!(
+            update(&c, 99, valid()).err().unwrap(),
+            "This entry does not exist any more."
+        );
         assert_eq!(
             rename_backlog(&c, 99, named("Games")).err().unwrap(),
-            "backlog not found"
+            "This backlog does not exist any more."
         );
     }
 
@@ -727,7 +784,7 @@ mod tests {
         let bad_second = r#"{"backlogs":[{"name":"A","unit":null,"entries":[]},{"name":"a","unit":null,"entries":[]}]}"#;
         assert_eq!(
             import(&mut c, bad_second).err().unwrap(),
-            "a backlog with this name already exists"
+            "A backlog with the name \"a\" already exists. Use a different name."
         );
         assert_eq!(export(&c).unwrap(), before);
         assert_eq!(list(&c, games).unwrap().len(), 1);
@@ -753,5 +810,50 @@ mod tests {
         let json = export(&c).unwrap();
         import(&mut c, &json).unwrap();
         assert_eq!(export(&c).unwrap(), json);
+    }
+
+    #[test]
+    fn import_errors_name_the_entry() {
+        let mut c = conn();
+        let games = add_backlog_named(&c, "Games");
+        insert(&c, games, valid()).unwrap();
+        let bad = export(&c).unwrap().replace("8.7", "0");
+        assert_eq!(
+            import(&mut c, &bad).err().unwrap(),
+            "The entry \"Hades\" of \"Games\" has an error. The score must be more than 0."
+        );
+        let missing = import(&mut c, r#"{"games":[]}"#).err().unwrap();
+        assert!(missing.contains("missing field `backlogs`"), "{missing}");
+    }
+
+    #[test]
+    fn a_data_file_that_does_not_load_explains_why() {
+        let dir = std::env::temp_dir().join(format!("backsaw-test-{}", std::process::id()));
+        let file = dir.join("backsaw.db");
+        drop(open_file(&file).unwrap());
+        assert!(open_file(&file).is_ok());
+
+        std::fs::write(
+            &file,
+            "not a database, but long enough to have a header ".repeat(20),
+        )
+        .unwrap();
+        assert!(open_file(&file).err().unwrap().contains("damaged"));
+
+        std::fs::remove_file(&file).unwrap();
+        let old = Connection::open(&file).unwrap();
+        old.execute_batch(
+            "CREATE TABLE backlogs (id INTEGER PRIMARY KEY, name TEXT, position INTEGER)",
+        )
+        .unwrap();
+        assert!(open_file(&file)
+            .err()
+            .unwrap()
+            .contains("different version"));
+
+        std::fs::remove_dir_all(&dir).unwrap();
+        std::fs::write(&dir, "").unwrap();
+        assert!(open_file(&file).err().unwrap().contains("folder"));
+        std::fs::remove_file(&dir).unwrap();
     }
 }

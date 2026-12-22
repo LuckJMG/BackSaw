@@ -148,6 +148,13 @@ Tabs next to the name of the backlog switch the view. When the list is narrow, "
 - A double click on the edge brings back the first width. With the keyboard, the arrow keys move the edge, and Enter brings back the first width.
 - The app remembers both widths. The sidebar goes from 160 to 400 px, and starts at 208 px. The entry panel goes from 352 to 720 px, and starts at 352 px, because its two columns of fields need that space.
 
+## Errors
+
+- An error says what happened. If the user can solve it, it then says how. Use short sentences and no codes. Show the text of the system only if the app does not know the cause.
+- In a dialog or a form, the error is next to the action, in `danger`. Otherwise, it is a message at the bottom that stays until the user closes it.
+- If the backlogs do not load, the error takes the whole window, with the path of the data file and a "Try again" button.
+- An import error names the entry with the problem, and says that nothing changed.
+
 ## Window
 
 The app remembers the size of the window, and if it was maximized. The desktop decides the position.

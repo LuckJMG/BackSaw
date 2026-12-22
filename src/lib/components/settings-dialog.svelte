@@ -40,10 +40,13 @@ async function exportJson() {
 			filters: [{ name: "JSON", extensions: ["json"] }],
 		});
 		if (!path) return;
-		await writeTextFile(path, await exportBacklogs());
+		const json = await exportBacklogs();
+		await writeTextFile(path, json).catch(() => {
+			throw "Make sure that you can change files in that folder and that the disk has space, or choose a different folder.";
+		});
 		open = false;
 	} catch (e) {
-		error = e instanceof Error ? e.message : String(e);
+		error = `The export was not saved. ${e}`;
 	} finally {
 		busy = false;
 	}
@@ -60,7 +63,7 @@ async function pickImportFile() {
 		pendingImportPath = picked;
 		importConfirmOpen = true;
 	} catch (e) {
-		error = e instanceof Error ? e.message : String(e);
+		error = `The file dialog did not open. ${e}`;
 	}
 }
 
@@ -68,12 +71,14 @@ async function runImport() {
 	if (!pendingImportPath) return;
 	busy = true;
 	try {
-		const text = await readTextFile(pendingImportPath);
+		const text = await readTextFile(pendingImportPath).catch(() => {
+			throw "BackSaw cannot read the file. Make sure that it exists and that you can open it, or choose a different file.";
+		});
 		const result = await importBacklogs(text);
 		onReplaced?.(result);
 		open = false;
 	} catch (e) {
-		error = e instanceof Error ? e.message : String(e);
+		error = `Nothing was imported, and your backlogs did not change. ${e}`;
 	} finally {
 		busy = false;
 	}
@@ -128,7 +133,7 @@ async function runImport() {
 			Export
 		</button>
 		{#if error}
-			<p class="col-span-full text-danger">{error}</p>
+			<p role="alert" class="col-span-full text-danger select-text wrap-anywhere">{error}</p>
 		{/if}
 	</div>
 </Modal>

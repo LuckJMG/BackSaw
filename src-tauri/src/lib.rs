@@ -15,7 +15,6 @@ pub fn run() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
-            db::open(app)?;
             for window in app.webview_windows().values() {
                 // On Wayland, Tauri adds a tall GTK bar. Without it, the desktop draws its own.
                 #[cfg(target_os = "linux")]

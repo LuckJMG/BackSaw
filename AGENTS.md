@@ -41,6 +41,7 @@ Build one feature at a time, and add only the structure that the feature needs. 
 
 ## Rules
 
+- The user reads the errors of `db.rs`. Write them by the section Errors of `DESIGN.md`.
 - All SQL lives in `src-tauri/src/db.rs`. The frontend reaches it only through the `invoke()` wrappers in `src/lib/db.ts`. Do not use `tauri-plugin-sql`.
 - In `db.rs`, put the logic in a function over `Connection` and keep the command as a thin wrapper, so that tests can use in-memory SQLite.
 - The statuses, the interests, the rating range, and the entry fields exist in both `db.rs` and `src/lib/db.ts`. Change both together. No check compares them.

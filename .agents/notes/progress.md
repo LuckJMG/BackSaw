@@ -129,3 +129,8 @@
 - Decision (user, 2026-12-22): no edits inside the table for now. The arrow keys open the next entry in the panel. If this is not enough, edit only the score and the duration in the table.
 - Agent choice: an entry that goes back to pending loses a start date of today, because the start was a mistake.
 - Decision (user, 2026-12-22): shortcuts for a new entry, the search, the three views, Undo, the rating, and the delete. Ctrl+Z works only while the Undo message is visible.
+
+## Review template
+
+- Requirement (user, 2026-12-22): a backlog can have a template that each review starts with.
+- Agent choices: the template is not stored in the entry until the user changes the text, and a pending entry does not show it, because there is nothing to review.

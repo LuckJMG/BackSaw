@@ -90,6 +90,8 @@ export type BacklogInput = {
 	unit: string | null;
 	// A name from backlog-icon.svelte. Without it, the first letter is the symbol.
 	icon: string | null;
+	// Markdown that the review of an entry starts with.
+	template: string | null;
 };
 
 export type Backlog = BacklogInput & { id: number };

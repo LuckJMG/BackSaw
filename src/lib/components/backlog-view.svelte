@@ -270,6 +270,7 @@ function onkeydown(e: KeyboardEvent) {
 			<EntryPanel
 				entry={selected}
 				unit={backlog.unit}
+				template={backlog.template}
 				bind:expanded
 				onSave={(id, change) => save([id], change)}
 				onDelete={() => askToDelete([selected.id])}

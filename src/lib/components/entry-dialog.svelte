@@ -20,6 +20,7 @@ import {
 	type EntryStatus,
 	isEnded,
 } from "#lib/db.ts";
+import { reviewToStore } from "#lib/text.ts";
 
 type Props = {
 	backlog: Backlog;
@@ -36,7 +37,8 @@ const EMPTY = {
 	score: null as number | null,
 	duration: null as number | null,
 	rating: null as EntryRating | null,
-	review: "",
+	// Null until the user writes.
+	review: null as string | null,
 	ended: null as string | null,
 };
 
@@ -63,7 +65,10 @@ async function submit() {
 			title: form.title.trim(),
 			score: form.score,
 			duration: form.duration,
-			review: form.review.trim() || null,
+			review:
+				form.review === null
+					? null
+					: reviewToStore(form.review, backlog.template),
 			added: today(),
 			started: form.status === "active" ? today() : null,
 			// The entry can have ended long ago, so only the user knows the date.
@@ -74,7 +79,7 @@ async function submit() {
 		if (bulk) {
 			form.title = "";
 			form.rating = null;
-			form.review = "";
+			form.review = null;
 			form.ended = null;
 			titleInput.focus();
 		} else open = false;
@@ -150,7 +155,7 @@ async function submit() {
 				<p class="font-medium" aria-hidden="true">Rating</p>
 				<RatingBar value={form.rating} onChange={(rating) => (form.rating = rating)} />
 			</div>
-			<ReviewEditor class="min-h-24" value={form.review} onInput={(text) => (form.review = text)} />
+			<ReviewEditor class="min-h-24" value={form.review ?? (form.status === "pending" ? "" : (backlog.template ?? ""))} onInput={(text) => (form.review = text)} />
 		{/if}
 		{#if error}
 			<p role="alert" class="text-danger">{error}</p>

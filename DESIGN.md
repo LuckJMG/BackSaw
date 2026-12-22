@@ -94,6 +94,8 @@ A review is Markdown, and the user edits the formatted text directly. The marks,
 - A rule is a line of 1 px in `border`.
 - Images and tables stay as the user wrote them.
 
+A backlog can have a template for its reviews. The review of an entry shows the template from the moment that the user starts the entry. The entry stores nothing until the user changes the text, so a new template also reaches the reviews that are still empty.
+
 ## Space, corners, and depth
 
 - Space: 4, 8, 12, 16, 24, 32, and 48 px. A row is 40 px high, or 52 px in History, where it can have a review. All rows of a list have the same height.

@@ -8,13 +8,20 @@ import type { ClassValue } from "svelte/elements";
 import { addressAtCursor, reviewPreview, toggleFormat } from "#lib/markdown.ts";
 
 type Props = {
+	label?: string;
 	value: string;
 	onInput: (text: string) => void;
 	onBlur?: () => void;
 	class?: ClassValue;
 };
 
-let { value, onInput, onBlur, class: className }: Props = $props();
+let {
+	label = "Review",
+	value,
+	onInput,
+	onBlur,
+	class: className,
+}: Props = $props();
 
 const id = $props.id();
 const fromOutside = Annotation.define<boolean>();
@@ -117,7 +124,7 @@ $effect(() => {
 />
 
 <div class="flex flex-col gap-2">
-	<span {id} class="font-medium">Review</span>
+	<span {id} class="font-medium">{label}</span>
 	<div
 		bind:this={parent}
 		class={[

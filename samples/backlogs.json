@@ -4,6 +4,7 @@
 			"name": "Games",
 			"unit": "h",
 			"icon": "gamepad-2",
+			"template": "## Historia\n\n## Jugabilidad\n\n## Qué me dejó",
 			"entries": [
 				{
 					"title": "Undertale",

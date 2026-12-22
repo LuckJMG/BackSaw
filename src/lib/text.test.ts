@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { firstSentence } from "./text";
+import { firstSentence, reviewToStore } from "./text";
 
 test("only the first sentence remains", () => {
 	expect(firstSentence("Es corto. Y gracioso.")).toBe("Es corto.");
@@ -15,4 +15,13 @@ test("the format and the titles do not count", () => {
 		"Corto y bueno.",
 	);
 	expect(firstSentence("# Solo un título")).toBe("Solo un título");
+});
+
+test("a template is not a review until the user changes it", () => {
+	expect(reviewToStore("## Story", "## Story")).toBeNull();
+	expect(reviewToStore("## Story\n\nGood", "## Story")).toBe(
+		"## Story\n\nGood",
+	);
+	expect(reviewToStore(" ", "## Story")).toBe("");
+	expect(reviewToStore(" ", null)).toBeNull();
 });

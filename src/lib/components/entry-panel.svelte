@@ -25,10 +25,13 @@ import {
 } from "#lib/db.ts";
 import { cancelRun, startAgain } from "#lib/runs.ts";
 import { shortcut } from "#lib/shortcuts.ts";
+import { reviewToStore } from "#lib/text.ts";
 
 type Props = {
 	entry: DbEntry;
 	unit: string | null;
+	// The text that the review starts with.
+	template: string | null;
 	expanded: boolean;
 	onSave: (id: number, change: Partial<EntryInput>) => void;
 	onDelete: () => void;
@@ -38,6 +41,7 @@ type Props = {
 let {
 	entry,
 	unit,
+	template,
 	expanded = $bindable(false),
 	onSave,
 	onDelete,
@@ -48,10 +52,12 @@ let {
 const id = untrack(() => entry.id);
 const save = (change: Partial<EntryInput>) => onSave(id, change);
 
-// The user did not try a pending entry yet, unless it has an earlier run.
-const hasRating = $derived(
+// A pending entry has no rating and no template, unless it has an earlier run.
+const wasTried = $derived(
 	entry.status !== "pending" || entry.earlier.length > 0,
 );
+
+const shownTemplate = $derived(wasTried ? template : null);
 
 let openRun = $state<number | null>(null);
 
@@ -71,15 +77,14 @@ function saveReview() {
 	if (unsaved === null) return;
 	const text = unsaved;
 	unsaved = null;
-	save({ review: text.trim() ? text : null });
+	save({ review: reviewToStore(text, shownTemplate) });
 }
 onDestroy(saveReview);
 
 function onkeydown(e: KeyboardEvent) {
 	const pressed = shortcut(e);
 	const rating = RATING_VALUES.find((value) => String(value) === pressed);
-	if (hasRating && (rating || pressed === "0"))
-		save({ rating: rating ?? null });
+	if (wasTried && (rating || pressed === "0")) save({ rating: rating ?? null });
 	if (e.key !== "Escape" || document.querySelector("dialog[open]")) return;
 	e.preventDefault();
 	// A blur saves the field that the user edits.
@@ -128,7 +133,7 @@ function onkeydown(e: KeyboardEvent) {
 			autocomplete="off"
 			onchange={(e) => saveField(e, (input) => ({ title: input.value.trim() }))}
 		/>
-		{#if hasRating}
+		{#if wasTried}
 			<RatingBar value={entry.rating} onChange={(rating) => save({ rating })} />
 		{/if}
 		<div class="grid grid-cols-2 gap-4">
@@ -235,7 +240,7 @@ function onkeydown(e: KeyboardEvent) {
 		</div>
 		<ReviewEditor
 			class={expanded ? "min-h-96 p-4 text-base/relaxed" : "min-h-48"}
-			value={entry.review ?? ""}
+			value={entry.review ?? shownTemplate ?? ""}
 			onInput={(text) => {
 				unsaved = text;
 				clearTimeout(typing);

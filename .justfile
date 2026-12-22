@@ -35,10 +35,16 @@ clean:
 	rm -rf ~/.local/share/com.luckjmg.backsaw.dev/backsaw.db
 
 # On Wayland, the desktop finds the icon of a window through a desktop entry with the name of its app id.
+# The icon theme folders let the desktop use the small logo at 32 px or less.
 [linux]
 _desktop-entry:
+	for size in 16 22 24 32 48 64 128 256; do \
+		icon=icon; [ $size -gt 32 ] || icon=icon-small; \
+		mkdir -p ~/.local/share/icons/hicolor/${size}x${size}/apps; \
+		ln -sf "{{justfile_directory()}}/src-tauri/icons/source/$icon.svg" ~/.local/share/icons/hicolor/${size}x${size}/apps/backsaw-dev.svg; \
+	done
 	mkdir -p ~/.local/share/applications
-	printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=BackSaw' 'Exec="{{justfile_directory()}}/src-tauri/target/debug/backsaw"' 'Icon={{justfile_directory()}}/src-tauri/icons/source/icon.svg' 'StartupWMClass=backsaw' 'NoDisplay=true' > ~/.local/share/applications/backsaw.desktop
+	printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=BackSaw' 'Exec="{{justfile_directory()}}/src-tauri/target/debug/backsaw"' 'Icon=backsaw-dev' 'StartupWMClass=backsaw' 'NoDisplay=true' > ~/.local/share/applications/backsaw.desktop
 
 [macos]
 [windows]

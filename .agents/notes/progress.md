@@ -86,3 +86,11 @@ None.
 - Decision (user, 2026-12-22): the app sets the dates by itself, and the user can correct them.
 - Decision (user, 2026-12-22): a date can be empty, only a year, or a year and a month.
 - Implemented (2026-12-22). Agent choices: `started` is set when an entry becomes active, and `ended` when it ends, only if they are empty. An entry that goes back to pending or active loses its end date. An entry that the user adds as already ended gets no end date, because it can have ended long ago. A change between ended statuses keeps the end date. History goes from the last end date to the first.
+
+## First use of the app (user, 2026-12-22)
+- Decision: the product is called BackSaw. Reason: logs are processed with saws. The identifier is now `com.luck.backsaw`.
+- Decision: several runs of one entry wait. The core of the product must work first.
+- Requirement: a native title bar that takes little space.
+- Requirement: History shows only the first sentence of the review, or a separate summary field. The agent chose the first sentence, because it needs no extra field.
+- Requirement: controls show the hand pointer, menus follow the style of the app and show symbols, dates can also come from a calendar, all fields can filter the list, and a second click on an entry closes it.
+- Requirement: interest options go Low, Neutral, High. A "not rated" option replaces the Clear button. Started and Ended belong together, and the hint about optional month and day is not necessary.

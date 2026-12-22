@@ -1,6 +1,6 @@
-# Backlog
+# BackSaw
 
-Local-first desktop app (Tauri 2, SvelteKit SPA, Rust, SQLite) that tracks a backlog of any media. It ranks what to start next by value per unit of time.
+BackSaw is a local-first desktop app (Tauri 2, SvelteKit SPA, Rust, SQLite) that tracks a backlog of any media. It ranks what to start next by value per unit of time. The name comes from the saw that processes logs. In the UI and the code, a backlog is still one list of entries.
 
 ## Product decisions
 
@@ -66,6 +66,8 @@ If you run `just clean`, it deletes the local database with all entries. It work
 
 ## Traps
 
+- On Wayland, Tauri adds its own tall title bar. `src-tauri/src/lib.rs` removes it, so that the desktop draws the native one. The window starts hidden for this reason.
+- A native `<select>` and `<input type="date">` do not follow `DESIGN.md` in WebKitGTK. Use `select.svelte` and `date-field.svelte`.
 - `README.md` is still the Tauri template. It does not describe this project.
 - An import replaces all backlogs and their entries. The file format has no version, so a format change breaks old exports.
 - The frontend relies on ids that SQLite never reuses (`AUTOINCREMENT`). `+page.svelte` uses the backlog id as the key that resets the view.

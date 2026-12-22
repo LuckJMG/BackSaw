@@ -64,7 +64,7 @@ In a list, the rating is a filled chip with its word. The two ends are solid, so
 | 6 Excellent | `#d3e2d8` | `#22703c` | `#2d3d34` | `#7fd09b` |
 | 7 Masterpiece | `#176b36` | `#ffffff` | `#6fd693` | `#18181a` |
 
-In an open entry, the rating is a bar of seven steps with the word. The filled steps use the text color of the rating, or the fill color for 1 and 7. The empty steps use `#d5d5da` in light mode and `#3d3d43` in dark mode. The user selects a step to set the rating.
+In an open entry, the rating is a bar of seven steps with the word. The filled steps use the text color of the rating, or the fill color for 1 and 7. The empty steps use `#d5d5da` in light mode and `#3d3d43` in dark mode. The user selects a step to set the rating. A crossed circle before the steps means "Not rated", and it is selected when the entry has no rating.
 
 ## Text
 
@@ -94,6 +94,7 @@ A review line has a maximum width of 36 em.
 
 - Text goes to the left. A value with a symbol, such as a status or an interest, also goes to the left, with the symbol first.
 - Numbers go to the right, with digits of equal width. A duration shows its unit in each row: `25 h`. Use the unit as the user wrote it, and suggest abbreviations. If the backlog has no unit, show only the number.
+- The background of a row reaches 8 px past its text on each side.
 - Dates go to the right too, so that the years align. A date shows only the parts that it has: `5 Mar 2024`, `Mar 2024`, or `2024`. A date field uses `2024-03-05`.
 - A value with no symbol, such as a rating chip, is centered.
 - A column title aligns like its content.
@@ -103,12 +104,13 @@ A review line has a maximum width of 36 em.
 Tabs next to the name of the backlog switch the view. The ranking and the statistics can become tabs later.
 
 - Up next: what to do now. Active entries come first, with their symbol and no position. Pending entries follow in priority order, with their position (1, 2, 3) before the title. The order is fixed.
-- History: what the user tried. Each row has the title, an extract of the review, the end date, and the rating. The last entry that ended goes first, and entries without an end date go last.
-- All: every entry of the backlog, to explore. It has search, a status filter, and sorting by any column.
+- History: what the user tried. Each row has the title, the first sentence of the review, the end date, and the rating. The last entry that ended goes first, and entries without an end date go last.
+- All: every entry of the backlog, to explore. It has search, sorting by any column, and a filter for each field. The Filter button opens the filters above the list and shows how many fields filter it.
 
 ## An open entry
 
 - A selected entry opens in a panel at the right of the list. The panel is for a look and for quick edits. The list stays visible and keeps the entry selected.
+- A second click on the open entry closes the panel.
 - When the list is narrow, it hides the score, the duration, the interest, and the dates in All. The open entry shows them.
 - Each edit saves on its own. A message with an Undo button appears for 8 seconds.
 - The user can expand the panel to the full main area for deep edits, such as the review.
@@ -122,6 +124,14 @@ Tabs next to the name of the backlog switch the view. The ranking and the statis
 ## Theme
 
 The app follows the theme of the system by default. The user can select system, light, or dark in Settings.
+
+## Menus and dates
+
+- A menu and a calendar float over the app, in `surface` with a `border`. Do not use the menus of the system, because they do not show the symbols.
+- A menu shows each option as the lists show it, with its symbol.
+- A set of options goes in one line, from low to high if it has an order: Low, Neutral, High.
+- A date field accepts text, and its button opens a calendar. The calendar can also pick only the month or only the year.
+- Started and Ended go side by side, because they belong together. Added goes apart from them.
 
 ## Buttons
 

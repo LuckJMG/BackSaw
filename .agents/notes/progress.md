@@ -114,7 +114,8 @@
 - Requirement (user, 2026-12-22): edit the Markdown of a review with live preview.
 - Implemented with CodeMirror 6 (2026-12-22). Reason for the dependency: an own editor over `contenteditable` must solve undo, selection, and input methods for three web engines.
 - Agent choices: a line of dashes is always a rule, an indent does not make code, and HTML stays as text. History skips the titles and the marks of the review.
-- Links do not open yet, because the app has no plugin to open the browser.
+- Decision (user, 2026-12-22): Ctrl and a click open a link, with the opener plugin of Tauri. The app opens only `http` and `https` pages.
+- Proposal of the agent, with no decision yet: images wait for the cover art, because both need the same storage and export, and tables stay as text.
 
 ## Width of the panels
 

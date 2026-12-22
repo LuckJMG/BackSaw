@@ -64,6 +64,7 @@ If you run `just clean`, it deletes the local database with all entries. It work
 
 ## Traps
 
+- The permission in `src-tauri/capabilities/default.json` also limits the links to `http` and `https`. A new kind of link needs a change there and in `addressOf` in `src/lib/markdown.ts`.
 - `src/lib/components/review-editor.svelte` uses CodeMirror, whose own styles are outside the layers of Tailwind. A Tailwind class for a property that CodeMirror sets needs `!`.
 - On Wayland, Tauri adds its own tall title bar. `src-tauri/src/lib.rs` removes it, so that the desktop draws the native one. The window starts hidden for this reason.
 - On Wayland, a window has no icon of its own. The desktop reads it from `backsaw.desktop`, because the app id is `backsaw`. `just dev` writes that file in `~/.local/share/applications`.

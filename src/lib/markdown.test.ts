@@ -1,7 +1,13 @@
 import { expect, test } from "bun:test";
 import { ensureSyntaxTree } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
-import { firstText, preview, reviewLanguage, toggleFormat } from "./markdown";
+import {
+	addressAtCursor,
+	firstText,
+	preview,
+	reviewLanguage,
+	toggleFormat,
+} from "./markdown";
 
 function editor(text: string): EditorState {
 	// A bar is the cursor, and two bars are a selection.
@@ -50,6 +56,20 @@ test("lists, quotes, and lines", () => {
 
 test("a line of dashes does not make a title of the text above", () => {
 	expect(firstText("Text\n---\nmore")).toBe("Text");
+});
+
+test("a link opens only a web page", () => {
+	const address = (text: string) => addressAtCursor(editor(text));
+	expect(address("a [b|](https://c.d/e?f=1) g")).toBe("https://c.d/e?f=1");
+	expect(address("a [b](https://c.d/e) |g")).toBe(null);
+	expect(address("see https://c.d/|e.")).toBe("https://c.d/e");
+	expect(address("<https://c.|d>")).toBe("https://c.d");
+	expect(address("[b|](c.d/e)")).toBe("https://c.d/e");
+	expect(address("www.c|.com")).toBe("https://www.c.com");
+	expect(address("[b|](file:///etc/passwd)")).toBe(null);
+	expect(address("[b|](javascript:alert)")).toBe(null);
+	expect(address("a|@c.com")).toBe(null);
+	expect(seen("|\n[a](file:///b) [e](https://c.d)")).toBe("\n[a](file:///b) e");
 });
 
 test("the format goes on and off", () => {

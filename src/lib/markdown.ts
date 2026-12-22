@@ -14,12 +14,18 @@ import {
 	type ViewUpdate,
 	WidgetType,
 } from "@codemirror/view";
-import { type MarkdownConfig, parser, Strikethrough } from "@lezer/markdown";
+import {
+	Autolink,
+	type MarkdownConfig,
+	parser,
+	Strikethrough,
+} from "@lezer/markdown";
 
 // A review is prose, so the syntax that surprises in prose is out: a line of dashes
 // that makes a title of the text above it, an indent that makes code, and HTML.
 const REVIEW_SYNTAX: MarkdownConfig[] = [
 	Strikethrough,
+	Autolink,
 	{
 		remove: [
 			"SetextHeading",
@@ -48,6 +54,23 @@ const MARKED = [
 	"FencedCode",
 ];
 
+// The page that a link opens, or null if it is not a web page.
+function addressOf(node: Node, text: string): string | null {
+	// The address inside a link belongs to that link.
+	const isInside = node.parent?.name === "Link";
+	const url =
+		node.name === "Link"
+			? node.getChild("URL")
+			: node.name === "URL" && !isInside && node;
+	if (!url) return null;
+	const written = text.slice(url.from, url.to).replace(/^<|>$/g, "");
+	const isComplete = /^https?:\/\//i.test(written);
+	// An address such as `www.example.com` has no protocol, and an email is not a page.
+	if (!isComplete && /[:@]|^[/#.]/.test(written)) return null;
+	const address = isComplete ? written : `https://${written}`;
+	return URL.canParse(address) ? address : null;
+}
+
 function marksOf(node: Node, text: string): Mark[] {
 	const owner = { from: node.from, to: node.to };
 	const children = (name: string) => node.getChildren(name);
@@ -63,7 +86,7 @@ function marksOf(node: Node, text: string): Mark[] {
 		});
 	}
 	// Without an address, the brackets are only text.
-	if (node.name === "Link" && node.getChild("URL")) {
+	if (node.name === "Link" && addressOf(node, text)) {
 		const [open, close] = children("LinkMark");
 		return [
 			{ from: open.from, to: open.to, owner },
@@ -109,8 +132,9 @@ const TEXT_CLASSES: Record<string, string> = {
 	StrongEmphasis: "font-semibold",
 	Strikethrough: "line-through",
 	InlineCode: "rounded-sm bg-selected px-1",
-	Link: "underline underline-offset-2",
 };
+
+const LINK_KEY = /Mac/.test(navigator.platform) ? "Cmd" : "Ctrl";
 
 const LINE_CLASSES: Record<string, string> = {
 	ATXHeading1: "text-xl font-semibold",
@@ -173,8 +197,18 @@ export function preview(state: EditorState, focused: boolean): DecorationSet {
 
 	for (const node of nodesIn(tree, { from: 0, to: text.length })) {
 		const { name, from, to } = node;
-		const isLink = name === "Link" && !node.getChild("URL");
-		if (TEXT_CLASSES[name] && !isLink && from < to)
+		const address = addressOf(node, text);
+		if (address)
+			decorations.push(
+				Decoration.mark({
+					class: "underline underline-offset-2",
+					attributes: {
+						"data-address": address,
+						title: `${LINK_KEY}+click to open ${address}`,
+					},
+				}).range(from, to),
+			);
+		if (TEXT_CLASSES[name] && from < to)
 			decorations.push(
 				Decoration.mark({ class: TEXT_CLASSES[name] }).range(from, to),
 			);
@@ -228,6 +262,19 @@ const livePreview = ViewPlugin.fromClass(
 	},
 	{ decorations: (plugin) => plugin.decorations },
 );
+
+// The page of the link at the cursor.
+export function addressAtCursor(state: EditorState): string | null {
+	const tree =
+		ensureSyntaxTree(state, state.doc.length, 50) ?? syntaxTree(state);
+	const { from, to } = state.selection.main;
+	const text = state.doc.toString();
+	for (const node of nodesIn(tree, { from, to })) {
+		const address = addressOf(node, text);
+		if (address) return address;
+	}
+	return null;
+}
 
 // Adds the format to the selection or to the word at the cursor, or takes it away.
 export function toggleFormat(

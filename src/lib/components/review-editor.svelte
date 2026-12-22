@@ -2,9 +2,10 @@
 import { history, historyKeymap, standardKeymap } from "@codemirror/commands";
 import { Annotation } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
+import { openUrl } from "@tauri-apps/plugin-opener";
 import { onMount } from "svelte";
 import type { ClassValue } from "svelte/elements";
-import { reviewPreview, toggleFormat } from "#lib/markdown.ts";
+import { addressAtCursor, reviewPreview, toggleFormat } from "#lib/markdown.ts";
 
 type Props = {
 	value: string;
@@ -42,6 +43,14 @@ onMount(() => {
 			keymap.of([
 				{ key: "Mod-b", run: toggleFormat("StrongEmphasis", "**") },
 				{ key: "Mod-i", run: toggleFormat("Emphasis", "*") },
+				{
+					key: "Mod-Enter",
+					run: ({ state }) => {
+						const address = addressAtCursor(state);
+						if (address) openUrl(address);
+						return address !== null;
+					},
+				},
 				...historyKeymap,
 				...standardKeymap,
 			]),
@@ -58,7 +67,20 @@ onMount(() => {
 				if (update.docChanged && !isOutside)
 					onInput(update.state.doc.toString());
 			}),
-			EditorView.domEventHandlers({ blur: () => onBlur?.() }),
+			EditorView.domEventHandlers({
+				blur: () => onBlur?.(),
+				// Before the click, because the cursor would show the marks and move the text.
+				mousedown: (e) => {
+					const link = (e.target as Element).closest<HTMLElement>(
+						"[data-address]",
+					);
+					if (e.button !== 0 || !(e.ctrlKey || e.metaKey) || !link)
+						return false;
+					e.preventDefault();
+					openUrl(link.dataset.address ?? "");
+					return true;
+				},
+			}),
 			theme,
 		],
 	});

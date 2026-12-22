@@ -89,6 +89,7 @@ A review is Markdown, and the user edits the formatted text directly. The marks,
 - A title of the third level or lower has the size of the text and weight 600.
 - A quote has a line of 2 px in `border` at its left, and its text is `muted`.
 - Code has the background `selected` and the font of the review.
+- A link has an underline. A click edits its text, and Ctrl and a click open the page in the browser. On macOS, the key is Cmd. With the keyboard, Ctrl+Enter opens the link at the cursor.
 - A list marker is `muted`, and the lines of a long item align with its text.
 - A rule is a line of 1 px in `border`.
 - Images and tables stay as the user wrote them.

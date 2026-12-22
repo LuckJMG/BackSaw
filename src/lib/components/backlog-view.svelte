@@ -199,7 +199,11 @@ async function saveBeforeClose(e: CloseRequestedEvent) {
 }
 
 function save(ids: number[], change: Partial<EntryInput>) {
-	const field = Object.keys(change)[0] as keyof EntryInput;
+	// A new or a canceled run changes several fields, and the user sees them as one.
+	const field =
+		"earlier" in change
+			? "earlier"
+			: (Object.keys(change)[0] as keyof EntryInput);
 	const wanted = new Set(ids);
 	const previous = (entries ?? []).filter(
 		(e) => wanted.has(e.id) && e[field] !== change[field],

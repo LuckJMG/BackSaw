@@ -39,7 +39,7 @@ Export: dialog --> export_backlogs writes the JSON file
 - External services: none yet.
 
 ## Build and Deployment
-- `just dev`, `just clean`, `just lint` in `.justfile`. `bun run check`. `bun run test`. `cargo test` in `src-tauri/`. `bun tauri build` makes the packages.
+- `.justfile` has all the commands. `just check` runs the lint, the types, and the tests. `just build` makes the packages.
 
 ## Decisions
 - Stack: keep Tauri 2 + Rust + SvelteKit (user, 2026-12-18).

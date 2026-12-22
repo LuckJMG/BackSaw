@@ -1,11 +1,38 @@
+_default:
+	@just --list --unsorted
+
+# Install the dependencies
+setup:
+	bun install
+
+# Run the app with its own development data
 dev: _desktop-entry
 	__NV_DISABLE_EXPLICIT_SYNC=1 bun tauri dev
 
-clean:
-	rm -rf ~/.local/share/com.luckjmg.backsaw.dev/backsaw.db
-
+# Lint and format the code, and write the fixes
 lint:
 	bunx --bun @biomejs/biome check --write
+	cargo fmt --manifest-path src-tauri/Cargo.toml
+
+# Check the Svelte and TypeScript types
+types:
+	bun run check
+
+# Run the TypeScript and Rust tests
+test:
+	bun run test
+	cargo test --manifest-path src-tauri/Cargo.toml
+
+# Run lint, types, and test
+check: lint types test
+
+# Build the packages for this system
+build:
+	bun tauri build
+
+# Delete the development database with all its entries (Linux only)
+clean:
+	rm -rf ~/.local/share/com.luckjmg.backsaw.dev/backsaw.db
 
 # On Wayland, the desktop finds the icon of a window through a desktop entry with the name of its app id.
 [linux]

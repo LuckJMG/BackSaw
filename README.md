@@ -37,20 +37,20 @@ BackSaw started from [A Misguided Guide To Finishing Your Gaming Backlog](https:
 
 ## Install
 
-There is nothing to download yet, so for now you build the app from the source code. You need [Bun](https://bun.sh), [Rust](https://rust-lang.org/tools/install/), and the [system dependencies of Tauri](https://v2.tauri.app/start/prerequisites/).
+There is nothing to download yet, so for now you build the app from the source code. You need [Bun](https://bun.sh), [Rust](https://rust-lang.org/tools/install/), [just](https://just.systems), and the [system dependencies of Tauri](https://v2.tauri.app/start/prerequisites/).
 
 1. Download the code and its dependencies.
 
    ```sh
    git clone https://github.com/LuckJMG/The-General-Backlog.git
    cd The-General-Backlog
-   bun install
+   just setup
    ```
 
 2. Build the app.
 
    ```sh
-   bun tauri build
+   just build
    ```
 
 3. Open `src-tauri/target/release/bundle/` and install the package for your system.
@@ -70,17 +70,22 @@ These parts are still to come:
 
 ## Development
 
-To run the app from the source code, install [just](https://just.systems) and use this command:
+The common tasks are `just` commands, and `just` alone shows the full list.
 
-```sh
-just dev
-```
+| Command | Use |
+|---|---|
+| `just dev` | Run the app and reload it when the code changes |
+| `just check` | Lint the code, check the types, and run all the tests |
+| `just lint` | Lint and format the code, with automatic fixes |
+| `just types` | Check the Svelte and TypeScript types |
+| `just test` | Run the TypeScript and Rust tests |
+| `just clean` | Delete the development database, only on Linux |
 
-This version keeps its data apart from the installed app, so you can break things without risk to your backlogs. To start with example entries, import `samples/backlogs.json`.
+The version that `just dev` runs keeps its data apart from the installed app, so you can break things without risk to your backlogs. To start with example entries, import `samples/backlogs.json`.
 
 Before you change the code, read these documents:
 
-- [AGENTS.md](AGENTS.md) has the product decisions, the rules of the code, and the commands for the tests.
+- [AGENTS.md](AGENTS.md) has the product decisions, the rules of the code, and its traps.
 - [DESIGN.md](DESIGN.md) defines the look and the behavior of the interface.
 
 ## Help

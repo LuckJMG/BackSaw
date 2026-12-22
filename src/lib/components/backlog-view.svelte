@@ -295,7 +295,8 @@ function onkeydown(e: KeyboardEvent) {
 	class="h-full overflow-x-hidden overflow-y-auto px-8 py-4"
 	inert={expanded && selected !== null}
 >
-	<header class="mb-4 flex items-center gap-4">
+	<!-- A narrow list keeps the space for the name. -->
+	<header class="mb-4 flex items-center gap-2 @lg:gap-4">
 		<div class="flex min-w-0 items-center gap-1">
 			<h1 class="truncate text-lg font-semibold">{backlog.name}</h1>
 			<button
@@ -314,7 +315,7 @@ function onkeydown(e: KeyboardEvent) {
 					type="button"
 					title="{name} ({MOD}+{i + 1})"
 					aria-pressed={view === name}
-					class="btn h-7 rounded-sm text-muted hover:text-text aria-pressed:bg-raised aria-pressed:text-text aria-pressed:shadow-xs"
+					class="btn h-7 rounded-sm px-2 text-muted @lg:px-3 hover:text-text aria-pressed:bg-raised aria-pressed:text-text aria-pressed:shadow-xs"
 					onclick={() => (view = name)}
 				>
 					{name}
@@ -347,6 +348,8 @@ function onkeydown(e: KeyboardEvent) {
 			/>
 		{:else if view === "History"}
 			<History {entries} {selectedId} onSelect={select} />
+		{:else if entries.length === 0}
+			<p class="py-16 text-center text-muted">This backlog is empty.</p>
 		{:else}
 			<AllEntries
 				bind:this={all}
@@ -419,8 +422,10 @@ function onkeydown(e: KeyboardEvent) {
 	{/if}
 	{#if undo && !error && !invalid}
 		<p {@attach returnFocus} transition:fly={{ y: 80, opacity: 1, duration: duration(150) }} class="flex items-center gap-2 rounded-md bg-text py-1 pr-1 pl-4 text-on-solid shadow-lg">
-			<span class="capitalize">{undo.field === "earlier" ? "runs" : undo.field}</span>
-			saved{undo.previous.length > 1 ? ` for ${undo.previous.length} entries` : ""}
+			<span class="first-letter:uppercase">
+				{undo.field === "earlier" ? "runs" : undo.field}
+				saved{undo.previous.length > 1 ? ` for ${undo.previous.length} entries` : ""}
+			</span>
 			<button type="button" class="btn hover:bg-on-solid/15" title="Undo ({MOD}+Z)" onclick={revert}>
 				<UndoIcon />
 				Undo

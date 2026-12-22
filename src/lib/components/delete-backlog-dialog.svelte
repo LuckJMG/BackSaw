@@ -62,7 +62,7 @@ async function confirm() {
 		}}
 	>
 		<div class="grid gap-1.5">
-			<h2 id="{id}-title" class="text-lg font-medium">Delete "{backlog.name}"?</h2>
+			<h2 id="{id}-title" class="text-lg font-semibold">Delete "{backlog.name}"?</h2>
 			<p id="{id}-description" class="text-sm text-muted">
 				The backlog and
 				{entryCount === null ? "all its" : `its ${entryCount}`}

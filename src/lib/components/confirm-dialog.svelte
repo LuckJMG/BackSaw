@@ -35,8 +35,8 @@ let confirmed = false;
 	aria-describedby="{id}-description"
 >
 	<div class="flex flex-col items-center gap-1.5 text-center sm:items-start sm:text-left">
-		<h2 id="{id}-title" class="text-lg font-medium">{title}</h2>
-		<p id="{id}-description" class="text-sm text-balance text-muted md:text-pretty">
+		<h2 id="{id}-title" class="text-lg font-semibold">{title}</h2>
+		<p id="{id}-description" class="text-sm text-pretty text-muted">
 			{@render children()}
 		</p>
 	</div>

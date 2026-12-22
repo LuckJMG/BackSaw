@@ -51,7 +51,12 @@ const theme = EditorView.theme({
 		fontFamily: "inherit",
 		lineHeight: "inherit",
 	},
-	".cm-content": { padding: "0", caretColor: "var(--text)", outline: "none" },
+	".cm-content": {
+		// A line has 36 em at most, and a click next to it still reaches the text.
+		padding: "0 max(0px, 100% - 36em) 0 0",
+		caretColor: "var(--text)",
+		outline: "none",
+	},
 	".cm-line": { padding: "0" },
 });
 

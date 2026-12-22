@@ -73,7 +73,7 @@ The app includes its own fonts, so that it looks the same on each operating syst
 
 | Use | Size | Weight |
 |---|---|---|
-| Entry title in an open entry | 24 px | 600 |
+| Entry title in an open entry, message that takes the place of a view | 24 px | 600 |
 | First level title in a review | 20 px | 600 |
 | Backlog name, second level title in a review | 18 px | 600 |
 | Review in the expanded entry | 16 px, line height 1.6 | 400 |
@@ -108,6 +108,7 @@ A backlog can have a template for its reviews. Each review shows the template un
 
 - Text goes to the left. A value with a symbol, such as a status or an interest, also goes to the left, with the symbol first.
 - Numbers go to the right, with digits of equal width. A duration shows its unit in each row: `25 h`. Use the unit as the user wrote it, and suggest abbreviations. If the backlog has no unit, show only the number.
+- The scores of a list have the same number of decimals, two at most, so that the points align. The open entry shows the full value.
 - The background of a row reaches 8 px past its text on each side.
 - Dates go to the right too, so that the years align. A date shows only the parts that it has: `5 Mar 2024`, `Mar 2024`, or `2024`. A date field uses `2024-03-05`.
 - A value with no symbol, such as a rating chip, is centered.
@@ -126,7 +127,7 @@ Tabs next to the name of the backlog switch the view. When the list is narrow, "
 - While entries are selected, a bar with their number and the actions takes the place of the search, and stays at the top while the list scrolls. The actions are the status, the interest, and the delete, because the other fields belong to one entry. Escape clears the selection.
 - A status that changes for several entries leaves an unknown end date empty.
 - All keeps its search, filters, order, and page while the user visits a different tab.
-- The columns of All keep their place while the user searches or changes the page.
+- The columns of All keep their place while the user searches or changes the page. An empty backlog shows only a message, with no search and no columns.
 
 ## An open entry
 

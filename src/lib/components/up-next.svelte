@@ -92,10 +92,12 @@ function setStatus(id: number, status: EntryStatus) {
 				{/if}
 			</span>
 		{/snippet}
+		<!-- A click on the duration goes to the row below it. -->
+		<div class="pointer-events-none relative flex min-w-20 shrink-0 items-center justify-end self-stretch bg-inherit">
 		<!-- It covers the end of the title, so that no space stays empty without the pointer. -->
 		<div
 			data-actions
-			class="absolute inset-y-0 right-42 flex items-center opacity-0 group-hover:opacity-100 has-focus-visible:opacity-100 has-aria-expanded:opacity-100"
+			class="absolute inset-y-0 right-full mr-3 flex items-center bg-inherit pl-2 *:pointer-events-auto opacity-0 group-hover:opacity-100 has-focus-visible:opacity-100 has-aria-expanded:opacity-100"
 		>
 			{#if position}
 				<button
@@ -124,7 +126,8 @@ function setStatus(id: number, status: EntryStatus) {
 				</Menu>
 			{/if}
 		</div>
-		<span class="w-20 text-right text-muted tabular-nums">{entry.duration} {unit}</span>
+		<span class="whitespace-nowrap text-muted tabular-nums">{entry.duration} {unit}</span>
+		</div>
 		<span class="w-14">
 			{#if entry.interest !== "neutral"}
 				<InterestLabel interest={entry.interest} />

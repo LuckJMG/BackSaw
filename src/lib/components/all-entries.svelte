@@ -142,6 +142,13 @@ const rows = $derived(
 		sort,
 	),
 );
+// The same decimals in each row, so that the points align.
+const scoreDigits = $derived(
+	Math.min(
+		2,
+		Math.max(...entries.map((e) => `${e.score}`.split(".")[1]?.length ?? 0)),
+	),
+);
 const durationLength = $derived(
 	Math.max(...entries.map((e) => `${e.duration} ${unit ?? ""}`.length)),
 );
@@ -422,7 +429,7 @@ function setFilters(next: Filters) {
 						{:else if column.key === "status"}
 							<StatusLabel status={shownStatus(entry)} />
 						{:else if column.key === "score"}
-							<span class="text-muted tabular-nums">{entry.score}</span>
+							<span class="text-muted tabular-nums">{entry.score.toFixed(scoreDigits)}</span>
 						{:else if column.key === "duration"}
 							<span class="text-muted tabular-nums">{entry.duration} {unit}</span>
 						{:else if column.key === "interest"}
@@ -441,7 +448,7 @@ function setFilters(next: Filters) {
 		{:else}
 			<tr>
 				<td colspan={COLUMNS.length + 1} class="py-16 text-center text-muted">
-					{entries.length === 0 ? "This backlog is empty." : "No entry matches."}
+					No entry matches.
 				</td>
 			</tr>
 		{/each}

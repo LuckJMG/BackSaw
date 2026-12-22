@@ -1,10 +1,9 @@
 # Cobuild Progress
 
 ## Pending decision
-- Decision: duration unit. Priority divides by duration, and entries are generic.
+- Decision: next step, README or the first feature (several backlogs).
 - Stage: awaiting reasoning.
-- Proposed approach: none yet.
-- Awaited reply: whether each backlog has its own unit or everything is in hours.
+- Awaited reply: the order, and the user's approach to backlogs if they go first.
 
 ## Stack
 - Decision (user, 2026-12-18): keep Tauri 2 + Rust + SvelteKit/Svelte 5. Reason: it is the stack that best meets the stated goals.
@@ -42,3 +41,7 @@ Not fixed at user request (2026-12-22), because many parts will change.
 - Decision (user, 2026-12-22): entries are generic, with no media-specific data. Users decide how to classify them.
 - Decision (user, 2026-12-22): one priority and one ranking per backlog. No global one.
 - Decision (user, 2026-12-22): a replay is the same entry. How to handle multiple runs stays open.
+- Decision (user, 2026-12-22): duration is an amount of time or progress with no assumed unit. The user configures the unit, and the default is none. Reason: books use pages, movies minutes, games hours. Later: a list of common units plus a custom one. The agent inferred that the unit belongs to the backlog, from the examples per medium.
+
+## Product principle
+- Decision (user, 2026-12-22): the product is opinionated. Settings can exist within the margins that the user considers compatible with the vision of the product.

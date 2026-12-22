@@ -46,10 +46,11 @@ Settings --dialog/fs plugins--> JSON file <--> import_entries / export_entries
 - No migrations until a final version. Schema change = DB reset (user, 2026-12-18).
 - Own UI components, no shadcn-svelte or bits-ui (user, 2026-12-22).
 - Fixed 1-7 rating scale (user, 2026-12-22).
+- Duration has no assumed unit. The user sets it, default none (user, 2026-12-22).
 - Generic entries, priority and ranking per backlog, a replay is the same entry (user, 2026-12-22).
 
 ## Unknowns
-- Duration unit, and multiple runs of one entry.
+- Multiple runs of one entry.
 - Main view (table or other).
 - External metadata sources and how they fit local-first.
 - Standard export format.

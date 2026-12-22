@@ -6,9 +6,10 @@ Local-first desktop app (Tauri 2, SvelteKit SPA, Rust, SQLite) that tracks a bac
 
 The owner made these decisions. Ask before you change one.
 
-- The product is opinionated. It gives one good way to do a thing. Do not add a setting for a matter of taste.
+- The product is opinionated: the vision of the owner comes first. A setting is acceptable only if it does not conflict with that vision. Ask the owner before you add one.
 - The rating scale is fixed at 1 to 7: Blasphemy, Horrible, Bad, Neutral, Good, Excellent, Masterpiece. More steps make near-duplicate labels. Do not make the scale configurable.
 - Entries are generic. Do not add a field or a rule for one type of media. The user decides how to classify entries.
+- Duration is an amount of time or progress with no fixed unit, such as hours, minutes, or pages. Do not assume hours in code, labels, or statistics.
 - The UI uses own components, so that the app gets its own personality without generic code. Do not add shadcn-svelte, bits-ui, or a different component library.
 - Add a dependency only if the app cannot work well without it.
 - User data stays on the device, and export and import must always work.
@@ -20,6 +21,7 @@ The app is a prototype with no users. One global list, a table view, and JSON im
 Build one feature at a time, and add only the structure that the feature needs. These features are planned and do not exist in the code:
 
 - Several backlogs. Each backlog has its own priority and its own ranking. There is no global one.
+- A duration unit that the user sets for each backlog. The default is no unit. A list of common units and a custom option can come later.
 - A personal ranking, separate from the rating. A binary search of "better or worse" questions places each entry, with animation.
 - Markdown reviews with live editing.
 - Dates for added, started, and ended, and statistics from them.

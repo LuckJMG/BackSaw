@@ -25,6 +25,10 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 rusqlite = { version = "0.40.1", features = ["bundled"] }
 
+[target.'cfg(target_os = "linux")'.dependencies]
+# The version must match the one that Tauri uses.
+gtk = "0.18"
+
 [profile.dev]
 incremental = true # Compile your binary in smaller steps.
 

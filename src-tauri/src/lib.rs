@@ -1,11 +1,25 @@
 mod db;
 
+use tauri::Manager;
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
-        .setup(|app| db::open(app))
+        .setup(|app| {
+            db::open(app)?;
+            for window in app.webview_windows().values() {
+                // On Wayland, Tauri adds a tall GTK bar. Without it, the desktop draws its own.
+                #[cfg(target_os = "linux")]
+                gtk::prelude::GtkWindowExt::set_titlebar(
+                    &window.gtk_window()?,
+                    None::<&gtk::Widget>,
+                );
+                window.show()?;
+            }
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             db::init_db,
             db::list_backlogs,

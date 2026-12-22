@@ -143,7 +143,7 @@ async function submit() {
 				autocomplete="off"
 			/>
 		</div>
-		<OptionGroup label="Icon" grid bind:value={form.icon} options={ICON_OPTIONS}>
+		<OptionGroup label="Icon" layout="grid" bind:value={form.icon} options={ICON_OPTIONS}>
 			{#snippet render(option)}
 				<BacklogIcon icon={option} name={form.name} />
 				<span class="sr-only">{option || "First letter"}</span>

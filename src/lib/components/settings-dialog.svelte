@@ -102,7 +102,7 @@ async function runImport() {
 	}}
 >
 	<h2 {id} class="text-lg leading-none font-semibold">Settings</h2>
-	<OptionGroup label="Theme" joined bind:value={theme} options={THEMES} onChange={applyTheme}>
+	<OptionGroup label="Theme" layout="track" bind:value={theme} options={THEMES} onChange={applyTheme}>
 		{#snippet render(option)}
 			{#if option === "system"}
 				<MonitorIcon class="size-4" />
@@ -114,7 +114,7 @@ async function runImport() {
 			<span class="capitalize">{option}</span>
 		{/snippet}
 	</OptionGroup>
-	<OptionGroup label="Animations" joined bind:value={motion} options={MOTIONS} onChange={saveMotion}>
+	<OptionGroup label="Animations" layout="track" bind:value={motion} options={MOTIONS} onChange={saveMotion}>
 		{#snippet render(option)}
 			<span class="capitalize">{option}</span>
 		{/snippet}

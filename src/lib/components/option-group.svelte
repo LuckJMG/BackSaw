@@ -6,10 +6,9 @@ type Props = {
 	value: T;
 	options: readonly T[];
 	render: Snippet<[T]>;
-	// Joins the options in one track with the full width.
-	joined?: boolean;
-	// Fills the width with rows of ten, for options that are only a symbol.
-	grid?: boolean;
+	// "track" joins the options with the full width. "grid" fills the width with rows of
+	// ten, for options that are only a symbol.
+	layout?: "wrap" | "track" | "grid";
 	onChange?: (value: T) => void;
 };
 
@@ -18,8 +17,7 @@ let {
 	value = $bindable(),
 	options,
 	render,
-	joined = false,
-	grid = false,
+	layout = "wrap",
 	onChange,
 }: Props = $props();
 
@@ -30,13 +28,13 @@ const name = $props.id();
 	<legend class="mb-2 font-medium">{label}</legend>
 	<div
 		class={[
-			joined && "flex gap-0.5 rounded-md bg-selected p-0.5",
-			grid && "grid grid-cols-10 gap-1",
-			!joined && !grid && "flex flex-wrap gap-1",
+			layout === "track" && "flex gap-0.5 rounded-md bg-selected p-0.5",
+			layout === "grid" && "grid grid-cols-10 gap-1",
+			layout === "wrap" && "flex flex-wrap gap-1",
 		]}
 	>
 		{#each options as option (option)}
-			<label class={joined ? "flex-1" : undefined}>
+			<label class={layout === "track" ? "flex-1" : undefined}>
 				<input
 					type="radio"
 					class="peer sr-only"
@@ -48,8 +46,8 @@ const name = $props.id();
 				<span
 					class={[
 						"flex items-center gap-1.5 px-2 outline-offset-2 outline-text peer-focus-visible:outline-2",
-						(joined || grid) && "justify-center",
-						joined
+						layout !== "wrap" && "justify-center",
+						layout === "track"
 							? "h-7 rounded-sm font-medium text-muted hover:text-text peer-checked:bg-raised peer-checked:text-text peer-checked:shadow-xs"
 							: "h-8 rounded-md border border-transparent peer-checked:border-border peer-checked:bg-selected hover:bg-hover",
 					]}

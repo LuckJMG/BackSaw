@@ -1,8 +1,19 @@
-import { type DbEntry, ENTRY_STATUSES, INTEREST_RANK, isEnded } from "./db";
+import {
+	type DbEntry,
+	ENTRY_STATUSES,
+	type EntryInterest,
+	isEnded,
+} from "./db";
 import { shownStatus } from "./runs";
 
 export type SortKey = Exclude<keyof DbEntry, "id" | "review" | "earlier">;
 export type Sort = { key: SortKey; desc: boolean };
+
+const INTEREST_RANK: Record<EntryInterest, number> = {
+	high: 0,
+	neutral: 1,
+	low: 2,
+};
 
 // One for all, because `localeCompare` makes a new one for each pair.
 const collator = new Intl.Collator(undefined, { numeric: true });

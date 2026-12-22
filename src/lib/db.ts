@@ -35,18 +35,6 @@ export const RATING_LABELS: Record<EntryRating, string> = {
 	7: "Masterpiece",
 };
 
-export const INTEREST_RANK: Record<EntryInterest, number> = {
-	high: 0,
-	neutral: 1,
-	low: 2,
-};
-
-export const INTEREST_MULTIPLIER: Record<EntryInterest, number> = {
-	neutral: 1.0,
-	high: 1.2,
-	low: 0.8,
-};
-
 // One time that the user went through an entry and ended it.
 export type Run = {
 	status: (typeof RUN_STATUSES)[number];

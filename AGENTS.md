@@ -61,6 +61,8 @@ cd src-tauri && cargo test     # Rust tests
 
 If you run `just clean`, it deletes the local database with all entries. It works only on Linux.
 
+`samples/backlogs.json` has example backlogs for development. To load them, import the file in Settings. If you change the export format, change this file too.
+
 ## Traps
 
 - `README.md` is still the Tauri template. It does not describe this project.

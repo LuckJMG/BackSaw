@@ -1,0 +1,483 @@
+{
+	"backlogs": [
+		{
+			"name": "Games",
+			"unit": "h",
+			"entries": [
+				{
+					"title": "Undertale",
+					"status": "completed",
+					"score": 9.0,
+					"duration": 7,
+					"interest": "high",
+					"rating": 7,
+					"comments": "No maté a nadie, y aun así me sentí culpable. La música sigue en mi cabeza."
+				},
+				{
+					"title": "Mighty No. 9",
+					"status": "dropped",
+					"score": 5.3,
+					"duration": 9,
+					"interest": "low",
+					"rating": 1,
+					"comments": "Me arrepiento de cada minuto."
+				},
+				{
+					"title": "Anthem",
+					"status": "dropped",
+					"score": 5.4,
+					"duration": 15,
+					"interest": "low",
+					"rating": 2,
+					"comments": "Volar es entretenido. Todo lo demás sobra."
+				},
+				{
+					"title": "No Man's Sky",
+					"status": "dropped",
+					"score": 7.0,
+					"duration": 30,
+					"interest": "neutral",
+					"rating": 3,
+					"comments": "Mucho espacio y poco que hacer. Quizás le dé otra oportunidad."
+				},
+				{
+					"title": "Assassin's Creed Odyssey",
+					"status": "finished",
+					"score": 8.3,
+					"duration": 45,
+					"interest": "neutral",
+					"rating": 4,
+					"comments": "Bonito y eterno. A la mitad ya no me importaba la historia."
+				},
+				{
+					"title": "Journey",
+					"status": "finished",
+					"score": 9.0,
+					"duration": 2,
+					"interest": "high",
+					"rating": 5,
+					"comments": null
+				},
+				{
+					"title": "Hollow Knight",
+					"status": "finished",
+					"score": 9.0,
+					"duration": 40,
+					"interest": "high",
+					"rating": 6,
+					"comments": "Me costó al principio, y después no pude soltarlo."
+				},
+				{
+					"title": "Portal 2",
+					"status": "completed",
+					"score": 9.5,
+					"duration": 9,
+					"interest": "high",
+					"rating": 7,
+					"comments": "Corto, gracioso y sin nada de relleno."
+				},
+				{
+					"title": "Outer Wilds",
+					"status": "completed",
+					"score": 8.5,
+					"duration": 16,
+					"interest": "high",
+					"rating": 7,
+					"comments": "El mejor final que he jugado. Partí sin saber nada y cada planeta me dejó una pregunta nueva.\n\nMe costó soltarlo: después de los créditos me quedé 10 minutos mirando la pantalla. Ojalá pudiera olvidarlo para jugarlo de nuevo."
+				},
+				{
+					"title": "Disco Elysium",
+					"status": "active",
+					"score": 9.1,
+					"duration": 25,
+					"interest": "high",
+					"rating": null,
+					"comments": "Voy en el tercer día. No sé quién soy, y el juego tampoco."
+				},
+				{
+					"title": "Baldur's Gate 3",
+					"status": "active",
+					"score": 9.6,
+					"duration": 75,
+					"interest": "neutral",
+					"rating": 6,
+					"comments": null
+				},
+				{
+					"title": "Hades",
+					"status": "pending",
+					"score": 9.3,
+					"duration": 22,
+					"interest": "high",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "Celeste",
+					"status": "pending",
+					"score": 9.2,
+					"duration": 8,
+					"interest": "neutral",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "The Witcher 3: Wild Hunt",
+					"status": "pending",
+					"score": 9.3,
+					"duration": 52,
+					"interest": "neutral",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "Starfield",
+					"status": "pending",
+					"score": 7.0,
+					"duration": 60,
+					"interest": "low",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "Inside",
+					"status": "pending",
+					"score": 8.8,
+					"duration": 4,
+					"interest": "high",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "Return of the Obra Dinn",
+					"status": "pending",
+					"score": 8.9,
+					"duration": 9,
+					"interest": "high",
+					"rating": null,
+					"comments": "Me lo recomendaron por parecerse a Outer Wilds."
+				},
+				{
+					"title": "Elden Ring",
+					"status": "pending",
+					"score": 9.6,
+					"duration": 60,
+					"interest": "high",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "Persona 5 Royal",
+					"status": "pending",
+					"score": 9.5,
+					"duration": 103,
+					"interest": "low",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "Stardew Valley",
+					"status": "pending",
+					"score": 8.9,
+					"duration": 53,
+					"interest": "neutral",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "Tunic",
+					"status": "pending",
+					"score": 8.5,
+					"duration": 12,
+					"interest": "neutral",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "Dark Souls",
+					"status": "pending",
+					"score": 8.9,
+					"duration": 43,
+					"interest": "neutral",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "Papers, Please",
+					"status": "pending",
+					"score": 8.5,
+					"duration": 5,
+					"interest": "neutral",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "Red Dead Redemption 2",
+					"status": "pending",
+					"score": 9.7,
+					"duration": 51,
+					"interest": "low",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "NieR: Automata",
+					"status": "pending",
+					"score": 8.8,
+					"duration": 22,
+					"interest": "high",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "Slay the Spire",
+					"status": "pending",
+					"score": 8.9,
+					"duration": 20,
+					"interest": "neutral",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "大神 (Ōkami)",
+					"status": "pending",
+					"score": 9.3,
+					"duration": 34,
+					"interest": "neutral",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "The Stanley Parable: Ultra Deluxe, con un título muy largo para ver cómo se corta en la lista cuando no cabe",
+					"status": "pending",
+					"score": 8.8,
+					"duration": 6,
+					"interest": "low",
+					"rating": null,
+					"comments": null
+				}
+			]
+		},
+		{
+			"name": "Books",
+			"unit": "pages",
+			"entries": [
+				{
+					"title": "Ready Player Two",
+					"status": "dropped",
+					"score": 3.4,
+					"duration": 370,
+					"interest": "low",
+					"rating": 2,
+					"comments": "Lo dejé en el capítulo 6."
+				},
+				{
+					"title": "1984",
+					"status": "finished",
+					"score": 8.4,
+					"duration": 328,
+					"interest": "neutral",
+					"rating": 6,
+					"comments": "Más actual de lo que me gustaría."
+				},
+				{
+					"title": "El principito",
+					"status": "completed",
+					"score": 8.7,
+					"duration": 96,
+					"interest": "neutral",
+					"rating": 7,
+					"comments": null
+				},
+				{
+					"title": "Rayuela",
+					"status": "active",
+					"score": 8.4,
+					"duration": 600,
+					"interest": "high",
+					"rating": null,
+					"comments": "Lo leo en el orden del tablero."
+				},
+				{
+					"title": "Dune",
+					"status": "pending",
+					"score": 8.5,
+					"duration": 688,
+					"interest": "high",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "Cien años de soledad",
+					"status": "pending",
+					"score": 8.2,
+					"duration": 417,
+					"interest": "high",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "Project Hail Mary",
+					"status": "pending",
+					"score": 9.0,
+					"duration": 476,
+					"interest": "neutral",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "La invención de Morel",
+					"status": "pending",
+					"score": 8.1,
+					"duration": 126,
+					"interest": "neutral",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "Ulises",
+					"status": "pending",
+					"score": 7.5,
+					"duration": 730,
+					"interest": "low",
+					"rating": null,
+					"comments": null
+				}
+			]
+		},
+		{
+			"name": "Movies",
+			"unit": "min",
+			"entries": [
+				{
+					"title": "Cats",
+					"status": "finished",
+					"score": 2.8,
+					"duration": 110,
+					"interest": "low",
+					"rating": 1,
+					"comments": "No."
+				},
+				{
+					"title": "El viaje de Chihiro",
+					"status": "completed",
+					"score": 8.6,
+					"duration": 125,
+					"interest": "high",
+					"rating": 7,
+					"comments": "La veo una vez al año."
+				},
+				{
+					"title": "Interstellar",
+					"status": "finished",
+					"score": 8.7,
+					"duration": 169,
+					"interest": "high",
+					"rating": 6,
+					"comments": null
+				},
+				{
+					"title": "Joker: Folie à Deux",
+					"status": "finished",
+					"score": 5.2,
+					"duration": 138,
+					"interest": "neutral",
+					"rating": 3,
+					"comments": null
+				},
+				{
+					"title": "Whiplash",
+					"status": "finished",
+					"score": 8.5,
+					"duration": 106,
+					"interest": "neutral",
+					"rating": 5,
+					"comments": "Terminé con las manos transpiradas."
+				},
+				{
+					"title": "Stalker",
+					"status": "pending",
+					"score": 8.0,
+					"duration": 162,
+					"interest": "low",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "Perfect Blue",
+					"status": "pending",
+					"score": 8.0,
+					"duration": 81,
+					"interest": "high",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "Parasite",
+					"status": "pending",
+					"score": 8.5,
+					"duration": 132,
+					"interest": "neutral",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "12 Angry Men",
+					"status": "pending",
+					"score": 9.0,
+					"duration": 96,
+					"interest": "neutral",
+					"rating": null,
+					"comments": null
+				}
+			]
+		},
+		{
+			"name": "Series",
+			"unit": null,
+			"entries": [
+				{
+					"title": "Breaking Bad",
+					"status": "finished",
+					"score": 9.5,
+					"duration": 62,
+					"interest": "neutral",
+					"rating": 7,
+					"comments": null
+				},
+				{
+					"title": "Severance",
+					"status": "active",
+					"score": 8.7,
+					"duration": 19,
+					"interest": "high",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "Arcane",
+					"status": "pending",
+					"score": 9.0,
+					"duration": 18,
+					"interest": "high",
+					"rating": null,
+					"comments": null
+				},
+				{
+					"title": "The Wire",
+					"status": "pending",
+					"score": 9.3,
+					"duration": 60,
+					"interest": "neutral",
+					"rating": null,
+					"comments": null
+				}
+			]
+		},
+		{
+			"name": "Music",
+			"unit": "min",
+			"entries": []
+		}
+	]
+}

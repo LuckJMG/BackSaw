@@ -24,7 +24,7 @@
 - Decision (user, 2026-12-22): remove the modern-web-guidance skill. Reason: the product is not a web page.
 
 ## Pending work
-- The README was rewritten on 2026-12-22. The repository has no LICENSE file, and `package.json` declares MIT.
+- The README was rewritten on 2026-12-22. The license is MIT (user, 2026-12-22).
 - Baseline target not chosen. Default in use: Widely available.
 
 ## Data model

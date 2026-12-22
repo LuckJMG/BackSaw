@@ -74,10 +74,21 @@ let {
 
 const PER_PAGE = 20;
 
-// The columns with `fold` do not fit next to the open entry.
-const COLUMNS: { key: SortKey; label: string; class: string }[] = [
+// The columns with `fold` do not fit next to the open entry. The title of a column has the
+// width of its widest value, so that a search does not move the columns.
+const COLUMNS: {
+	key: SortKey;
+	label: string;
+	class: string;
+	titleClass?: string;
+}[] = [
 	{ key: "title", label: "Title", class: "w-full max-w-0 px-2 text-left" },
-	{ key: "status", label: "Status", class: "px-2 text-left" },
+	{
+		key: "status",
+		label: "Status",
+		class: "px-2 text-left",
+		titleClass: "min-w-24",
+	},
 	{
 		key: "score",
 		label: "Score",
@@ -87,28 +98,38 @@ const COLUMNS: { key: SortKey; label: string; class: string }[] = [
 		key: "duration",
 		label: "Duration",
 		class: "fold text-right @2xl:unfold",
+		titleClass: "justify-end",
 	},
 	{
 		key: "interest",
 		label: "Interest",
 		class: "fold text-left @2xl:unfold",
+		titleClass: "min-w-14",
 	},
 	{
 		key: "added",
 		label: "Added",
 		class: "fold text-right @3xl:unfold",
+		titleClass: "min-w-22 justify-end",
 	},
 	{
 		key: "started",
 		label: "Started",
 		class: "fold text-right @5xl:unfold",
+		titleClass: "min-w-22 justify-end",
 	},
 	{
 		key: "ended",
 		label: "Ended",
 		class: "fold text-right @3xl:unfold",
+		titleClass: "min-w-22 justify-end",
 	},
-	{ key: "rating", label: "Rating", class: "px-2 text-center" },
+	{
+		key: "rating",
+		label: "Rating",
+		class: "px-2 text-center",
+		titleClass: "min-w-22 justify-center",
+	},
 ];
 
 let searchInput = $state<HTMLInputElement>();
@@ -120,6 +141,9 @@ const rows = $derived(
 		searchTitles(entries, query).filter((e) => matchesFilters(e, filters)),
 		sort,
 	),
+);
+const durationLength = $derived(
+	Math.max(...entries.map((e) => `${e.duration} ${unit ?? ""}`.length)),
 );
 const filterCount = $derived(countFilters(filters));
 const lastPage = $derived(Math.max(1, Math.ceil(rows.length / PER_PAGE)));
@@ -321,7 +345,11 @@ function setFilters(next: Filters) {
 				>
 					<button
 						type="button"
-						class="inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-text"
+						class={[
+							"inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-text",
+							column.titleClass,
+						]}
+						style:min-width={column.key === "duration" ? `calc(${durationLength} * 0.5rem)` : null}
 						onclick={() => {
 							sort = nextSort(sort, column.key);
 							page = 1;

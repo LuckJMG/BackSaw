@@ -4,6 +4,14 @@
     <meta charset="utf-8" />
     <link rel="icon" href="%sveltekit.assets%/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Before the first paint, so that the window never flashes in the other theme.
+      const theme = localStorage.getItem("theme") ?? "system";
+      document.documentElement.dataset.theme = theme;
+      if (theme !== "system")
+        document.querySelector("[name=color-scheme]").content = theme;
+    </script>
     <title>BackSaw</title>
     %sveltekit.head%
   </head>

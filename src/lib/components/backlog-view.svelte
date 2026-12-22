@@ -30,7 +30,7 @@ import {
 } from "#lib/db.ts";
 import { NO_FILTERS } from "#lib/filters.ts";
 import { refocus, returnFocus } from "#lib/focus.ts";
-import { duration } from "#lib/motion.ts";
+import { duration, finishTransitions } from "#lib/motion.ts";
 import { loadWidth } from "#lib/panels.ts";
 import { besideGone, titleOf } from "#lib/selection.ts";
 import { MOD, shortcut } from "#lib/shortcuts.ts";
@@ -127,6 +127,8 @@ async function load() {
 }
 
 onMount(load);
+// The first layout is not a change, so nothing must unfold.
+onMount(() => finishTransitions(main));
 onMount(() => {
 	const listening = getCurrentWindow().onCloseRequested(saveBeforeClose);
 	return () => listening.then((unlisten) => unlisten());

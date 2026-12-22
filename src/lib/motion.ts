@@ -31,3 +31,11 @@ export function saveMotion(motion: Motion) {
 export function duration(ms: number): number {
 	return ms * factor;
 }
+
+// For a style that must change at once, such as the theme or the first layout.
+export function finishTransitions(root = document.documentElement) {
+	// The columns of a list start to move only after the browser knows its width.
+	root.getBoundingClientRect();
+	for (const animation of root.getAnimations({ subtree: true }))
+		if (animation instanceof CSSTransition) animation.finish();
+}

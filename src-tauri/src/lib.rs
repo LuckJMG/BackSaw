@@ -1,6 +1,7 @@
 mod db;
 mod window_size;
 
+use tauri::webview::PageLoadEvent;
 use tauri::{Manager, RunEvent, WindowEvent};
 
 // The Quit item of macOS ends the app at once. This one closes the window,
@@ -53,9 +54,14 @@ pub fn run() {
                     None::<&gtk::Widget>,
                 );
                 window_size::restore(window)?;
-                window.show()?;
             }
             Ok(())
+        })
+        .on_page_load(|webview, payload| {
+            // Before the page loads, the window would show a white background.
+            if payload.event() == PageLoadEvent::Finished {
+                let _ = webview.window().show();
+            }
         })
         .invoke_handler(tauri::generate_handler![
             db::init_db,

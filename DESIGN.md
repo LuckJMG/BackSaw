@@ -126,6 +126,7 @@ Tabs next to the name of the backlog switch the view. When the list is narrow, "
 - While entries are selected, a bar with their number and the actions takes the place of the search, and stays at the top while the list scrolls. The actions are the status, the interest, and the delete, because the other fields belong to one entry. Escape clears the selection.
 - A status that changes for several entries leaves an unknown end date empty.
 - All keeps its search, filters, order, and page while the user visits a different tab.
+- The columns of All keep their place while the user searches or changes the page.
 
 ## An open entry
 

@@ -1,9 +1,9 @@
 # Cobuild Progress
 
 ## Pending decision
-- Decision: design system. Question 4 is still open: symbols always on (agent recommendation) or an optional mode, and the form of the rating (word, number and word, or a seven-step bar). Question 5: surfaces and depth (lines, tones, or a raised sheet).
-- Stage: awaiting reasoning.
-- Awaited reply: the user's choice on the three. Later question: main view.
+- Decision: design system. Open: the form of the rating in the list (the agent now recommends the word only, with the seven-step bar only inside an entry), and surfaces (lines, tones, or a raised sheet; the agent recommends tones).
+- Stage: awaiting reasoning. The user finds the number cluttered and the bar too wide for the list.
+- Awaited reply: the user's choice on both. Later question: main view.
 
 ## Stack
 - Decision (user, 2026-12-18): keep Tauri 2 + Rust + SvelteKit/Svelte 5. Reason: it is the stack that best meets the stated goals.
@@ -63,3 +63,4 @@ Not fixed at user request (2026-12-22), because many parts will change.
 - Decision (user, 2026-12-22): the rating gradient goes from red to green. Reason: cohesion of colors.
 - Requirement (user, 2026-12-22): the design must work for color-blind users, maybe with symbols.
 - Decision (user, 2026-12-22): ended entries do not show interest.
+- Decision (user, 2026-12-22): status symbols are always visible, with no separate color-blind mode. Pending is an empty circle, active a half-filled circle, finished a check, completed a star, dropped a cross.

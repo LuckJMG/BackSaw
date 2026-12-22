@@ -6,8 +6,8 @@ type Props = {
 	open: boolean;
 	title: string;
 	confirmLabel: string;
+	// Runs after the dialog closes, because it can change the text of the dialog.
 	onConfirm: () => void;
-	onDismiss?: () => void;
 	children: Snippet;
 };
 
@@ -16,16 +16,19 @@ let {
 	title,
 	confirmLabel,
 	onConfirm,
-	onDismiss,
 	children,
 }: Props = $props();
 
 const id = $props.id();
+let confirmed = false;
 </script>
 
 <Modal
 	bind:open
-	{onDismiss}
+	onClosed={() => {
+		if (confirmed) onConfirm();
+		confirmed = false;
+	}}
 	dismissible={false}
 	role="alertdialog"
 	aria-labelledby="{id}-title"
@@ -38,14 +41,14 @@ const id = $props.id();
 		</p>
 	</div>
 	<div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-		<form method="dialog" class="contents">
-			<button class="btn btn-outline">Cancel</button>
-		</form>
+		<button type="button" class="btn btn-outline" onclick={() => (open = false)}>
+			Cancel
+		</button>
 		<button
 			type="button"
 			class="btn btn-danger"
 			onclick={() => {
-				onConfirm();
+				confirmed = true;
 				open = false;
 			}}
 		>

@@ -5,16 +5,14 @@ type Props = {
 	path: string | null;
 	open: boolean;
 	onConfirm: () => void;
-	onDismiss?: () => void;
 };
 
-let { path, open = $bindable(false), onConfirm, onDismiss }: Props = $props();
+let { path, open = $bindable(false), onConfirm }: Props = $props();
 </script>
 
 <ConfirmDialog
 	bind:open
 	{onConfirm}
-	{onDismiss}
 	title="Replace all backlogs?"
 	confirmLabel="Replace"
 >

@@ -76,7 +76,9 @@
 	/* `--motion` is the speed that the user chose. See motion.ts. */
 	--default-transition-duration: calc(150ms * var(--motion));
 	--animate-pop-in: pop-in calc(100ms * var(--motion));
+	--animate-pop-out: pop-out calc(100ms * var(--motion)) forwards;
 	--animate-fade-in: fade-in calc(100ms * var(--motion));
+	--animate-fade-out: fade-out calc(100ms * var(--motion)) forwards;
 
 	/* The content stays solid, so that it never mixes with what is below. */
 	@keyframes pop-in {
@@ -84,8 +86,18 @@
 			scale: 0.95;
 		}
 	}
+	@keyframes pop-out {
+		to {
+			scale: 0.95;
+		}
+	}
 	@keyframes fade-in {
 		from {
+			opacity: 0;
+		}
+	}
+	@keyframes fade-out {
+		to {
 			opacity: 0;
 		}
 	}

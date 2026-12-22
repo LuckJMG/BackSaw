@@ -6,15 +6,13 @@ type Props = {
 	entry: DbEntry | null;
 	open: boolean;
 	onConfirm: (id: number) => void;
-	onDismiss?: () => void;
 };
 
-let { entry, open = $bindable(false), onConfirm, onDismiss }: Props = $props();
+let { entry, open = $bindable(false), onConfirm }: Props = $props();
 </script>
 
 <ConfirmDialog
 	bind:open
-	{onDismiss}
 	title="Delete entry?"
 	confirmLabel="Delete"
 	onConfirm={() => {

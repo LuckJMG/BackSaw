@@ -68,7 +68,6 @@ async function runImport() {
 		const text = await readTextFile(pendingImportPath);
 		const result = await importBacklogs(text);
 		onReplaced?.(result);
-		pendingImportPath = null;
 		open = false;
 	} catch (e) {
 		error = e instanceof Error ? e.message : String(e);
@@ -116,5 +115,4 @@ async function runImport() {
 	bind:open={importConfirmOpen}
 	path={pendingImportPath}
 	onConfirm={runImport}
-	onDismiss={() => (pendingImportPath = null)}
 />

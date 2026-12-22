@@ -20,6 +20,7 @@ const id = $props.id();
 let warned = $state(false);
 let typedName = $state("");
 let error = $state<string | null>(null);
+let deleted = false;
 
 $effect(() => {
 	if (!open) return;
@@ -32,8 +33,8 @@ async function confirm() {
 	if (typedName !== backlog.name) return;
 	try {
 		await deleteBacklog(backlog.id);
+		deleted = true;
 		open = false;
-		onDeleted();
 	} catch (e) {
 		error = String(e);
 	}
@@ -43,6 +44,10 @@ async function confirm() {
 <Modal
 	bind:open
 	dismissible={false}
+	onClosed={() => {
+		// This removes the view that holds the dialog.
+		if (deleted) onDeleted();
+	}}
 	role="alertdialog"
 	aria-labelledby="{id}-title"
 	aria-describedby="{id}-description"

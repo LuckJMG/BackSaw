@@ -1,5 +1,4 @@
 <script lang="ts">
-import { Badge } from "$lib/components/ui/badge/index.js";
 import type { EntryInterest } from "$lib/db";
 
 let { interest }: { interest: EntryInterest } = $props();
@@ -11,4 +10,4 @@ const COLORS: Record<EntryInterest, string> = {
 };
 </script>
 
-<Badge variant="outline" class="capitalize {COLORS[interest]}">{interest}</Badge>
+<span class="badge capitalize {COLORS[interest]}">{interest}</span>

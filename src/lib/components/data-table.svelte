@@ -4,7 +4,7 @@ import type { Component } from "svelte";
 import InterestBadge from "$lib/components/interest-badge.svelte";
 import RatingBadge from "$lib/components/rating-badge.svelte";
 import StatusBadge from "$lib/components/status-badge.svelte";
-import { renderComponent } from "$lib/components/ui/data-table/index.js";
+import { renderComponent } from "$lib/components/table/index.js";
 import { INTEREST_RANK, STATUS_RANK } from "$lib/db";
 import type { Entry } from "$lib/priority";
 
@@ -84,15 +84,11 @@ import {
 	type SortingState,
 } from "@tanstack/table-core";
 import DeleteEntryDialog from "$lib/components/delete-entry-dialog.svelte";
-import { Button } from "$lib/components/ui/button/index.js";
-import { ButtonGroup } from "$lib/components/ui/button-group/index.js";
 import {
 	createSvelteTable,
 	FlexRender,
-} from "$lib/components/ui/data-table/index.js";
-import * as Table from "$lib/components/ui/table/index.js";
+} from "$lib/components/table/index.js";
 import { type DbEntry } from "$lib/db";
-import { cn } from "$lib/utils.js";
 
 type DataTableProps = {
 	data: Entry[];
@@ -131,110 +127,110 @@ const table = createSvelteTable({
 </script>
 
 <div class="rounded-md border">
-	<Table.Root>
-		<Table.Header>
-			{#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
-				<Table.Row>
-					{#each headerGroup.headers as header (header.id)}
-						{@const sorted = header.column.getIsSorted()}
-						<Table.Head
-							colspan={header.colSpan}
-							aria-sort={sorted === "asc"
-								? "ascending"
-								: sorted === "desc"
-									? "descending"
-									: "none"}
-							class={cn(
-								header.column.columnDef.meta?.headAlign === "center" && "text-center",
-							)}
-						>
-							{#if !header.isPlaceholder}
+	<div class="relative w-full overflow-x-auto">
+		<table class="w-full caption-bottom text-sm">
+			<thead class="[&_tr]:border-b">
+				{#each table.getHeaderGroups() as headerGroup (headerGroup.id)}
+					<tr class="border-b transition-colors hover:bg-muted/50">
+						{#each headerGroup.headers as header (header.id)}
+							{@const sorted = header.column.getIsSorted()}
+							<th
+								colspan={header.colSpan}
+								aria-sort={sorted === "asc"
+									? "ascending"
+									: sorted === "desc"
+										? "descending"
+										: "none"}
+								class={[
+									"h-10 px-2 align-middle font-medium whitespace-nowrap text-foreground",
+									header.column.columnDef.meta?.headAlign === "center"
+										? "text-center"
+										: "text-left",
+								]}
+							>
+								{#if !header.isPlaceholder}
+									<button
+										type="button"
+										onclick={header.column.getToggleSortingHandler()!}
+										class="inline-flex items-center gap-1 font-bold cursor-pointer select-none hover:text-foreground/80 transition-colors"
+									>
+										<FlexRender
+											content={header.column.columnDef.header}
+											context={header.getContext()}
+										/>
+										{#if sorted === "asc"}
+											<ArrowUpIcon class="size-3.5" />
+										{:else if sorted === "desc"}
+											<ArrowDownIcon class="size-3.5" />
+										{:else}
+											<ChevronsUpDownIcon class="size-3.5 opacity-50" />
+										{/if}
+									</button>
+								{/if}
+							</th>
+						{/each}
+					</tr>
+				{/each}
+			</thead>
+			<tbody class="[&_tr:last-child]:border-0">
+				{#each table.getRowModel().rows as row (row.id)}
+					<tr class="group relative border-b transition-colors hover:bg-muted/50">
+						{#each row.getVisibleCells() as cell (cell.id)}
+							<td
+								class={[
+									"p-2 align-middle whitespace-nowrap",
+									cell.column.columnDef.meta?.align === "right" && "text-right",
+									cell.column.columnDef.meta?.align === "center" && "text-center",
+								]}
+							>
+								<FlexRender
+									content={cell.column.columnDef.cell}
+									context={cell.getContext()}
+								/>
+							</td>
+						{/each}
+						<td class="relative w-0 p-0 align-middle whitespace-nowrap">
+							<div
+								role="group"
+								class="absolute top-0 right-2 flex w-fit -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100"
+							>
 								<button
 									type="button"
-									onclick={header.column.getToggleSortingHandler()!}
-									class="inline-flex items-center gap-1 font-bold cursor-pointer select-none hover:text-foreground/80 transition-colors"
+									aria-label="Edit entry"
+									onclick={() => onEditRequest(row.original)}
+									class="btn btn-outline size-6 rounded-r-none px-0"
 								>
-									<FlexRender
-										content={header.column.columnDef.header}
-										context={header.getContext()}
-									/>
-									{#if sorted === "asc"}
-										<ArrowUpIcon class="size-3.5" />
-									{:else if sorted === "desc"}
-										<ArrowDownIcon class="size-3.5" />
-									{:else}
-										<ChevronsUpDownIcon class="size-3.5 opacity-50" />
-									{/if}
+									<PencilIcon class="size-3" />
 								</button>
-							{/if}
-						</Table.Head>
-					{/each}
-				</Table.Row>
-			{/each}
-		</Table.Header>
-		<Table.Body>
-			{#each table.getRowModel().rows as row (row.id)}
-				<Table.Row class="group relative">
-					{#each row.getVisibleCells() as cell (cell.id)}
-						<Table.Cell
-							class={cell.column.columnDef.meta?.align === "right"
-								? "text-right"
-								: cell.column.columnDef.meta?.align === "center"
-									? "text-center"
-									: undefined}
-						>
-							<FlexRender
-								content={cell.column.columnDef.cell}
-								context={cell.getContext()}
-							/>
-						</Table.Cell>
-					{/each}
-					<Table.Cell class="relative w-0 p-0">
-						<ButtonGroup
-							class="absolute top-0 right-2 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100"
-						>
-							<Button
-								variant="outline"
-								size="icon-xs"
-								type="button"
-								aria-label="Edit entry"
-								onclick={() => onEditRequest(row.original)}
-								class="bg-background border"
-							>
-								<PencilIcon />
-							</Button>
-							<Button
-								variant="outline"
-								size="icon-xs"
-								type="button"
-								aria-label="Delete entry"
-								onclick={() => {
-									pendingDelete = row.original;
-									deleteOpen = true;
-								}}
-								class="bg-background text-destructive hover:bg-red-100 hover:text-destructive border"
-							>
-								<Trash2Icon />
-							</Button>
-						</ButtonGroup>
-					</Table.Cell>
-				</Table.Row>
-			{:else}
-				<Table.Row>
-					<Table.Cell colspan={columns.length + 1} class="h-24 text-center">
-						No results.
-					</Table.Cell>
-				</Table.Row>
-			{/each}
-		</Table.Body>
-	</Table.Root>
+								<button
+									type="button"
+									aria-label="Delete entry"
+									onclick={() => {
+										pendingDelete = row.original;
+										deleteOpen = true;
+									}}
+									class="btn btn-outline size-6 rounded-l-none border-l-0 px-0 text-destructive hover:bg-red-100 hover:text-destructive"
+								>
+									<Trash2Icon class="size-3" />
+								</button>
+							</div>
+						</td>
+					</tr>
+				{:else}
+					<tr class="border-b transition-colors hover:bg-muted/50">
+						<td colspan={columns.length + 1} class="h-24 p-2 text-center align-middle whitespace-nowrap">
+							No results.
+						</td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	</div>
 </div>
 
 <DeleteEntryDialog
 	entry={pendingDelete}
 	bind:open={deleteOpen}
 	onConfirm={onDelete}
-	onOpenChange={(next) => {
-		if (!next) pendingDelete = null;
-	}}
+	onDismiss={() => (pendingDelete = null)}
 />

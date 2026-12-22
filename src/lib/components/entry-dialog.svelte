@@ -1,14 +1,9 @@
 <script lang="ts">
-import BadgeSelect from "$lib/components/badge-select.svelte";
+import BadgeRadioGroup from "$lib/components/badge-radio-group.svelte";
 import InterestBadge from "$lib/components/interest-badge.svelte";
+import Modal from "$lib/components/modal.svelte";
 import RatingBadge from "$lib/components/rating-badge.svelte";
 import StatusBadge from "$lib/components/status-badge.svelte";
-import { Button } from "$lib/components/ui/button/index.js";
-import * as Dialog from "$lib/components/ui/dialog/index.js";
-import { Input } from "$lib/components/ui/input/index.js";
-import { Label } from "$lib/components/ui/label/index.js";
-import { Switch } from "$lib/components/ui/switch/index.js";
-import { Textarea } from "$lib/components/ui/textarea/index.js";
 import {
 	addEntry,
 	type DbEntry,
@@ -66,6 +61,7 @@ let submitting = $state(false);
 let bulk = $state(false);
 
 const isEdit = $derived(mode === "edit");
+const id = $props.id();
 
 $effect(() => {
 	if (isEdit && entry) {
@@ -127,116 +123,122 @@ async function submit() {
 		submitting = false;
 	}
 }
-
-function handleOpenChange(next: boolean) {
-	open = next;
-	if (!next && isEdit) onClose?.();
-}
 </script>
 
-<Dialog.Root bind:open onOpenChange={handleOpenChange}>
-	<Dialog.Content>
-		<Dialog.Header>
-			<Dialog.Title>{isEdit ? "Edit Entry" : "New Entry"}</Dialog.Title>
-		</Dialog.Header>
-		<form
-			onsubmit={(e) => {
-				e.preventDefault();
-				submit();
-			}}
-			class="flex flex-col gap-4"
+<Modal
+	bind:open
+	aria-labelledby={id}
+	onDismiss={() => {
+		if (isEdit) onClose?.();
+	}}
+>
+	<h2 {id} class="leading-none font-medium">{isEdit ? "Edit Entry" : "New Entry"}</h2>
+	<form
+		onsubmit={(e) => {
+			e.preventDefault();
+			submit();
+		}}
+		class="flex flex-col gap-4"
+	>
+		<div class="flex flex-col gap-2">
+			<label for="entry-title" class="text-sm leading-none font-medium select-none">Title</label>
+			<input id="entry-title" class="field h-9" bind:value={form.title} autocomplete="off" />
+		</div>
+		<BadgeRadioGroup
+			name="entry-status"
+			label="Status"
+			bind:value={form.status}
+			options={ENTRY_STATUSES}
 		>
+			{#snippet render(status: EntryStatus)}
+				<StatusBadge {status} />
+			{/snippet}
+		</BadgeRadioGroup>
+		<BadgeRadioGroup
+			name="entry-interest"
+			label="Interest"
+			bind:value={form.interest}
+			options={ENTRY_INTERESTS}
+		>
+			{#snippet render(interest: EntryInterest)}
+				<InterestBadge {interest} />
+			{/snippet}
+		</BadgeRadioGroup>
+		<div class="grid grid-cols-2 gap-4">
 			<div class="flex flex-col gap-2">
-				<Label for="entry-title">Title</Label>
-				<Input id="entry-title" bind:value={form.title} autocomplete="off" />
+				<label for="entry-score" class="text-sm leading-none font-medium select-none">Score</label>
+				<input
+					id="entry-score"
+					class="field h-9"
+					type="number"
+					step="0.1"
+					min="0"
+					bind:value={form.score}
+				/>
 			</div>
-			<div class="grid grid-cols-2 gap-4">
-				<BadgeSelect
-					id="entry-status"
-					label="Status"
-					bind:value={form.status}
-					options={ENTRY_STATUSES}
-				>
-					{#snippet render(status: EntryStatus)}
-						<StatusBadge {status} />
-					{/snippet}
-				</BadgeSelect>
-				<BadgeSelect
-					id="entry-interest"
-					label="Interest"
-					bind:value={form.interest}
-					options={ENTRY_INTERESTS}
-				>
-					{#snippet render(interest: EntryInterest)}
-						<InterestBadge {interest} />
-					{/snippet}
-				</BadgeSelect>
+			<div class="flex flex-col gap-2">
+				<label for="entry-duration" class="text-sm leading-none font-medium select-none">Duration</label>
+				<input
+					id="entry-duration"
+					class="field h-9"
+					type="number"
+					min="0"
+					bind:value={form.duration}
+				/>
 			</div>
-			<div class="grid grid-cols-2 gap-4">
-				<div class="flex flex-col gap-2">
-					<Label for="entry-score">Score</Label>
-					<Input
-						id="entry-score"
-						type="number"
-						step="0.1"
-						min="0"
-						bind:value={form.score}
-					/>
-				</div>
-				<div class="flex flex-col gap-2">
-					<Label for="entry-duration">Duration</Label>
-					<Input
-						id="entry-duration"
-						type="number"
-						min="0"
-						bind:value={form.duration}
-					/>
-				</div>
+		</div>
+		{#if isEdit || bulk}
+			<BadgeRadioGroup
+				name="entry-rating"
+				label="Rating"
+				bind:value={form.rating}
+				options={RATING_OPTIONS}
+			>
+				{#snippet render(rating: string)}
+					{#if rating === ""}
+						<span class="badge border-transparent text-muted-foreground">-</span>
+					{:else}
+						<RatingBadge rating={Number(rating) as EntryRating} />
+					{/if}
+				{/snippet}
+			</BadgeRadioGroup>
+			<div class="flex flex-col gap-2">
+				<label for="entry-comments" class="text-sm leading-none font-medium select-none">Comments</label>
+				<textarea
+					id="entry-comments"
+					class="field field-sizing-content min-h-24 py-2"
+					bind:value={form.comments}
+					rows="4"
+				></textarea>
 			</div>
-			{#if isEdit || bulk}
-				<BadgeSelect
-					id="entry-rating"
-					label="Rating"
-					bind:value={form.rating}
-					options={RATING_OPTIONS}
-				>
-					{#snippet render(rating: string)}
-						{#if rating === ""}
-							<span class="text-muted-foreground">-</span>
-						{:else}
-							<RatingBadge rating={Number(rating) as EntryRating} />
-						{/if}
-					{/snippet}
-				</BadgeSelect>
-				<div class="flex flex-col gap-2">
-					<Label for="entry-comments">Comments</Label>
-					<Textarea
-						id="entry-comments"
-						bind:value={form.comments}
-						rows={4}
-						class="min-h-24"
+		{/if}
+		<div
+			class={isEdit
+				? "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"
+				: "flex justify-between gap-2"}
+		>
+			{#if !isEdit}
+				<label class="flex items-center gap-2 text-sm leading-none font-medium select-none">
+					Bulk
+					<input
+						type="checkbox"
+						role="switch"
+						bind:checked={bulk}
+						class="h-3.5 w-6 appearance-none rounded-full border border-transparent bg-input bg-[radial-gradient(closest-side,var(--background)_95%,transparent)] bg-size-[0.75rem_0.75rem] bg-left bg-no-repeat shadow-xs transition-all outline-none checked:bg-primary checked:bg-right focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 forced-colors:appearance-auto"
 					/>
-				</div>
+				</label>
 			{/if}
-			<Dialog.Footer class={!isEdit ? "flex-row! justify-between!" : undefined}>
-				{#if !isEdit}
-					<Label class="flex items-center gap-2">
-						Bulk
-						<Switch bind:checked={bulk} size="sm" />
-					</Label>
-				{/if}
-				<Button type="submit" disabled={!canSubmit || submitting}>
-					{submitting
-						? isEdit
-							? "Saving..."
-							: "Adding..."
-						: isEdit
-							? "Save"
-							: bulk
-								? "Add & next"
-								: "Add"}
-				</Button>
-			</Dialog.Footer>
-		</form>
-	</Dialog.Content>
-</Dialog.Root>
+			<button type="submit" class="btn btn-primary" disabled={!canSubmit || submitting}>
+				{submitting
+					? isEdit
+						? "Saving..."
+						: "Adding..."
+					: isEdit
+						? "Save"
+						: bulk
+							? "Add & next"
+							: "Add"}
+			</button>
+		</div>
+	</form>
+</Modal>

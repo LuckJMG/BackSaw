@@ -1,4 +1,5 @@
 <script lang="ts">
+import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
 import PlusIcon from "@lucide/svelte/icons/plus";
 import SearchIcon from "@lucide/svelte/icons/search";
 import SettingsIcon from "@lucide/svelte/icons/settings";
@@ -6,12 +7,8 @@ import XIcon from "@lucide/svelte/icons/x";
 import { onMount } from "svelte";
 import DataTable from "$lib/components/data-table.svelte";
 import EntryDialog from "$lib/components/entry-dialog.svelte";
+import Pagination from "$lib/components/pagination.svelte";
 import SettingsDialog from "$lib/components/settings-dialog.svelte";
-import StatusBadge from "$lib/components/status-badge.svelte";
-import { Button } from "$lib/components/ui/button/index.js";
-import { Input } from "$lib/components/ui/input/index.js";
-import * as Pagination from "$lib/components/ui/pagination/index.js";
-import * as Select from "$lib/components/ui/select/index.js";
 import {
 	type DbEntry,
 	deleteEntry,
@@ -63,34 +60,32 @@ async function handleDelete(id: number) {
 			<SearchIcon
 				class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
 			/>
-			<Input
+			<input
 				bind:value={query}
 				placeholder="Filter by title…"
-				class="pl-8"
+				class="field h-9 pl-8"
 				aria-label="Filter by title"
 			/>
 		</div>
-		<Select.Root type="single" bind:value={statusFilter}>
-			<Select.Trigger class="w-30" aria-label="Filter by status">
-				{#if statusFilter === "all"}
-					<span>All statuses</span>
-				{:else}
-					<StatusBadge status={statusFilter} />
-				{/if}
-			</Select.Trigger>
-			<Select.Content>
-				<Select.Item value="all" label="All statuses">All statuses</Select.Item>
+		<div class="relative">
+			<select
+				bind:value={statusFilter}
+				class="field h-9 w-30 appearance-none pr-7 text-sm dark:hover:bg-input/50"
+				aria-label="Filter by status"
+			>
+				<option value="all">All statuses</option>
 				{#each ENTRY_STATUSES as s (s)}
-					<Select.Item value={s} label={s}>
-						<StatusBadge status={s} />
-					</Select.Item>
+					<option value={s}>{s[0].toUpperCase() + s.slice(1)}</option>
 				{/each}
-			</Select.Content>
-		</Select.Root>
+			</select>
+			<ChevronDownIcon
+				class="pointer-events-none absolute top-1/2 right-2 size-4 -translate-y-1/2 text-muted-foreground"
+			/>
+		</div>
 		{#if statusFilter !== "all" || query !== ""}
-			<Button
-				variant="ghost"
-				size="icon"
+			<button
+				type="button"
+				class="btn btn-ghost size-9 px-0"
 				aria-label="Clear filters"
 				onclick={() => {
 					statusFilter = "all";
@@ -98,21 +93,21 @@ async function handleDelete(id: number) {
 				}}
 			>
 				<XIcon />
-			</Button>
+			</button>
 		{/if}
 		<div class="ml-auto flex gap-2">
-			<Button variant="outline" onclick={() => (dialogOpen = true)}>
+			<button type="button" class="btn btn-outline" onclick={() => (dialogOpen = true)}>
 				<PlusIcon />
 				Add entry
-			</Button>
-			<Button
-				variant="ghost"
-				size="icon"
+			</button>
+			<button
+				type="button"
+				class="btn btn-ghost size-9 px-0"
 				aria-label="Settings"
 				onclick={() => (settingsOpen = true)}
 			>
 				<SettingsIcon />
-			</Button>
+			</button>
 		</div>
 		<EntryDialog
 			bind:open={dialogOpen}
@@ -138,29 +133,5 @@ async function handleDelete(id: number) {
 			dialogOpen = true;
 		}}
 	/>
-	<Pagination.Root count={rows.length} perPage={PER_PAGE} bind:page class="mt-4">
-		{#snippet children({ pages, currentPage })}
-			<Pagination.Content>
-				<Pagination.Item>
-					<Pagination.PrevButton />
-				</Pagination.Item>
-				{#each pages as p (p.key)}
-					{#if p.type === "ellipsis"}
-						<Pagination.Item>
-							<Pagination.Ellipsis />
-						</Pagination.Item>
-					{:else}
-						<Pagination.Item>
-							<Pagination.Link page={p} isActive={p.value === currentPage}>
-								{p.value}
-							</Pagination.Link>
-						</Pagination.Item>
-					{/if}
-				{/each}
-				<Pagination.Item>
-					<Pagination.NextButton />
-				</Pagination.Item>
-			</Pagination.Content>
-		{/snippet}
-	</Pagination.Root>
+	<Pagination count={rows.length} perPage={PER_PAGE} bind:page />
 </div>

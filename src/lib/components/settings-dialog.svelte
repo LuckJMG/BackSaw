@@ -4,8 +4,7 @@ import UploadIcon from "@lucide/svelte/icons/upload";
 import { open as openFileDialog, save } from "@tauri-apps/plugin-dialog";
 import { readTextFile, writeTextFile } from "@tauri-apps/plugin-fs";
 import ConfirmImportDialog from "$lib/components/confirm-import-dialog.svelte";
-import { Button } from "$lib/components/ui/button/index.js";
-import * as Dialog from "$lib/components/ui/dialog/index.js";
+import Modal from "$lib/components/modal.svelte";
 import { type DbEntry, exportEntries, importEntries } from "$lib/db";
 
 type Props = {
@@ -19,6 +18,7 @@ let busy = $state(false);
 let error = $state<string | null>(null);
 let importConfirmOpen = $state(false);
 let pendingImportPath = $state<string | null>(null);
+const id = $props.id();
 
 async function exportJson() {
 	error = null;
@@ -70,52 +70,46 @@ async function runImport() {
 }
 </script>
 
-<Dialog.Root bind:open>
-	<Dialog.Content>
-		<Dialog.Header>
-			<Dialog.Title>Settings</Dialog.Title>
-		</Dialog.Header>
-		<div class="flex flex-col gap-3">
-			<Button
-				variant="outline"
-				disabled={busy}
-				onclick={exportJson}
-				class="h-auto py-4 justify-start"
-			>
-				<DownloadIcon />
-				<div class="flex flex-col items-start text-left">
-					<span class="font-medium">Export JSON</span>
-					<span class="text-xs text-muted-foreground font-normal">
-						Save all entries to a file
-					</span>
-				</div>
-			</Button>
-			<Button
-				variant="outline"
-				disabled={busy}
-				onclick={pickImportFile}
-				class="h-auto py-4 justify-start"
-			>
-				<UploadIcon />
-				<div class="flex flex-col items-start text-left">
-					<span class="font-medium">Import JSON</span>
-					<span class="text-xs text-muted-foreground font-normal">
-						Replace all entries with the contents of a file
-					</span>
-				</div>
-			</Button>
-			{#if error}
-				<p class="text-sm text-destructive">{error}</p>
-			{/if}
-		</div>
-	</Dialog.Content>
-</Dialog.Root>
+<Modal bind:open aria-labelledby={id}>
+	<h2 {id} class="leading-none font-medium">Settings</h2>
+	<div class="flex flex-col gap-3">
+		<button
+			type="button"
+			class="btn btn-outline h-auto justify-start py-4"
+			disabled={busy}
+			onclick={exportJson}
+		>
+			<DownloadIcon />
+			<div class="flex flex-col items-start text-left">
+				<span class="font-medium">Export JSON</span>
+				<span class="text-xs text-muted-foreground font-normal">
+					Save all entries to a file
+				</span>
+			</div>
+		</button>
+		<button
+			type="button"
+			class="btn btn-outline h-auto justify-start py-4"
+			disabled={busy}
+			onclick={pickImportFile}
+		>
+			<UploadIcon />
+			<div class="flex flex-col items-start text-left">
+				<span class="font-medium">Import JSON</span>
+				<span class="text-xs text-muted-foreground font-normal">
+					Replace all entries with the contents of a file
+				</span>
+			</div>
+		</button>
+		{#if error}
+			<p class="text-sm text-destructive">{error}</p>
+		{/if}
+	</div>
+</Modal>
 
 <ConfirmImportDialog
 	bind:open={importConfirmOpen}
 	path={pendingImportPath}
 	onConfirm={runImport}
-	onOpenChange={(o) => {
-		if (!o) pendingImportPath = null;
-	}}
+	onDismiss={() => (pendingImportPath = null)}
 />

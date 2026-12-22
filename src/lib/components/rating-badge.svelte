@@ -1,5 +1,4 @@
 <script lang="ts">
-import { Badge } from "$lib/components/ui/badge/index.js";
 import { type EntryRating } from "$lib/db";
 
 const LABELS: Record<EntryRating, string> = {
@@ -28,5 +27,5 @@ const COLORS: Record<EntryRating, string> = {
 {#if rating == null}
 	<span class="text-muted-foreground">-</span>
 {:else}
-		<Badge variant="outline" class={COLORS[rating]}>{LABELS[rating]}</Badge>
+	<span class={["badge", COLORS[rating]]}>{LABELS[rating]}</span>
 {/if}

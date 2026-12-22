@@ -45,7 +45,7 @@ const reset = () => resize(PANELS[panel].initial);
 	aria-valuemin={PANELS[panel].min}
 	aria-valuemax={PANELS[panel].max}
 	class={[
-		"group absolute inset-y-0 z-10 flex w-2 cursor-col-resize touch-none justify-center select-none",
+		"group absolute inset-y-0 z-10 flex w-2 cursor-col-resize touch-none justify-center",
 		className,
 	]}
 	onpointerdown={(e) => {
@@ -54,6 +54,10 @@ const reset = () => resize(PANELS[panel].initial);
 		grabOffset = e.clientX - (box.left + box.width / 2);
 		e.currentTarget.setPointerCapture(e.pointerId);
 		dragging = true;
+	}}
+	onmousedown={(e) => {
+		// Without this, the drag selects the text of the panels.
+		e.preventDefault();
 	}}
 	onpointermove={(e) => {
 		if (!dragging) return;

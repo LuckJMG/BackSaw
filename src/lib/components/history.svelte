@@ -37,7 +37,10 @@ const ended = $derived(
 					selected={entry.id === selectedId}
 					{onSelect}
 				>
-					<span class="hidden w-28 @xl:block"><StatusLabel status={entry.status} /></span>
+					<!-- The negative margin takes away the gap of the row while the column is folded. -->
+					<span class="fold -ml-3 w-28 shrink-0 @xl:unfold @xl:ml-0 @xl:px-0">
+						<StatusLabel status={entry.status} />
+					</span>
 					<span class="w-24 text-right text-muted tabular-nums">
 						{entry.ended ? formatDate(entry.ended) : ""}
 					</span>

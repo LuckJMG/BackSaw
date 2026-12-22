@@ -133,7 +133,8 @@
 }
 
 /* A table column that changes its width, because the other columns would jump if it
-   disappeared at once. Its content shows only at the full width, never cut. */
+   disappeared at once. Its content leaves first and comes back last, so that the
+   cut text does not stand out, and it fades, because it would come out of nowhere. */
 @utility fold {
 	@apply max-w-0 overflow-hidden px-0;
 	transition: calc(200ms * var(--motion)) cubic-bezier(0.33, 1, 0.67, 1);
@@ -141,7 +142,9 @@
 
 	/* The cell stays visible, because it draws its part of the row. */
 	& > * {
-		@apply invisible;
+		@apply invisible opacity-0;
+		transition: calc(50ms * var(--motion));
+		transition-property: opacity, visibility;
 	}
 }
 
@@ -149,8 +152,9 @@
 	@apply max-w-28 px-2;
 
 	& > * {
-		@apply visible;
-		transition: visibility 0s calc(200ms * var(--motion));
+		@apply visible opacity-100;
+		transition-duration: calc(150ms * var(--motion));
+		transition-delay: calc(100ms * var(--motion));
 	}
 }
 

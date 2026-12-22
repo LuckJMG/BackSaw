@@ -126,7 +126,7 @@ Tabs next to the name of the backlog switch the view. The ranking and the statis
 ## Animation
 
 - An animation shows where a thing comes from or where it goes. Do not add one only for decoration.
-- Content stays solid during an animation, and moves without jumps. Do not fade content over other content, and do not crush text. Only the backdrop of a dialog fades.
+- Content stays solid during an animation, and moves without jumps. Do not fade content over other content, and do not crush text. Only the backdrop of a dialog and the text of a column that folds can fade.
 - A dialog closes with the reverse of its opening. It has a border, so that its edge is clear while the backdrop fades. Its content does not change until it is closed.
 - The user selects the speed in Settings: off, slow, normal, or fast. If the system asks for less motion, the default is off.
 - In CSS, use the default transition time or multiply by `--motion`. In a Svelte transition, use `duration()` from `src/lib/motion.ts`.

@@ -108,8 +108,8 @@ async function moveWithKeys(
 				]}
 			>
 				<BacklogIcon icon={backlog.icon} name={backlog.name} />
-				<!-- A fixed width, so that the text does not change while the sidebar moves. -->
-				<span class="w-38 shrink-0 truncate text-left">{backlog.name}</span>
+				<!-- The width in the open sidebar, so that the text does not change while the sidebar moves. -->
+				<span class="w-[calc(var(--sidebar)-3.5rem)] shrink-0 truncate text-left">{backlog.name}</span>
 			</button>
 		</li>
 	{/each}

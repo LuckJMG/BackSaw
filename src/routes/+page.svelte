@@ -6,6 +6,7 @@ import { onMount } from "svelte";
 import BacklogDialog from "#lib/components/backlog-dialog.svelte";
 import BacklogList from "#lib/components/backlog-list.svelte";
 import BacklogView from "#lib/components/backlog-view.svelte";
+import ResizeHandle from "#lib/components/resize-handle.svelte";
 import SettingsDialog from "#lib/components/settings-dialog.svelte";
 import {
 	type Backlog,
@@ -13,10 +14,13 @@ import {
 	listBacklogs,
 	reorderBacklogs,
 } from "#lib/db.ts";
+import { loadWidth } from "#lib/panels.ts";
 
 let backlogs = $state.raw<Backlog[] | null>(null);
 let selectedId = $state(Number(localStorage.getItem("selectedBacklog")));
 let sidebarOpen = $state(localStorage.getItem("sidebar") !== "hidden");
+let sidebarWidth = $state(loadWidth("sidebar"));
+let draggingSidebar = $state(false);
 let addOpen = $state(false);
 let settingsOpen = $state(false);
 
@@ -55,9 +59,11 @@ function toggleSidebar() {
 	<nav
 		aria-label="Backlogs"
 		class={[
-			"flex shrink-0 flex-col gap-2 overflow-hidden bg-app px-2 py-4 transition-[width]",
-			sidebarOpen ? "w-52" : "w-12",
+			"flex shrink-0 flex-col gap-2 overflow-hidden bg-app px-2 py-4",
+			!draggingSidebar && "transition-[width]",
+			sidebarOpen ? "w-(--sidebar)" : "w-12",
 		]}
+		style:--sidebar="min({sidebarWidth}px, 40vw)"
 	>
 		<button
 			type="button"
@@ -101,6 +107,18 @@ function toggleSidebar() {
 			Settings
 		</button>
 	</nav>
+	{#if sidebarOpen}
+		<div class="relative">
+			<ResizeHandle
+				panel="sidebar"
+				label="Width of the sidebar"
+				side="left"
+				class="-left-1"
+				bind:width={sidebarWidth}
+				bind:dragging={draggingSidebar}
+			/>
+		</div>
+	{/if}
 
 	{#if selected}
 		{#key selected.id}

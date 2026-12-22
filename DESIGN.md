@@ -126,12 +126,19 @@ Tabs next to the name of the backlog switch the view. When the list is narrow, "
 - When the panel opens or closes, the list changes its width at the same pace, so that it moves with the edge of the panel. The columns that do not fit fold at the same time. When the panel expands, it slides over the list. The expanded panel has a border and a shadow, so that its edge is clear while it moves.
 - The delete button is at the end of the entry, away from the buttons that only change the view.
 - The buttons of the panel stay in the same place when it expands or collapses.
+- When there is no space for the list and the panel, the panel covers the list and has a shadow.
 - When the list is narrow, it hides the score, the duration, the interest, and the dates in All. The open entry shows them.
 - A replay stays in the same entry, with one review that the user updates. "Start again" starts a new run, and "Cancel run" goes back to the last one. With only one run, the panel does not mention runs.
 - The earlier runs go below the fields of the current run. Each row has the status, the dates, and the rating of that time. A click opens its fields.
 - Each edit saves on its own. A message with an Undo button appears for 8 seconds.
 - The user can expand the panel to the full main area for deep edits, such as the review.
 - A new entry uses a dialog, because it has only short values.
+
+## Width of the panels
+
+- The user drags the inner edge of the sidebar or of the entry panel to change its width. A line of 2 px in `border` appears on the edge under the pointer.
+- A double click on the edge brings back the first width. With the keyboard, the arrow keys move the edge, and Enter brings back the first width.
+- The app remembers both widths. The sidebar goes from 160 to 400 px, and starts at 208 px. The entry panel goes from 352 to 720 px, and starts at 352 px, because its two columns of fields need that space.
 
 ## Animation
 

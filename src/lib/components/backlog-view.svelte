@@ -11,6 +11,7 @@ import DeleteEntryDialog from "#lib/components/delete-entry-dialog.svelte";
 import EntryDialog from "#lib/components/entry-dialog.svelte";
 import EntryPanel from "#lib/components/entry-panel.svelte";
 import History from "#lib/components/history.svelte";
+import ResizeHandle from "#lib/components/resize-handle.svelte";
 import UpNext from "#lib/components/up-next.svelte";
 import { datesAfter, today } from "#lib/dates.ts";
 import {
@@ -23,6 +24,7 @@ import {
 	updateEntry,
 } from "#lib/db.ts";
 import { duration } from "#lib/motion.ts";
+import { loadWidth } from "#lib/panels.ts";
 
 type Props = {
 	backlog: Backlog;
@@ -39,6 +41,8 @@ let entries = $state.raw<DbEntry[] | null>(null);
 let view = $state<(typeof VIEWS)[number]>("Up next");
 let selectedId = $state<number | null>(null);
 let expanded = $state(false);
+let panelWidth = $state(loadWidth("entry"));
+let dragging = $state(false);
 let addOpen = $state(false);
 let editOpen = $state(false);
 let deleteOpen = $state(false);
@@ -58,10 +62,13 @@ let main: HTMLElement;
 let spaceBefore = 0;
 $effect.pre(() => {
 	panelOpen;
+	panelWidth;
 	spaceBefore = space?.offsetWidth ?? 0;
 });
 $effect(() => {
 	panelOpen;
+	panelWidth;
+	if (dragging) return;
 	const change = space.offsetWidth - spaceBefore;
 	if (!spaceBefore || !change) return;
 	// A second click can come before the first movement ends.
@@ -122,8 +129,12 @@ function revert() {
 }
 </script>
 
-<div class="relative min-w-0 flex-1 overflow-clip">
-<div bind:this={space} class={["@container h-full", panelOpen && "lg:mr-88"]}>
+<!-- The list keeps 24rem next to the panel. Without space for both, the panel covers it. -->
+<div
+	class="@container relative min-w-0 flex-1 overflow-clip"
+	style:--panel="clamp(22rem, {panelWidth}px, 100% - 24rem)"
+>
+<div bind:this={space} class={["@container h-full", panelOpen && "@3xl:mr-(--panel)"]}>
 <main
 	bind:this={main}
 	class="h-full overflow-x-hidden overflow-y-auto px-8 py-4"
@@ -183,8 +194,11 @@ function revert() {
 	<aside
 		aria-label={selected.title}
 		class={[
-			"absolute inset-y-0 right-0 z-10 overflow-y-auto transition-[width,background-color]",
-			expanded ? "w-full border-l border-border bg-surface shadow-2xl" : "w-88 bg-app max-lg:shadow-2xl",
+			"absolute inset-y-0 right-0 z-10 overflow-y-auto",
+			// The time and the curve of the list, so that both edges move together.
+			!dragging &&
+				"transition-[width,background-color] duration-[calc(200ms*var(--motion))] ease-[cubic-bezier(0.33,1,0.67,1)]",
+			expanded ? "w-full border-l border-border bg-surface shadow-2xl" : "w-(--panel) bg-app @max-3xl:shadow-2xl",
 		]}
 		transition:fly={{ x: "100%", opacity: 1, duration: duration(200) }}
 	>
@@ -199,6 +213,16 @@ function revert() {
 			/>
 		{/key}
 	</aside>
+	{#if !expanded}
+		<ResizeHandle
+			panel="entry"
+			label="Width of the entry panel"
+			side="right"
+			class="right-[calc(var(--panel)-0.25rem)]"
+			bind:width={panelWidth}
+			bind:dragging
+		/>
+	{/if}
 {/if}
 </div>
 

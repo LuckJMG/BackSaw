@@ -115,3 +115,8 @@
 - Implemented with CodeMirror 6 (2026-12-22). Reason for the dependency: an own editor over `contenteditable` must solve undo, selection, and input methods for three web engines.
 - Agent choices: a line of dashes is always a rule, an indent does not make code, and HTML stays as text. History skips the titles and the marks of the review.
 - Links do not open yet, because the app has no plugin to open the browser.
+
+## Width of the panels
+
+- Requirement (user, 2026-12-22): the user can resize the panels, a double click brings back the first width, and the widths stay after the app closes.
+- Agent choice: the widths are in `localStorage` with the other settings of the view, not in the export.

@@ -1,8 +1,8 @@
 # Cobuild Progress
 
 ## Pending decision
-- Decision: design system, question 3: form of status, interest, and rating (badges for all, or one form for each), and the two ends of the rating gradient (red to green, or orange to teal).
-- Stage: awaiting reasoning. The user asked for the opinion of the agent, who recommended one form for each and red to green, because orange already means high interest and every rating shows its label.
+- Decision: design system, question 4: color blindness. Symbols always on (agent recommendation) or an optional mode, and the form of the rating (word, number and word, or a seven-step bar).
+- Stage: awaiting reasoning. The user asked for a proposal and an opinion.
 - Awaited reply: the user's choice on both. Later questions: surfaces and depth, main view.
 
 ## Stack
@@ -59,3 +59,6 @@ Not fixed at user request (2026-12-22), because many parts will change.
 - Decision (user, 2026-12-22): the app must feel personal and efficient. Personal, because it keeps the memory of everything in which the user invested time. Efficient, because its goal is to help the user get rid of the backlog.
 - Decision (user, 2026-12-22): "ink" palette, neutral greys with no accent color. Reason: it looks cleaner.
 - Decision (user, 2026-12-22): each status has its own color. Interest uses two opposite colors and a neutral one. Rating uses a gradient between two opposite colors (proposed by the user as a maybe).
+- Decision (user, 2026-12-22): one form for each value. Status is a mark with text, interest is an arrow with text and neutral stays empty, rating is a filled chip. Pending and active entries show interest and priority, ended entries show the rating. The user likes how interest looks there.
+- Decision (user, 2026-12-22): the rating gradient goes from red to green. Reason: cohesion of colors.
+- Requirement (user, 2026-12-22): the design must work for color-blind users, maybe with symbols.

@@ -15,9 +15,9 @@ let { value, onPick }: Props = $props();
 const YEARS = 12;
 // `months` is how far the arrows move.
 const VIEWS = {
-	years: { columns: 3, months: YEARS * 12, up: null },
-	months: { columns: 3, months: 12, up: "years" },
-	days: { columns: 7, months: 1, up: "months" },
+	years: { columns: 3, months: YEARS * 12 },
+	months: { columns: 3, months: 12 },
+	days: { columns: 7, months: 1 },
 } as const;
 
 const now = today();

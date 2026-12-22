@@ -12,7 +12,6 @@ edition = "2021"
 # to make the lib name unique and wouldn't conflict with the bin name.
 # This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
 name = "backsaw_lib"
-crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
@@ -29,9 +28,6 @@ rusqlite = { version = "0.44.0", features = ["bundled"] }
 [target.'cfg(target_os = "linux")'.dependencies]
 # The version must match the one that Tauri uses.
 gtk = "0.19"
-
-[profile.dev]
-incremental = true # Compile your binary in smaller steps.
 
 [profile.release]
 codegen-units = 1 # Allows LLVM to perform better optimization.

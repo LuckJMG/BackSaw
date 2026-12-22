@@ -65,12 +65,6 @@
 	--color-muted: var(--muted);
 	--color-on-solid: var(--on-solid);
 	--color-danger: var(--danger);
-	--color-step-empty: var(--step-empty);
-	--color-pending: var(--pending);
-	--color-active: var(--active);
-	--color-finished: var(--finished);
-	--color-completed: var(--completed);
-	--color-dropped: var(--dropped);
 	--color-high: var(--high);
 	--color-low: var(--low);
 	/* `--motion` is the speed that the user chose. See motion.ts. */

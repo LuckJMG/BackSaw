@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 
+// The order is also the rank: the last one is the best result.
 export const ENTRY_STATUSES = [
 	"pending",
 	"active",
@@ -32,14 +33,6 @@ export const RATING_LABELS: Record<EntryRating, string> = {
 	5: "Good",
 	6: "Excellent",
 	7: "Masterpiece",
-};
-
-export const STATUS_RANK: Record<EntryStatus, number> = {
-	pending: 0,
-	active: 1,
-	dropped: 2,
-	finished: 3,
-	completed: 4,
 };
 
 export const INTEREST_RANK: Record<EntryInterest, number> = {

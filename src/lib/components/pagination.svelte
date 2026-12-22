@@ -5,14 +5,11 @@ import MoreHorizontalIcon from "@lucide/svelte/icons/more-horizontal";
 import { pageItems } from "#lib/pagination.ts";
 
 type Props = {
-	count: number;
-	perPage: number;
+	totalPages: number;
 	page: number;
 };
 
-let { count, perPage, page = $bindable(1) }: Props = $props();
-
-const totalPages = $derived(Math.max(1, Math.ceil(count / perPage)));
+let { totalPages, page = $bindable(1) }: Props = $props();
 
 // Arrow, Home and End keys move the focus between the buttons.
 function moveFocus(e: KeyboardEvent & { currentTarget: HTMLElement }) {

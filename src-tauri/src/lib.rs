@@ -3,7 +3,6 @@ mod window_size;
 
 use tauri::{Manager, RunEvent, WindowEvent};
 
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let mut context = tauri::generate_context!();
     if cfg!(debug_assertions) {

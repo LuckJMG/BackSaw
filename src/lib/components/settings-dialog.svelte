@@ -7,7 +7,7 @@ import SunIcon from "@lucide/svelte/icons/sun";
 import UploadIcon from "@lucide/svelte/icons/upload";
 import { open as openFileDialog, save } from "@tauri-apps/plugin-dialog";
 import { readTextFile, writeTextFile } from "@tauri-apps/plugin-fs";
-import ConfirmImportDialog from "#lib/components/confirm-import-dialog.svelte";
+import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 import Modal from "#lib/components/modal.svelte";
 import OptionGroup from "#lib/components/option-group.svelte";
 import { type Backlog, exportBacklogs, importBacklogs } from "#lib/db.ts";
@@ -56,10 +56,9 @@ async function pickImportFile() {
 	error = null;
 	try {
 		const picked = await openFileDialog({
-			multiple: false,
 			filters: [{ name: "JSON", extensions: ["json"] }],
 		});
-		if (!picked || Array.isArray(picked)) return;
+		if (!picked) return;
 		pendingImportPath = picked;
 		importConfirmOpen = true;
 	} catch (e) {
@@ -138,8 +137,13 @@ async function runImport() {
 	</div>
 </Modal>
 
-<ConfirmImportDialog
+<ConfirmDialog
 	bind:open={importConfirmOpen}
-	path={pendingImportPath}
 	onConfirm={runImport}
-/>
+	title="Replace all backlogs?"
+	confirmLabel="Replace"
+>
+	All current backlogs and their entries will be permanently replaced with the contents of
+	<span class="italic font-medium">{pendingImportPath ?? "the selected file"}</span>.
+	<span class="font-bold">This cannot be undone.</span>
+</ConfirmDialog>

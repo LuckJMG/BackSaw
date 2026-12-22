@@ -6,8 +6,8 @@ import { onDestroy, onMount, tick, untrack } from "svelte";
 import { fly } from "svelte/transition";
 import AllEntries from "#lib/components/all-entries.svelte";
 import BacklogDialog from "#lib/components/backlog-dialog.svelte";
+import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 import DeleteBacklogDialog from "#lib/components/delete-backlog-dialog.svelte";
-import DeleteEntryDialog from "#lib/components/delete-entry-dialog.svelte";
 import EntryDialog from "#lib/components/entry-dialog.svelte";
 import EntryPanel from "#lib/components/entry-panel.svelte";
 import ErrorMessage from "#lib/components/error-message.svelte";
@@ -319,10 +319,12 @@ function onkeydown(e: KeyboardEvent) {
 		if (view !== "All") view = isEnded(entry.status) ? "History" : "Up next";
 	}}
 />
-<DeleteEntryDialog
+<ConfirmDialog
 	bind:open={deleteEntryOpen}
-	entries={entriesToDelete}
-	onConfirm={async (ids) => {
+	title={entriesToDelete.length === 1 ? "Delete entry?" : `Delete ${entriesToDelete.length} entries?`}
+	confirmLabel="Delete"
+	onConfirm={async () => {
+		const ids = entriesToDelete.map((entry) => entry.id);
 		error = null;
 		try {
 			await deleteEntries(ids);
@@ -334,7 +336,14 @@ function onkeydown(e: KeyboardEvent) {
 		undo = null;
 		if (!selected) close();
 	}}
-/>
+>
+	{#if entriesToDelete.length === 1}
+		<span class="italic">"{entriesToDelete[0].title}"</span>
+	{:else}
+		{entriesToDelete.length} entries
+	{/if}
+	will permanently be removed. <span class="font-bold">This cannot be undone.</span>
+</ConfirmDialog>
 <BacklogDialog
 	bind:open={editOpen}
 	{backlog}

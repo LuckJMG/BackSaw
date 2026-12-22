@@ -364,8 +364,7 @@ function setFilters(next: Filters) {
 </div>
 {#if lastPage > 1}
 	<Pagination
-		count={rows.length}
-		perPage={PER_PAGE}
+		totalPages={lastPage}
 		bind:page={() => shownPage, (next) => (page = next)}
 	/>
 {/if}

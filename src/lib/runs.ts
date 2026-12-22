@@ -1,9 +1,9 @@
 import {
 	type DbEntry,
+	ENTRY_STATUSES,
 	type EntryStatus,
 	isEnded,
 	type Run,
-	STATUS_RANK,
 } from "./db";
 
 // The fields of an entry that belong to its current run.
@@ -28,7 +28,9 @@ export function endedRuns(entry: DbEntry): Run[] {
 function bestStatus(runs: Run[]): Run["status"] {
 	return runs
 		.map((run) => run.status)
-		.reduce((a, b) => (STATUS_RANK[b] > STATUS_RANK[a] ? b : a));
+		.reduce((a, b) =>
+			ENTRY_STATUSES.indexOf(b) > ENTRY_STATUSES.indexOf(a) ? b : a,
+		);
 }
 
 // A dropped replay does not take away what the user reached before.

@@ -145,6 +145,7 @@ The logo is a bow saw that also reads as a B. The toothed blade is the stem, and
 
 - The logo has one color: `text` on the background of the app. The app icon is the light logo on a dark tile in both themes.
 - Use the small version at 32 px or less. It has fewer and larger teeth.
+- Outside the app, use `logo-small-auto.svg` where there is no tile. It follows the light or dark theme of the system.
 - The SVG sources are in `src-tauri/icons/source/`. If you change them, generate the files in `src-tauri/icons/` and `static/favicon.png` again.
 
 ## Theme

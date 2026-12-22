@@ -67,6 +67,7 @@ If you run `just clean`, it deletes the local database with all entries. It work
 ## Traps
 
 - On Wayland, Tauri adds its own tall title bar. `src-tauri/src/lib.rs` removes it, so that the desktop draws the native one. The window starts hidden for this reason.
+- On Wayland, a window has no icon of its own. The desktop reads it from `backsaw.desktop`, because the app id is `backsaw`. `just dev` writes that file in `~/.local/share/applications`.
 - A native `<select>` and `<input type="date">` do not follow `DESIGN.md` in WebKitGTK. Use `select.svelte` and `date-field.svelte`.
 - `README.md` is still the Tauri template. It does not describe this project.
 - An import replaces all backlogs and their entries. The file format has no version, so a format change breaks old exports.

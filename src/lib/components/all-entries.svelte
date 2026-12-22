@@ -149,6 +149,7 @@ const scoreDigits = $derived(
 		Math.max(...entries.map((e) => `${e.score}`.split(".")[1]?.length ?? 0)),
 	),
 );
+// A character needs about 0.5 rem, and `unfold` leaves 6 rem for the text of a column.
 const durationLength = $derived(
 	Math.max(...entries.map((e) => `${e.duration} ${unit ?? ""}`.length)),
 );
@@ -356,7 +357,7 @@ function setFilters(next: Filters) {
 							"inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-text",
 							column.titleClass,
 						]}
-						style:min-width={column.key === "duration" ? `calc(${durationLength} * 0.5rem)` : null}
+						style:min-width={column.key === "duration" ? `min(${durationLength / 2}rem, 6rem)` : null}
 						onclick={() => {
 							sort = nextSort(sort, column.key);
 							page = 1;

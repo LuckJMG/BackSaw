@@ -108,3 +108,10 @@
 - Decision (user, 2026-12-22): an ended entry shows the best result of its runs.
 - The user noted that the runs also show when an entry was finished and when it was completed, with no extra field.
 - Implemented (2026-12-22). Agent choices: a replay stays in History while it is active, the date and status filters look at the runs, and the user can add an earlier run by hand.
+
+## Markdown reviews
+
+- Requirement (user, 2026-12-22): edit the Markdown of a review with live preview.
+- Implemented with CodeMirror 6 (2026-12-22). Reason for the dependency: an own editor over `contenteditable` must solve undo, selection, and input methods for three web engines.
+- Agent choices: a line of dashes is always a rule, an indent does not make code, and HTML stays as text. History skips the titles and the marks of the review.
+- Links do not open yet, because the app has no plugin to open the browser.

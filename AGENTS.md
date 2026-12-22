@@ -17,13 +17,12 @@ The owner made these decisions. Ask before you change one.
 
 ## State
 
-The app is a prototype with no users. Several backlogs in a sidebar that the user can hide, three views for each backlog (Up next, History, All), an entry panel with automatic save and undo, dates for added, started, and ended, several runs of one entry, settings for the theme and the animation speed, a manual order of the backlogs, and JSON import and export work. `DESIGN.md` defines the look, the views, and the open entry.
+The app is a prototype with no users. Several backlogs in a sidebar that the user can hide, three views for each backlog (Up next, History, All), an entry panel with automatic save and undo, dates for added, started, and ended, several runs of one entry, Markdown reviews with live preview, settings for the theme and the animation speed, a manual order of the backlogs, and JSON import and export work. `DESIGN.md` defines the look, the views, and the open entry.
 
 Build one feature at a time, and add only the structure that the feature needs. These features are planned and do not exist in the code:
 
 - A list of common duration units next to the free text of each backlog.
 - A personal ranking for each backlog, separate from the rating. A binary search of "better or worse" questions places each entry, with animation.
-- Markdown reviews with live editing.
 - Statistics from the dates.
 - Score, duration, and cover art from external sources.
 - More inputs for the priority, such as the time in the backlog.
@@ -65,6 +64,7 @@ If you run `just clean`, it deletes the local database with all entries. It work
 
 ## Traps
 
+- `src/lib/components/review-editor.svelte` uses CodeMirror, whose own styles are outside the layers of Tailwind. A Tailwind class for a property that CodeMirror sets needs `!`.
 - On Wayland, Tauri adds its own tall title bar. `src-tauri/src/lib.rs` removes it, so that the desktop draws the native one. The window starts hidden for this reason.
 - On Wayland, a window has no icon of its own. The desktop reads it from `backsaw.desktop`, because the app id is `backsaw`. `just dev` writes that file in `~/.local/share/applications`.
 - A native `<select>` and `<input type="date">` do not follow `DESIGN.md` in WebKitGTK. Use `select.svelte` and `date-field.svelte`.

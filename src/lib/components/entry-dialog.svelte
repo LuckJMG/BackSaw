@@ -6,6 +6,7 @@ import InterestLabel from "#lib/components/interest-label.svelte";
 import Modal from "#lib/components/modal.svelte";
 import OptionGroup from "#lib/components/option-group.svelte";
 import RatingBar from "#lib/components/rating-bar.svelte";
+import ReviewEditor from "#lib/components/review-editor.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
 import { today } from "#lib/dates.ts";
 import {
@@ -149,10 +150,7 @@ async function submit() {
 				<p class="font-medium" aria-hidden="true">Rating</p>
 				<RatingBar value={form.rating} onChange={(rating) => (form.rating = rating)} />
 			</div>
-			<label class="flex flex-col gap-2 font-medium">
-				Review
-				<textarea class="field h-24 py-2 font-normal" bind:value={form.review}></textarea>
-			</label>
+			<ReviewEditor class="min-h-24" value={form.review} onInput={(text) => (form.review = text)} />
 		{/if}
 		{#if error}
 			<p role="alert" class="text-danger">{error}</p>

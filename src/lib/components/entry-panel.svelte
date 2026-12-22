@@ -11,6 +11,7 @@ import EarlierRuns from "#lib/components/earlier-runs.svelte";
 import InterestLabel from "#lib/components/interest-label.svelte";
 import OptionGroup from "#lib/components/option-group.svelte";
 import RatingBar from "#lib/components/rating-bar.svelte";
+import ReviewEditor from "#lib/components/review-editor.svelte";
 import Select from "#lib/components/select.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
 import { today } from "#lib/dates.ts";
@@ -220,19 +221,16 @@ function onkeydown(e: KeyboardEvent) {
 				Add earlier run
 			</button>
 		</div>
-		<label class="flex flex-col gap-2 font-medium">
-			Review
-			<textarea
-				class={["field py-2 font-normal", expanded ? "h-96 p-4 text-base/relaxed" : "h-48"]}
-				value={entry.review ?? ""}
-				oninput={(e) => {
-					unsaved = e.currentTarget.value;
-					clearTimeout(typing);
-					typing = setTimeout(saveReview, 800);
-				}}
-				onchange={saveReview}
-			></textarea>
-		</label>
+		<ReviewEditor
+			class={expanded ? "min-h-96 p-4 text-base/relaxed" : "min-h-48"}
+			value={entry.review ?? ""}
+			onInput={(text) => {
+				unsaved = text;
+				clearTimeout(typing);
+				typing = setTimeout(saveReview, 800);
+			}}
+			onBlur={saveReview}
+		/>
 		<button
 			type="button"
 			class="btn btn-ghost -ml-3 self-start text-danger hover:text-danger"

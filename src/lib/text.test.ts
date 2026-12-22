@@ -8,3 +8,11 @@ test("only the first sentence remains", () => {
 	expect(firstSentence("\nSin punto\nOtra línea.")).toBe("Sin punto");
 	expect(firstSentence("")).toBe("");
 });
+
+test("the format and the titles do not count", () => {
+	expect(firstSentence("# 2019\n\nLo **dejé** ahí. Fin.")).toBe("Lo dejé ahí.");
+	expect(firstSentence("- *Corto* y [bueno](https://a.b).\n- Otro")).toBe(
+		"Corto y bueno.",
+	);
+	expect(firstSentence("# Solo un título")).toBe("Solo un título");
+});

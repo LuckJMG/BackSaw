@@ -74,7 +74,8 @@ The app includes its own fonts, so that it looks the same on each operating syst
 | Use | Size | Weight |
 |---|---|---|
 | Entry title in an open entry | 24 px | 600 |
-| Backlog name | 18 px | 600 |
+| First level title in a review | 20 px | 600 |
+| Backlog name, second level title in a review | 18 px | 600 |
 | Review in the expanded entry | 16 px, line height 1.6 | 400 |
 | Entry title in a list, buttons, selected item | 14 px | 500 |
 | Other text | 14 px | 400 |
@@ -82,6 +83,15 @@ The app includes its own fonts, so that it looks the same on each operating syst
 | Review extract in a list | 12 px | 400 |
 
 A review line has a maximum width of 36 em.
+
+A review is Markdown, and the user edits the formatted text directly. The marks, such as `**` or `#`, appear only where the cursor is, so that the text looks finished the rest of the time. The format uses the forms of the app:
+
+- A title of the third level or lower has the size of the text and weight 600.
+- A quote has a line of 2 px in `border` at its left, and its text is `muted`.
+- Code has the background `selected` and the font of the review.
+- A list marker is `muted`, and the lines of a long item align with its text.
+- A rule is a line of 1 px in `border`.
+- Images and tables stay as the user wrote them.
 
 ## Space, corners, and depth
 

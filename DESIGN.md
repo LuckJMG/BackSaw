@@ -151,6 +151,7 @@ Tabs next to the name of the backlog switch the view. When the list is narrow, "
 
 ## Sidebar
 
+- The toggle is 24 px above the backlogs, because it controls the sidebar and is not part of the list.
 - The closed sidebar is a narrow strip. It shows the toggle, the symbol of each backlog, and Settings, and each one keeps its place. A click on a symbol opens its backlog.
 - The user can select a symbol for each backlog from a fixed set. Without one, the symbol is the first letter of the name. The set does not include the symbols of a status.
 - The user drags a backlog to change the order, or presses Alt with an arrow key.

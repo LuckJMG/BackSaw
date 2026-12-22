@@ -67,7 +67,7 @@ function toggleSidebar() {
 	>
 		<button
 			type="button"
-			class="btn btn-ghost w-8 px-0"
+			class="btn btn-ghost mb-4 w-8 px-0"
 			aria-label="Toggle sidebar"
 			title="Toggle sidebar"
 			aria-expanded={sidebarOpen}

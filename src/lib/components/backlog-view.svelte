@@ -2,10 +2,7 @@
 import PencilIcon from "@lucide/svelte/icons/pencil";
 import PlusIcon from "@lucide/svelte/icons/plus";
 import UndoIcon from "@lucide/svelte/icons/undo-2";
-import {
-	type CloseRequestedEvent,
-	getCurrentWindow,
-} from "@tauri-apps/api/window";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { onDestroy, onMount, tick, untrack } from "svelte";
 import { fly } from "svelte/transition";
 import AllEntries from "#lib/components/all-entries.svelte";
@@ -18,16 +15,14 @@ import ErrorMessage from "#lib/components/error-message.svelte";
 import History from "#lib/components/history.svelte";
 import ResizeHandle from "#lib/components/resize-handle.svelte";
 import UpNext from "#lib/components/up-next.svelte";
-import { datesAfter, today } from "#lib/dates.ts";
 import {
 	type Backlog,
 	type DbEntry,
 	deleteEntries,
-	type EntryInput,
 	isEnded,
 	listEntries,
-	updateEntries,
 } from "#lib/db.ts";
+import { EntryStore } from "#lib/entry-store.svelte.ts";
 import { NO_FILTERS } from "#lib/filters.ts";
 import { refocus, returnFocus } from "#lib/focus.ts";
 import { duration, finishTransitions } from "#lib/motion.ts";
@@ -35,7 +30,6 @@ import { loadWidth } from "#lib/panels.ts";
 import { besideGone, shownIds, tabStopTitle, titleOf } from "#lib/selection.ts";
 import { MOD, shortcut } from "#lib/shortcuts.ts";
 import type { Sort } from "#lib/sort.ts";
-import { writeQueue } from "#lib/writes.ts";
 
 type Props = {
 	backlog: Backlog;
@@ -48,18 +42,13 @@ type Props = {
 let { backlog, onChanged, onDeleted, onLost }: Props = $props();
 
 const VIEWS = ["Up next", "History", "All"] as const;
-const UNDO_MS = 8000;
 const ADDED_MS = 4000;
-// The longest time that a closed window waits for the last save.
-const CLOSE_WAIT_MS = 2000;
 
 // After the view closes, the props can already hold the next backlog.
 const backlogId = untrack(() => backlog.id);
-const queue = writeQueue(updateEntries);
-let destroyed = false;
-let closeWarned = false;
+const store = new EntryStore((reason) => onLost(backlogId, reason));
+const entries = $derived(store.entries);
 
-let entries = $state.raw<DbEntry[] | null>(null);
 let view = $state<(typeof VIEWS)[number]>("Up next");
 let selectedId = $state<number | null>(null);
 let expanded = $state(false);
@@ -76,12 +65,6 @@ let deleteOpen = $state(false);
 let deleteEntryOpen = $state(false);
 let entriesToDelete = $state.raw<DbEntry[]>([]);
 let loadError = $state<string | null>(null);
-let error = $state<{ text: string; canRetry: boolean } | null>(null);
-// Fields that lost their value. It is apart from `error`, which goes away after a save.
-let invalid = $state<string | null>(null);
-// The entries before the last change, and the field that changed.
-let undo = $state<{ previous: DbEntry[]; field: string } | null>(null);
-let undoTimer: ReturnType<typeof setTimeout> | undefined;
 // The title of the entry that the user added last.
 let added = $state<string | null>(null);
 let addedTimer: ReturnType<typeof setTimeout> | undefined;
@@ -118,7 +101,7 @@ $effect(() => {
 
 async function load() {
 	try {
-		entries = await listEntries(backlogId);
+		store.entries = await listEntries(backlogId);
 		loadError = null;
 	} catch (e) {
 		loadError = String(e);
@@ -129,14 +112,14 @@ onMount(load);
 // The first layout is not a change, so nothing must unfold.
 onMount(() => finishTransitions(main));
 onMount(() => {
-	const listening = getCurrentWindow().onCloseRequested(saveBeforeClose);
+	const listening = getCurrentWindow().onCloseRequested((e) =>
+		store.saveBeforeClose(e),
+	);
 	return () => listening.then((unlisten) => unlisten());
 });
 onDestroy(() => {
-	destroyed = true;
-	clearTimeout(undoTimer);
 	clearTimeout(addedTimer);
-	flush();
+	store.close();
 });
 
 // A second click on the open entry closes it.
@@ -156,83 +139,18 @@ function focusRow(id: number | null) {
 	refocus(() => titleOf(id) ?? tabStopTitle() ?? addButton);
 }
 
-function write(changed: DbEntry[]) {
-	const byId = new Map(changed.map((e) => [e.id, e]));
-	entries = (entries ?? []).map((e) => byId.get(e.id) ?? e);
-	queue.add(changed);
-	flush();
-}
-
-// Sends every change that is not saved yet. Gives false if one of them failed.
-async function flush(): Promise<boolean> {
-	const reason = await queue.flush();
-	if (reason === null) {
-		error = null;
-		closeWarned = false;
-		return true;
-	}
-	if (destroyed) onLost(backlogId, reason);
-	// The list keeps the change, so that the user does not lose the text.
-	error = { text: `The change was not saved. ${reason}`, canRetry: true };
-	undo = null;
-	return false;
-}
-
-async function saveBeforeClose(e: CloseRequestedEvent) {
-	// A blur saves the field that the user edits.
-	(document.activeElement as HTMLElement | null)?.blur();
-	const saved = await Promise.race([
-		flush(),
-		new Promise<boolean>((resolve) =>
-			setTimeout(() => resolve(true), CLOSE_WAIT_MS),
-		),
-	]);
-	// The first time, the user sees the error. The second time, the window closes.
-	if (saved || closeWarned) return;
-	closeWarned = true;
-	e.preventDefault();
-}
-
-function save(ids: number[], change: Partial<EntryInput>) {
-	// A new or a canceled run changes several fields, and the user sees them as one.
-	const field =
-		"earlier" in change
-			? "earlier"
-			: (Object.keys(change)[0] as keyof EntryInput);
-	const wanted = new Set(ids);
-	const previous = (entries ?? []).filter(
-		(e) => wanted.has(e.id) && e[field] !== change[field],
-	);
-	if (previous.length === 0) return;
-	invalid = null;
-	// Several changes to one field in a row are one step to undo.
-	const key = (list?: DbEntry[]) => list?.map((e) => e.id).join();
-	const continues =
-		undo?.field === field && key(undo.previous) === key(previous);
-	if (!continues) undo = { previous, field };
-	clearTimeout(undoTimer);
-	undoTimer = setTimeout(() => (undo = null), UNDO_MS);
-	write(
-		previous.map((e) => {
-			const dates =
-				change.status && datesAfter(e, change.status, today(), ids.length > 1);
-			return { ...e, ...dates, ...change };
-		}),
-	);
-}
-
 async function warnInvalid(id: number, fields: string[]) {
 	// The whole view can go away together with the panel.
 	await tick();
 	// A deleted entry has nothing to save.
 	if (!entries?.some((e) => e.id === id)) return;
-	if (destroyed)
+	if (store.closed)
 		onLost(
 			backlogId,
 			`The value of the ${fields.join(" and the ")} is not valid.`,
 		);
 	else
-		invalid = fields
+		store.invalid = fields
 			.map(
 				(name) => `The ${name} was not saved, because its value is not valid.`,
 			)
@@ -242,12 +160,6 @@ async function warnInvalid(id: number, fields: string[]) {
 function askToDelete(ids: number[]) {
 	entriesToDelete = (entries ?? []).filter((e) => ids.includes(e.id));
 	deleteEntryOpen = true;
-}
-
-function revert() {
-	if (!undo) return;
-	write(undo.previous);
-	undo = null;
 }
 
 // The expanded entry covers the list.
@@ -269,7 +181,7 @@ function onkeydown(e: KeyboardEvent) {
 	else if (pressed === "Mod+1") show("Up next");
 	else if (pressed === "Mod+2") show("History");
 	else if (pressed === "Mod+3") show("All");
-	else if (pressed === "Mod+z" && undo) revert();
+	else if (pressed === "Mod+z" && store.undo) store.revert();
 	else if (pressed === "Delete" && selected) askToDelete([selected.id]);
 	else return;
 	// The web view has its own actions for some of these keys.
@@ -340,7 +252,7 @@ function onkeydown(e: KeyboardEvent) {
 				unit={backlog.unit}
 				{selectedId}
 				onSelect={select}
-				onStatus={(id, status) => save([id], { status })}
+				onStatus={(id, status) => store.save([id], { status })}
 			/>
 		{:else if view === "History"}
 			<History {entries} {selectedId} onSelect={select} />
@@ -353,7 +265,7 @@ function onkeydown(e: KeyboardEvent) {
 				unit={backlog.unit}
 				{selectedId}
 				onSelect={select}
-				onChange={save}
+				onChange={(ids, change) => store.save(ids, change)}
 				onDelete={askToDelete}
 				bind:query
 				bind:filters
@@ -390,7 +302,7 @@ function onkeydown(e: KeyboardEvent) {
 				unit={backlog.unit}
 				template={backlog.template}
 				bind:expanded
-				onSave={(id, change) => save([id], change)}
+				onSave={(id, change) => store.save([id], change)}
 				onDelete={() => askToDelete([selected.id])}
 				onInvalid={warnInvalid}
 				onClose={() => close()}
@@ -411,18 +323,18 @@ function onkeydown(e: KeyboardEvent) {
 </div>
 
 <div class="fixed bottom-4 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-2" role="status">
-	{#if added !== null && !error && !invalid}
+	{#if added !== null && !store.error && !store.invalid}
 		<p transition:fly={{ y: 80, opacity: 1, duration: duration(150) }} class="rounded-md bg-text px-4 py-2.5 text-on-solid shadow-lg wrap-anywhere">
 			Added "{added}"
 		</p>
 	{/if}
-	{#if undo && !error && !invalid}
+	{#if store.undo && !store.error && !store.invalid}
 		<p {@attach returnFocus} transition:fly={{ y: 80, opacity: 1, duration: duration(150) }} class="flex items-center gap-2 rounded-md bg-text py-1 pr-1 pl-4 text-on-solid shadow-lg">
 			<span class="first-letter:uppercase">
-				{undo.field === "earlier" ? "runs" : undo.field}
-				saved{undo.previous.length > 1 ? ` for ${undo.previous.length} entries` : ""}
+				{store.undo.field === "earlier" ? "runs" : store.undo.field}
+				saved{store.undo.previous.length > 1 ? ` for ${store.undo.previous.length} entries` : ""}
 			</span>
-			<button type="button" class="btn hover:bg-on-solid/15" title="Undo ({MOD}+Z)" onclick={revert}>
+			<button type="button" class="btn hover:bg-on-solid/15" title="Undo ({MOD}+Z)" onclick={() => store.revert()}>
 				<UndoIcon />
 				Undo
 			</button>
@@ -432,16 +344,16 @@ function onkeydown(e: KeyboardEvent) {
 
 <ErrorMessage
 	bind:message={
-		() => error?.text ?? invalid,
+		() => store.error?.text ?? store.invalid,
 		() => {
-			if (error) error = null;
-			else invalid = null;
+			if (store.error) store.error = null;
+			else store.invalid = null;
 		}
 	}
-	onRetry={error?.canRetry
+	onRetry={store.error?.canRetry
 		? () => {
-				error = null;
-				flush();
+				store.error = null;
+				store.flush();
 			}
 		: undefined}
 />
@@ -450,7 +362,7 @@ function onkeydown(e: KeyboardEvent) {
 	bind:open={addOpen}
 	{backlog}
 	onAdded={(entry) => {
-		entries = [...(entries ?? []), entry];
+		store.entries = [...(entries ?? []), entry];
 		if (view !== "All") view = isEnded(entry.status) ? "History" : "Up next";
 		added = entry.title;
 		clearTimeout(addedTimer);
@@ -463,18 +375,15 @@ function onkeydown(e: KeyboardEvent) {
 	confirmLabel="Delete"
 	onConfirm={async () => {
 		const ids = entriesToDelete.map((entry) => entry.id);
-		error = null;
+		store.error = null;
 		try {
 			await deleteEntries(ids);
 		} catch (e) {
-			error = { text: `Nothing was deleted. ${e}`, canRetry: false };
+			store.error = { text: `Nothing was deleted. ${e}`, canRetry: false };
 			return;
 		}
 		const beside = besideGone(shownIds(), ids);
-		entries = (entries ?? []).filter((e) => !ids.includes(e.id));
-		undo = null;
-		queue.forget(ids);
-		flush();
+		store.forget(ids);
 		if (selected) focusRow(beside);
 		else close(beside);
 	}}

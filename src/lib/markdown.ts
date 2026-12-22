@@ -100,6 +100,11 @@ function marksOf(node: Node, text: string): Mark[] {
 	return [];
 }
 
+// The tree of the whole text, or of the part that the parser reaches in 50 ms.
+function fullTree(state: EditorState): Tree {
+	return ensureSyntaxTree(state, state.doc.length, 50) ?? syntaxTree(state);
+}
+
 function nodesIn(tree: Tree, range: Span): Node[] {
 	const nodes: Node[] = [];
 	tree.iterate({ ...range, enter: (ref) => void nodes.push(ref.node) });
@@ -183,8 +188,7 @@ class Rule extends WidgetType {
 
 // How the text looks. Only the marks that the cursor touches stay visible.
 export function preview(state: EditorState, focused: boolean): DecorationSet {
-	const tree =
-		ensureSyntaxTree(state, state.doc.length, 50) ?? syntaxTree(state);
+	const tree = fullTree(state);
 	const text = state.doc.toString();
 	const decorations: Range<Decoration>[] = [];
 	const isTouched = ({ from, to }: Span) =>
@@ -265,8 +269,7 @@ const livePreview = ViewPlugin.fromClass(
 
 // The page of the link at the cursor.
 export function addressAtCursor(state: EditorState): string | null {
-	const tree =
-		ensureSyntaxTree(state, state.doc.length, 50) ?? syntaxTree(state);
+	const tree = fullTree(state);
 	const { from, to } = state.selection.main;
 	const text = state.doc.toString();
 	for (const node of nodesIn(tree, { from, to })) {
@@ -282,8 +285,7 @@ export function toggleFormat(
 	mark: string,
 ): StateCommand {
 	return ({ state, dispatch }) => {
-		const tree =
-			ensureSyntaxTree(state, state.doc.length, 50) ?? syntaxTree(state);
+		const tree = fullTree(state);
 		const change = state.changeByRange((range) => {
 			const word = range.empty ? state.wordAt(range.head) : null;
 			const selected = word ?? range;

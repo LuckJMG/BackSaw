@@ -46,8 +46,8 @@ There is nothing to download yet, so for now you build the app from the source c
 1. Download the code and its dependencies.
 
    ```sh
-   git clone https://github.com/LuckJMG/The-General-Backlog.git
-   cd The-General-Backlog
+   git clone https://github.com/LuckJMG/BackSaw.git
+   cd BackSaw
    just setup
    ```
 
@@ -84,7 +84,7 @@ To learn how the project is organized and how to send a change, read the [contri
 
 ## Help
 
-To report a problem or propose an idea, [open an issue](https://github.com/LuckJMG/The-General-Backlog/issues).
+To report a problem or propose an idea, [open an issue](https://github.com/LuckJMG/BackSaw/issues).
 
 ## License
 

@@ -4,7 +4,7 @@ Thank you for your interest in BackSaw. This guide explains how to propose a cha
 
 ## Before you write code
 
-BackSaw is an opinionated product, so not every good idea fits in it. If you want to add or change a feature, [open an issue](https://github.com/LuckJMG/The-General-Backlog/issues) first and explain the problem that it solves. For a bug, describe the steps to reproduce it and your operating system.
+BackSaw is an opinionated product, so not every good idea fits in it. If you want to add or change a feature, [open an issue](https://github.com/LuckJMG/BackSaw/issues) first and explain the problem that it solves. For a bug, describe the steps to reproduce it and your operating system.
 
 These decisions are part of the product:
 

@@ -2,7 +2,7 @@
 import PencilIcon from "@lucide/svelte/icons/pencil";
 import PlusIcon from "@lucide/svelte/icons/plus";
 import UndoIcon from "@lucide/svelte/icons/undo-2";
-import { onDestroy, onMount } from "svelte";
+import { onDestroy, onMount, untrack } from "svelte";
 import { fly } from "svelte/transition";
 import AllEntries from "#lib/components/all-entries.svelte";
 import BacklogDialog from "#lib/components/backlog-dialog.svelte";
@@ -68,7 +68,8 @@ $effect.pre(() => {
 $effect(() => {
 	panelOpen;
 	panelWidth;
-	if (dragging) return;
+	// The end of a drag changes no width, so it must not run this again.
+	if (untrack(() => dragging)) return;
 	const change = space.offsetWidth - spaceBefore;
 	if (!spaceBefore || !change) return;
 	// A second click can come before the first movement ends.

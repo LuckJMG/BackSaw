@@ -59,6 +59,13 @@ test("a change between ended statuses does not invent a date", () => {
 	expect(datesAfter(known, "active", NOW).ended).toBeNull();
 });
 
+test("a change of several entries does not invent an end date", () => {
+	const active = { status: "active", started: "2025", ended: null } as const;
+	expect(datesAfter(active, "finished", NOW, true).ended).toBeNull();
+	const known = { ...active, ended: "2020" };
+	expect(datesAfter(known, "finished", NOW, true).ended).toBe("2020");
+});
+
 test("a calendar month starts on Monday and always has 6 weeks", () => {
 	const march = monthGrid("2024-03");
 	expect(march).toHaveLength(42);

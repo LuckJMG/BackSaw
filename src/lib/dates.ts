@@ -40,9 +40,12 @@ export function datesAfter(
 	entry: Pick<EntryInput, "status" | "started" | "ended">,
 	status: EntryStatus,
 	now: string,
+	inGroup = false,
 ): Pick<EntryInput, "started" | "ended"> {
 	// An entry that already ended without a date keeps it unknown.
-	const ended = entry.ended ?? (isEnded(entry.status) ? null : now);
+	// The entries of a group did not all end today, so only the user knows the date.
+	const isUnknown = isEnded(entry.status) || inGroup;
+	const ended = entry.ended ?? (isUnknown ? null : now);
 	// A start of today that goes back to pending was a mistake.
 	const isMistake = status === "pending" && entry.started === now;
 	const started = isMistake ? null : entry.started;

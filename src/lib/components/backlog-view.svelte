@@ -217,9 +217,8 @@ function save(ids: number[], change: Partial<EntryInput>) {
 	undoTimer = setTimeout(() => (undo = null), UNDO_MS);
 	write(
 		previous.map((e) => {
-			const dates = change.status && datesAfter(e, change.status, today());
-			// The entries of a group did not all end today, so only the user knows the date.
-			if (dates && ids.length > 1) dates.ended &&= e.ended;
+			const dates =
+				change.status && datesAfter(e, change.status, today(), ids.length > 1);
 			return { ...e, ...dates, ...change };
 		}),
 	);

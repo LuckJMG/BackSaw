@@ -53,7 +53,7 @@ An arrow with its name, both in the color. A cool color is positive and a warm c
 
 ## Rating
 
-In a list, the rating is a filled chip with its word. The two ends are solid, so that they stand out. The interface never shows the number.
+In a list, the rating is a filled chip with its word. The two ends are solid, so that they stand out. The interface does not show the number, except as the key in the tooltip of a step.
 
 | Rating | Light fill | Light text | Dark fill | Dark text |
 |---|---|---|---|---|
@@ -75,9 +75,9 @@ The app includes its own fonts, so that it looks the same on each operating syst
 |---|---|---|
 | Entry title in an open entry, message that takes the place of a view | 24 px | 600 |
 | First level title in a review | 20 px | 600 |
-| Backlog name, second level title in a review | 18 px | 600 |
+| Backlog name, dialog title, second level title in a review | 18 px | 600 |
 | Review in the expanded entry | 16 px, line height 1.6 | 400 |
-| Entry title in a list, buttons, selected item | 14 px | 500 |
+| Entry title in a list, buttons, field labels, selected item | 14 px | 500 |
 | Other text | 14 px | 400 |
 | Chips, column titles, section titles | 12 px | 500 |
 | Review extract in a list | 12 px | 400 |
@@ -119,7 +119,7 @@ A backlog can have a template for its reviews. Each review shows the template un
 Tabs next to the name of the backlog switch the view. When the list is narrow, "Add entry" shows only its symbol, so that the header stays in one line. The ranking and the statistics can become tabs later.
 
 - Up next: what to do now. Active entries come first, with their symbol and no position. Pending entries follow in priority order, with their position (1, 2, 3) before the title. The order is fixed. A row under the pointer shows a button before the duration: "Start" in a pending entry, and a menu with the statuses in an active one. The row then moves to its new group. The rows do not drag, because the user would expect to change the order.
-- History: what the user tried. Each row has the title, the first sentence of the review, the end date, and the rating. The last entry that ended goes first, and entries without an end date go last. An entry that the user runs again stays here.
+- History: what the user tried. Each row has the title, the first sentence of the review, the status, the end date, and the rating. The last entry that ended goes first, and entries without an end date go last. An entry that the user runs again stays here.
 - An ended entry shows the best result of its runs, because a dropped replay does not take away a completed one. `×2` after the title is the number of runs that ended.
 - All: every entry of the backlog, to explore. It has search, sorting by any column, and a filter for each field. The Filter button opens the filters above the list and shows how many fields filter it.
 - The search finds a title as a person remembers it. It ignores accents, case, symbols, and the order of the words. If no title matches, it accepts one typo in each word of four letters or more.
@@ -138,13 +138,13 @@ Tabs next to the name of the backlog switch the view. When the list is narrow, "
 - The delete button is at the end of the entry, away from the buttons that only change the view.
 - The buttons of the panel stay in the same place when it expands or collapses.
 - The list keeps 384 px next to the panel. When there is no space for both, the panel covers the end of the list and has a shadow.
-- When the list is narrow, it hides the score, the duration, the interest, and the dates in All. The open entry shows them.
+- When the list is narrow, it hides the score, the duration, the interest, and the dates in All, and the status in History. The open entry shows them.
 - A replay stays in the same entry, with one review that the user updates. "Start again" starts a new run, and "Cancel run" goes back to the last one. With only one run, the panel does not mention runs.
 - The earlier runs go below the fields of the current run. Each row has the status, the dates, and the rating of that time. A click opens its fields.
 - Each edit saves on its own. A message with an Undo button appears for 8 seconds.
 - A review saves after a pause of 0.8 seconds, and at least every 5 seconds while the user types. If the user closes the window, the app saves the last changes first.
 - The user can expand the panel to the full main area for deep edits, such as the review.
-- A new entry uses a dialog, because it has only short values. After the dialog adds it, a message with its title appears for 4 seconds.
+- A new entry uses a dialog, because it has only short values. With "Add several", the dialog stays open after each entry, and also shows the review, and the rating if the entry is not pending. After the dialog adds it, a message with its title appears for 4 seconds.
 - A pending entry has no rating, because the user did not try it yet. If it has an earlier run, it can have one.
 
 ## Drafts
@@ -156,7 +156,7 @@ Tabs next to the name of the backlog switch the view. When the list is narrow, "
 
 - The user drags the inner edge of the sidebar or of the entry panel to change its width. A line of 2 px in `border` appears on the edge under the pointer.
 - A double click on the edge brings back the first width. With the keyboard, the arrow keys move the edge, and Enter brings back the first width.
-- The app remembers both widths. The sidebar goes from 160 to 400 px, and starts at 208 px. The entry panel goes from 352 to 720 px, and starts at 352 px, because its two columns of fields need that space.
+- The app remembers both widths. The sidebar goes from 160 to 400 px, starts at 208 px, and takes 40% of the window at most. The entry panel goes from 352 to 720 px, and starts at 352 px, because its two columns of fields need that space.
 
 ## Errors
 

@@ -169,7 +169,7 @@ To change the order of the backlogs, the user drags them or presses Alt with an 
 
 ## Views of a backlog
 
-Tabs below the name of the backlog switch between its views. They have their own line at every width, because a narrow list has no space for them next to the name, and a header that changes its height would move the list. The statistics can become a tab later.
+Tabs below the name of the backlog switch between its views. They have their own line at every width, because a narrow list has no space for them next to the name, and a header that changes its height would move the list.
 
 ### Up next
 
@@ -183,9 +183,9 @@ The order is fixed. The rows do not drag, because a drag would suggest that the 
 
 ### History
 
-This view shows what the user tried. Each row has the title, the first sentence of the review, the status, the end date, and the rating. The last entry that ended goes first, and entries without an end date go last.
+This view shows what the user tried. Each row has the title, the first sentence of the review, the status, the end date, and the rating. The rows go in groups by year, with the last one first, and the group "No date" goes last. The title of a year uses `text` and not `muted`, because it is a date to look for. It says how many entries it has and how many of them the user dropped, so that each year is a memory and not only a list.
 
-A run is one time that the user goes through an entry. An entry stays in History while the user runs it again. It shows the best result of its runs, because a dropped replay does not take away a completed one. After the title, `×2` is the number of runs that ended.
+A run is one time that the user goes through an entry. An entry stays in History while the user runs it again. It has one row in each year when a run ended, because it was part of each of those years. The row shows the best result, the last end date, and the rating of that year. After the title, `×2` is the number of runs in that year. Only the row of the last run has the review, because the review is the opinion of now. The open entry marks one of its rows, and the arrow keys go through all of them.
 
 ### Ranking
 

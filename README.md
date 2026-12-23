@@ -20,7 +20,7 @@ BackSaw is a desktop app for games, books, movies, or anything else that piles u
 
 ## How it works
 
-You create a backlog for each kind of thing and choose how to measure its duration, for example in hours or pages. An entry needs only a title, so you can write it down before you forget it. Later you give it a score, which is how good you expect it to be, and a duration. With both, BackSaw calculates the priority:
+You create a backlog for each kind of thing and choose how to measure its duration, for example in hours or pages. An entry needs only a title, so you can write it down before you forget it. Later you give it a score, which you take from a site that you trust, and a duration. With both, BackSaw calculates the priority:
 
 $$\text{priority} = \frac{\text{score}}{\text{duration}} \times \text{interest}$$
 
@@ -29,7 +29,7 @@ The interest is 1.2 if it is high, 1 if it is neutral, and 0.8 if it is low. Thi
 Each backlog has four views:
 
 - Up next shows what you are doing now and what to start after it, in order of priority. A second season waits for the first one, and what is not released yet waits for its date.
-- History shows what you finished, completed, or dropped, with your rating and the first sentence of your review.
+- History shows what you finished, completed, or dropped in each year, with your rating and the first sentence of your review.
 - Ranking orders what you tried from best to worst. To place an entry, you answer a few questions such as "Is Hades better than Celeste?", and the order can disagree with your ratings.
 - All shows every entry, with search, filters, and changes to several entries at once.
 
@@ -73,7 +73,6 @@ To make a copy of your backlogs or move them to a different computer, use Export
 These parts are still to come:
 
 - A connection with external sites, to fill in the score, the duration, and the cover art of an entry.
-- Statistics about what you tried and when.
 - A stable database format, so that an update keeps your data.
 
 ## Contributing

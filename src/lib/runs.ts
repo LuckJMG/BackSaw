@@ -15,7 +15,7 @@ export function endedRuns(entry: DbEntry): Run[] {
 	return [...earlier, { status, started, ended, rating }];
 }
 
-function bestStatus(runs: Run[]): Run["status"] {
+export function bestStatus(runs: Run[]): Run["status"] {
 	return runs
 		.map((run) => run.status)
 		.reduce((a, b) =>
@@ -28,7 +28,7 @@ export function shownStatus(entry: DbEntry): EntryStatus {
 	return isEnded(entry.status) ? bestStatus(endedRuns(entry)) : entry.status;
 }
 
-// The entry as History shows it, also while the user runs it again.
+// The entry with the result of all its runs, also while the user runs it again.
 export function asEnded(entry: DbEntry): DbEntry | null {
 	const runs = endedRuns(entry);
 	if (runs.length === 0) return null;

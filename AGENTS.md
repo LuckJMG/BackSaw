@@ -10,8 +10,9 @@ The owner made these decisions. Ask before you change one.
 - The product is opinionated: the vision of the owner comes first. A setting is acceptable only if it does not conflict with that vision. Ask the owner before you add one.
 - The rating scale is fixed at 1 to 7: Blasphemy, Horrible, Bad, Neutral, Good, Excellent, Masterpiece. More steps make near-duplicate labels. Do not make the scale configurable.
 - Entries are generic. Do not add a field or a rule for one type of media. The user decides how to classify entries.
-- Priority, ranking, and statistics belong to one backlog and live inside it. There is no global one.
-- Duration is an amount of time or progress with no fixed unit, such as hours, minutes, or pages. The user can set a unit for each backlog. Do not assume hours in code, labels, or statistics.
+- Priority and ranking belong to one backlog and live inside it. There is no global one.
+- The app has no view for statistics. Before you add a number, ask what it helps the user remember, organize, or plan.
+- Duration is an amount of time or progress with no fixed unit, such as hours, minutes, or pages. The user can set a unit for each backlog. Do not assume hours in code or labels.
 - The UI uses own components, so that the app gets its own personality without generic code. Do not add shadcn-svelte, bits-ui, or a different component library.
 - Add a dependency only if the app cannot work well without it.
 - User data stays on the device, and export and import must always work.
@@ -23,7 +24,6 @@ The app is a prototype with no users.
 Build one feature at a time, and add only the structure that the feature needs. These features are planned and do not exist in the code:
 
 - A list of common duration units next to the free text of each backlog.
-- Statistics from the dates.
 - Score, duration, and cover art from external sources.
 - More inputs for the priority, such as the time in the backlog.
 
@@ -31,14 +31,14 @@ Build one feature at a time, and add only the structure that the feature needs. 
 
 ## Domain terms
 
-- `score`: how good the entry is expected to be, before the user tries it. It feeds the priority.
-- `score` and `duration` can be empty. A pending entry without both of them has no priority, and goes in the group "Not ranked yet" of Up next. Never invent the missing value, also not in statistics.
+- `score`: how good the entry is for other people, which the user takes from an external source, such as a review site. It is not the opinion of the user. It feeds the priority.
+- `score` and `duration` can be empty. A pending entry without both of them has no priority, and goes in the group "Not ranked yet" of Up next. Never invent the missing value.
 - `rating`: the opinion of the user afterwards. It does not feed the priority.
 - `finished`: the user reached the end. `completed`: the user did everything in it (100%).
 - `released`: the date when an entry comes out, also in the future, with the same partial forms as the other dates. A pending entry with a future one also goes in "Not ranked yet". The app sends no notification.
 - `missing`: the user does not have the entry yet, and the interface says "Don't have it" in the rows of Up next. The form asks the opposite, "I have it", which is on by default. The priority is lower, by 0.8, because what the user has goes first unless the other one is much better. It says nothing about the interest. Any status other than pending clears it.
 - `recommender`: who or what recommended the entry, and the interface says "Recommended by". It is one text with a name, a link, or both, and `src/lib/recommender.ts` splits it. It does not feed the priority.
-- `added`, `started`, `ended`: dates that the app sets when the status changes, and that the user can correct. Each one can be empty, a year, a year and a month, or a full date. Never invent the missing part, also not in statistics.
+- `added`, `started`, `ended`: dates that the app sets when the status changes, and that the user can correct. Each one can be empty, a year, a year and a month, or a full date. Never invent the missing part.
 - run: one time that the user goes through an entry. The status and the dates of the entry belong to the current run, and `earlier` holds the runs before it, with the newest one last. The review and the rating belong to the entry. An earlier run keeps the rating that the entry had.
 - `after`: the entry that the user wants to end before this one, such as the first season of a series. It is a personal order, not the official one. The pending entry waits, and is not in Up next, until the other one is finished or completed. In an export, it is a position in the list of entries, from 0.
 - `rank`: the place of the entry in the personal ranking of its backlog, from the best to the worst. It is apart from the rating and can contradict it, and it does not feed the priority. Only the order of the numbers counts, because they can have gaps. An entry that did not end keeps its place, but the view hides it.

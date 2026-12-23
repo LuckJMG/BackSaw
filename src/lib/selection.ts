@@ -5,11 +5,12 @@ const USES_ARROWS =
 	"input:not([type=checkbox]), textarea, [contenteditable=true], [role=listbox], [data-popover]";
 
 // The entry before or after the open one, when the user presses an arrow key.
-export function stepTarget(
+// The rows have an id, or a key if one entry has several of them.
+export function stepTarget<T>(
 	e: KeyboardEvent,
-	ids: number[],
-	openId: number | null,
-): number | null {
+	ids: T[],
+	openId: T | null,
+): T | null {
 	const step = { ArrowUp: -1, ArrowDown: 1 }[e.key];
 	if (!step || openId === null || e.defaultPrevented) return null;
 	if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return null;
@@ -19,21 +20,17 @@ export function stepTarget(
 	return neighbor(ids, openId, step);
 }
 
-export function neighbor(
-	ids: number[],
-	id: number,
-	step: number,
-): number | null {
+export function neighbor<T>(ids: T[], id: T, step: number): T | null {
 	const index = ids.indexOf(id);
 	return index < 0 ? null : (ids[index + step] ?? null);
 }
 
 // The only row that Tab reaches: the open one, the last one with the focus, or the first.
-export function tabStop(
-	ids: number[],
-	openId: number | null,
-	focusedId: number | null,
-): number | null {
+export function tabStop<T>(
+	ids: T[],
+	openId: T | null,
+	focusedId: T | null,
+): T | null {
 	const stop = [openId, focusedId].find(
 		(id) => id !== null && ids.includes(id),
 	);
@@ -48,7 +45,9 @@ export function besideGone(ids: number[], gone: number[]): number | null {
 	return ids.slice(first).find(stays) ?? ids[first - 1] ?? null;
 }
 
+// An entry can have several rows in History, and the one that Tab reaches is the last used one.
 export const titleOf = (id: number | null) =>
+	document.querySelector<HTMLElement>(`[data-entry="${id}"][tabindex="0"]`) ??
 	document.querySelector<HTMLElement>(`[data-entry="${id}"]`);
 
 // The title that Tab reaches in the list.
@@ -71,10 +70,10 @@ export function focusedEntry(e: FocusEvent): number {
 }
 
 // Up, down, Home, and End move the focus between the rows, and left and right inside one.
-export function moveFocus(
+export function moveFocus<T>(
 	e: KeyboardEvent & { currentTarget: HTMLElement },
-	ids: number[],
-	openId: number | null,
+	ids: T[],
+	openId: T | null,
 ) {
 	if (e.defaultPrevented) return;
 	if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;

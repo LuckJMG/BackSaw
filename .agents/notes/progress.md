@@ -192,3 +192,9 @@
 - Rejected: an "About the same" answer. The entry would go below the other one, and the user never said that the other one is better.
 - Decisions (user, 2026-12-23): the tabs have their own line, the user corrects the order with a drag or Alt and an arrow key, and an entry that goes back to pending keeps its hidden place.
 - Agent choices: three entries in sight in "Not placed yet", no ratings in the question, and no message after an entry ends.
+
+## Years in History
+- Decision (user, 2026-12-23): no view for statistics. History groups its entries by year instead. Reason: only the years help the user remember, and the other ideas (rating against score, what the user drops, interest, recommenders) are curiosities that decide nothing. This replaces the plan of statistics.
+- Decision (user, 2026-12-23): an entry with runs in different years is in each of those years, because it was part of them.
+- Fact (user, 2026-12-23): the score comes from an external source. It is not what the user expects.
+- Agent choices: one row for each year and not for each run, runs without a date in "No date", and the review only in the row of the last run.

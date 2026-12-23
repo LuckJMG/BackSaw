@@ -2,7 +2,7 @@ import type { DbEntry } from "./db";
 import { asEnded } from "./runs";
 import { sortEntries } from "./sort";
 
-// The entries as History shows them. The ones without an end date go last, and the last
+// One for each entry of History, with the last end date first. The ones without an end date go last, and the last
 // added one goes first.
 export function endedEntries(entries: DbEntry[]): DbEntry[] {
 	return sortEntries(entries.flatMap((e) => asEnded(e) ?? []).toReversed(), {

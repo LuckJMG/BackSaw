@@ -2,7 +2,7 @@ use rusqlite::{params, Connection, ErrorCode};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fmt::Display;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 use std::time::Duration;
 use tauri::{AppHandle, Manager, State};
@@ -51,8 +51,21 @@ impl BacklogInput {
     }
 }
 
+// The version of the export file. An export from before version 1 of BackSaw has none, which is 0.
+// Increase it when an older app would lose or misread something in the file.
+const FILE_VERSION: u32 = 1;
+
+// Apart from the envelope, because the rest of a newer file can have a different shape.
+#[derive(Deserialize)]
+struct FileVersion {
+    #[serde(default)]
+    version: u32,
+}
+
 #[derive(Serialize, Deserialize)]
 struct FileEnvelope {
+    #[serde(default)]
+    version: u32,
     backlogs: Vec<FileBacklog>,
 }
 
@@ -180,9 +193,9 @@ const STATUSES: &[&str] = &["pending", "active", "dropped", "finished", "complet
 const ENDED_STATUSES: &[&str] = &["dropped", "finished", "completed"];
 const INTERESTS: &[&str] = &["low", "neutral", "high"];
 
-// SQLite ignores the foreign_keys pragma inside a transaction, so keep it outside one.
-const SCHEMA: &str = "PRAGMA foreign_keys = ON;
-CREATE TABLE IF NOT EXISTS backlogs (
+// Each one takes a data file to the next version, and `user_version` counts the ones that ran.
+// Users have files of every published version, so add one at the end and never change an old one.
+const MIGRATIONS: &[&str] = &["CREATE TABLE IF NOT EXISTS backlogs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE COLLATE NOCASE,
     unit TEXT,
@@ -213,7 +226,7 @@ CREATE TABLE IF NOT EXISTS entries (
     missing INTEGER NOT NULL DEFAULT 0,
     recommender TEXT,
     rank INTEGER
-)";
+)"];
 
 const SELECT_BACKLOGS: &str =
     "SELECT id, name, unit, icon, template, site FROM backlogs ORDER BY position, id";
@@ -312,9 +325,49 @@ fn insert(conn: &Connection, backlog_id: i64, input: EntryInput) -> Result<Entry
     })
 }
 
-fn init(conn: &Connection) -> Result<(), String> {
-    conn.execute_batch(SCHEMA).map_err(sql_err)?;
-    // The tables of a different version can miss a column.
+fn migrate(conn: &mut Connection, migrations: &[&str]) -> Result<(), String> {
+    // With foreign keys, a migration that replaces the table of backlogs would delete every entry.
+    // SQLite ignores this pragma inside a transaction.
+    conn.execute_batch("PRAGMA foreign_keys = OFF")
+        .map_err(sql_err)?;
+    let version: u32 = conn
+        .pragma_query_value(None, "user_version", |r| r.get(0))
+        .map_err(sql_err)?;
+    let latest = migrations.len() as u32;
+    if version > latest {
+        return Err(
+            "Your data is from a newer version of BackSaw, install that version to open it."
+                .to_string(),
+        );
+    }
+    if version > 0 && version < latest {
+        if let Some(copy) = beside_data(conn, &format!("backsaw-v{version}.db")) {
+            // SQLite does not write over a file, and a failed update can leave one.
+            let _ = std::fs::remove_file(&copy);
+            conn.execute("VACUUM INTO ?1", [copy.to_string_lossy()])
+                .map_err(sql_err)?;
+        }
+    }
+    let tx = conn.transaction().map_err(sql_err)?;
+    for migration in &migrations[version as usize..] {
+        tx.execute_batch(migration).map_err(sql_err)?;
+    }
+    verify_columns(&tx)?;
+    tx.pragma_update(None, "user_version", latest)
+        .map_err(sql_err)?;
+    tx.commit().map_err(sql_err)?;
+    conn.execute_batch("PRAGMA foreign_keys = ON")
+        .map_err(sql_err)
+}
+
+// A file in the folder of the data. A database in memory has no folder.
+fn beside_data(conn: &Connection, name: &str) -> Option<PathBuf> {
+    let data = conn.path().filter(|path| !path.is_empty())?;
+    Some(Path::new(data).with_file_name(name))
+}
+
+fn verify_columns(conn: &Connection) -> Result<(), String> {
+    // The tables from before version 1 can miss a column.
     for select in [SELECT_BACKLOGS, SELECT_ENTRIES] {
         if let Err(e) = conn.prepare(select) {
             return Err(match e {
@@ -333,12 +386,12 @@ fn open_file(file: &Path) -> Result<Connection, String> {
             "BackSaw cannot create its data folder, make sure that the disk has space.".to_string()
         })?;
     }
-    let conn = Connection::open(file).map_err(sql_err)?;
+    let mut conn = Connection::open(file).map_err(sql_err)?;
     conn.busy_timeout(BUSY_TIMEOUT).map_err(sql_err)?;
     // The lock stays until the app closes, because a second window would overwrite the changes of this one.
     conn.execute_batch("PRAGMA locking_mode = EXCLUSIVE; BEGIN EXCLUSIVE; COMMIT;")
         .map_err(sql_err)?;
-    init(&conn)?;
+    migrate(&mut conn, MIGRATIONS)?;
     Ok(conn)
 }
 
@@ -506,11 +559,25 @@ fn verify_order(afters: &[Option<i64>], start: usize) -> Result<(), String> {
     Err("It goes after itself.".to_string())
 }
 
+// The backlogs from before the last import, so that the user can undo it.
+fn import_copy(conn: &Connection) -> Option<PathBuf> {
+    beside_data(conn, "before-import.json")
+}
+
 fn import(conn: &mut Connection, json: &str) -> Result<Vec<Backlog>, String> {
-    let payload: FileEnvelope = serde_json::from_str(json).map_err(|e| {
+    let unreadable = |e| {
         eprintln!("The import failed: {e}");
         "BackSaw cannot read this file, choose a different one.".to_string()
-    })?;
+    };
+    let FileVersion { version } = serde_json::from_str(json).map_err(unreadable)?;
+    if version > FILE_VERSION {
+        return Err(
+            "This file is from a newer version of BackSaw, update the app and try again."
+                .to_string(),
+        );
+    }
+    let payload: FileEnvelope = serde_json::from_str(json).map_err(unreadable)?;
+    let before = export(conn)?;
     let tx = conn.transaction().map_err(sql_err)?;
     // The cascade deletes the entries.
     tx.execute("DELETE FROM backlogs", []).map_err(sql_err)?;
@@ -542,6 +609,14 @@ fn import(conn: &mut Connection, json: &str) -> Result<Vec<Backlog>, String> {
         }
         inserted.push(backlog);
     }
+    // Only now, because an import that fails must not touch the copy of the last one.
+    if let Some(copy) = import_copy(&tx) {
+        write_file(&copy, &before).map_err(|e| {
+            eprintln!("The copy failed: {e}");
+            "BackSaw cannot keep a copy of your backlogs, free some space and try again."
+                .to_string()
+        })?;
+    }
     tx.commit().map_err(sql_err)?;
     Ok(inserted)
 }
@@ -562,21 +637,39 @@ fn export(conn: &Connection) -> Result<String, String> {
             })
         })
         .collect::<Result<Vec<_>, String>>()?;
-    serde_json::to_string_pretty(&FileEnvelope { backlogs }).map_err(unexpected)
+    serde_json::to_string_pretty(&FileEnvelope {
+        version: FILE_VERSION,
+        backlogs,
+    })
+    .map_err(unexpected)
 }
 
 // A write empties the file first, so a failed one must not touch the previous copy.
-fn write_export(file: &Path, json: &str) -> Result<(), String> {
+fn write_file(file: &Path, json: &str) -> std::io::Result<()> {
     // A link stays a link, and its target changes.
     let target = file.canonicalize().unwrap_or_else(|_| file.to_path_buf());
     let mut temporary = target.clone().into_os_string();
     temporary.push(".tmp");
     std::fs::write(&temporary, json)
         .and_then(|()| std::fs::rename(&temporary, &target))
-        .map_err(|_| {
+        .inspect_err(|_| {
             let _ = std::fs::remove_file(&temporary);
-            "BackSaw cannot save the file there, choose a different folder.".to_string()
         })
+}
+
+fn write_export(file: &Path, json: &str) -> Result<(), String> {
+    write_file(file, json).map_err(|e| {
+        eprintln!("The export failed: {e}");
+        "BackSaw cannot save the file there, choose a different folder.".to_string()
+    })
+}
+
+// It is an import too, so it keeps what it replaces, and a second one brings that back.
+fn undo_last_import(conn: &mut Connection) -> Result<Vec<Backlog>, String> {
+    let json = import_copy(conn)
+        .and_then(|copy| std::fs::read_to_string(copy).ok())
+        .ok_or("The copy from before the last import does not exist any more.")?;
+    import(conn, &json)
 }
 
 // The error of a command. The frontend shows its text, and hides an error of Tauri itself.
@@ -663,6 +756,16 @@ pub fn import_backlogs(db: State<'_, Db>, json: String) -> Result<Vec<Backlog>, 
 }
 
 #[tauri::command]
+pub fn can_undo_import(db: State<'_, Db>) -> Result<bool, UserError> {
+    Ok(import_copy(&*db.lock()?).is_some_and(|copy| copy.exists()))
+}
+
+#[tauri::command]
+pub fn undo_import(db: State<'_, Db>) -> Result<Vec<Backlog>, UserError> {
+    Ok(undo_last_import(&mut *db.lock()?)?)
+}
+
+#[tauri::command]
 pub fn export_backlogs(db: State<'_, Db>, path: String) -> Result<(), UserError> {
     let json = export(&*db.lock()?)?;
     Ok(write_export(Path::new(&path), &json)?)
@@ -673,8 +776,8 @@ mod tests {
     use super::*;
 
     fn conn() -> Connection {
-        let c = Connection::open_in_memory().unwrap();
-        init(&c).unwrap();
+        let mut c = Connection::open_in_memory().unwrap();
+        migrate(&mut c, MIGRATIONS).unwrap();
         c
     }
 
@@ -1084,6 +1187,55 @@ mod tests {
         std::fs::write(&dir, "").unwrap();
         assert!(open_file(&file).err().unwrap().contains("folder"));
         std::fs::remove_file(&dir).unwrap();
+    }
+
+    #[test]
+    fn an_update_keeps_the_data_and_a_copy() {
+        let dir = std::env::temp_dir().join(format!("backsaw-update-test-{}", std::process::id()));
+        let file = dir.join("backsaw.db");
+        let mut c = open_file(&file).unwrap();
+        let games = add_backlog_named(&c, "Games");
+        insert(&c, games, valid()).unwrap();
+        // A copy that a failed update left.
+        std::fs::write(dir.join("backsaw-v1.db"), "partial").unwrap();
+
+        // The most dangerous change, because the entries belong to the table that goes away.
+        let replace_table = "CREATE TABLE new AS SELECT * FROM backlogs;
+            DROP TABLE backlogs; ALTER TABLE new RENAME TO backlogs";
+        let bad = [MIGRATIONS[0], "DROP TABLE entries; not sql"];
+        assert!(migrate(&mut c, &bad).is_err());
+        migrate(&mut c, &[MIGRATIONS[0], replace_table]).unwrap();
+        assert_eq!(list(&c, games).unwrap().len(), 1);
+        drop(c);
+
+        assert!(open_file(&file).err().unwrap().contains("newer version"));
+        let copy = open_file(&dir.join("backsaw-v1.db")).unwrap();
+        assert_eq!(list(&copy, games).unwrap().len(), 1);
+        drop(copy);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn the_user_can_undo_an_import() {
+        let dir = std::env::temp_dir().join(format!("backsaw-undo-test-{}", std::process::id()));
+        let mut c = open_file(&dir.join("backsaw.db")).unwrap();
+        assert!(undo_last_import(&mut c).is_err());
+        add_backlog_named(&c, "Games");
+        let books = r#"{"version":1,"backlogs":[{"name":"Books","entries":[]}]}"#;
+        let names = |backlogs: Vec<Backlog>| backlogs[0].input.name.clone();
+        assert_eq!(names(import(&mut c, books).unwrap()), "Books");
+        // A file that fails does not replace the copy.
+        assert!(import(&mut c, r#"{"backlogs":[{"name":" ","entries":[]}]}"#).is_err());
+        assert_eq!(names(undo_last_import(&mut c).unwrap()), "Games");
+        assert_eq!(names(undo_last_import(&mut c).unwrap()), "Books");
+        drop(c);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_newer_file_says_to_update() {
+        let e = import(&mut conn(), r#"{"version":2,"lists":[]}"#).err();
+        assert!(e.unwrap().contains("update the app"));
     }
 
     // Three entries, each one after the previous one.

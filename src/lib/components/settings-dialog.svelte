@@ -9,7 +9,13 @@ import { readTextFile } from "@tauri-apps/plugin-fs";
 import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 import Modal from "#lib/components/modal.svelte";
 import OptionGroup from "#lib/components/option-group.svelte";
-import { type Backlog, exportBacklogs, importBacklogs } from "#lib/db.ts";
+import {
+	type Backlog,
+	canUndoImport,
+	exportBacklogs,
+	importBacklogs,
+	undoImport,
+} from "#lib/db.ts";
 import { errorText } from "#lib/errors.ts";
 import { refocus } from "#lib/focus.ts";
 import { loadMotion, MOTIONS, saveMotion } from "#lib/motion.ts";
@@ -32,11 +38,19 @@ let exported = $state<string | null>(null);
 let exportButton: HTMLButtonElement;
 let importConfirmOpen = $state(false);
 let pendingImportPath = $state<string | null>(null);
+let canUndo = $state(false);
+let undoConfirmOpen = $state(false);
 const id = $props.id();
 let shortcutsNext = false;
 
 $effect(() => {
-	if (open) exported = null;
+	if (!open) return;
+	exported = null;
+	canUndoImport().then(
+		(can) => (canUndo = can),
+		// The rest of Settings works without this button.
+		() => (canUndo = false),
+	);
 });
 
 function noFileWindow(e: unknown): never {
@@ -81,18 +95,26 @@ async function pickImportFile() {
 }
 
 async function runImport() {
-	if (!pendingImportPath) return;
-	busy = true;
-	try {
-		const text = await readTextFile(pendingImportPath).catch((e) => {
+	const path = pendingImportPath;
+	if (!path) return;
+	await replaceAll("Not imported", async () => {
+		const text = await readTextFile(path).catch((e) => {
 			console.error(e);
 			throw "BackSaw cannot open the file, choose a different one.";
 		});
-		const result = await importBacklogs(text);
-		onReplaced?.(result);
+		return importBacklogs(text);
+	});
+}
+
+async function replaceAll(problem: string, load: () => Promise<Backlog[]>) {
+	error = null;
+	exported = null;
+	busy = true;
+	try {
+		onReplaced?.(await load());
 		open = false;
 	} catch (e) {
-		error = `Not imported: ${errorText(e)}`;
+		error = `${problem}: ${errorText(e)}`;
 	} finally {
 		busy = false;
 	}
@@ -151,6 +173,16 @@ async function runImport() {
 			<UploadIcon />
 			Export
 		</button>
+		{#if canUndo}
+			<button
+				type="button"
+				class="btn btn-outline col-span-full"
+				disabled={busy}
+				onclick={() => (undoConfirmOpen = true)}
+			>
+				Undo last import
+			</button>
+		{/if}
 		<!-- It is always there, because a screen reader reads only a change inside it. -->
 		<p role="status" class={exported ? "col-span-full text-muted wrap-anywhere" : "sr-only"}>
 			{exported ? `Exported to ${exported}.` : ""}
@@ -167,7 +199,18 @@ async function runImport() {
 	title="Replace all backlogs?"
 	confirmLabel="Replace"
 >
-	All current backlogs and their entries will be permanently replaced with the contents of
-	<span class="italic font-medium">{pendingImportPath ?? "the selected file"}</span>.
-	<span class="font-bold">This cannot be undone.</span>
+	The contents of
+	<span class="italic font-medium">{pendingImportPath ?? "the selected file"}</span>
+	will replace all your backlogs and their entries. To get them back, use "Undo last import" in
+	Settings.
+</ConfirmDialog>
+
+<ConfirmDialog
+	bind:open={undoConfirmOpen}
+	onConfirm={() => replaceAll("Not undone", undoImport)}
+	title="Undo the last import?"
+	confirmLabel="Undo import"
+>
+	The backlogs that you had before the last import will replace the ones that you have now, with all
+	the changes since then. To get these back, undo it again.
 </ConfirmDialog>

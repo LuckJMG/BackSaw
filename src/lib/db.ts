@@ -150,6 +150,14 @@ export async function importBacklogs(json: string): Promise<Backlog[]> {
 	return call<Backlog[]>("import_backlogs", { json });
 }
 
+export async function canUndoImport(): Promise<boolean> {
+	return call<boolean>("can_undo_import");
+}
+
+export async function undoImport(): Promise<Backlog[]> {
+	return call<Backlog[]>("undo_import");
+}
+
 export async function exportBacklogs(path: string): Promise<void> {
 	await call("export_backlogs", { path });
 }

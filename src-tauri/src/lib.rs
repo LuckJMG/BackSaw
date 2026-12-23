@@ -75,6 +75,8 @@ pub fn run() {
             db::update_entries,
             db::delete_entries,
             db::import_backlogs,
+            db::can_undo_import,
+            db::undo_import,
             db::export_backlogs
         ])
         .build(context)

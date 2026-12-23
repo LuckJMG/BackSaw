@@ -48,7 +48,7 @@ BackSaw has two parts. The interface is a Svelte app in `src/`, and the Rust cod
 
 The interface asks for data only through the functions of `src/lib/db.ts`, which call the commands of `src-tauri/src/db.rs`. All the SQL is in that Rust file. Both files define the fields of an entry and no test compares them, so change them together.
 
-While there is no version 1, the database has no migrations. If you change its schema, close the app and run `just samples`, which replaces your development entries with the examples. If you change the export format, update `samples/backlogs.json` too.
+To change the schema of the database, add a migration at the end of `MIGRATIONS` in `db.rs`, and never change one that is already in a release, since the data of the users depends on it. If you change the export format, update `samples/backlogs.json` too, and make sure that the app still reads the older files.
 
 ## Guidelines
 

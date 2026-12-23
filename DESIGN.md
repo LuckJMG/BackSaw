@@ -348,3 +348,5 @@ In a dialog or a form, the error goes next to the action, in `danger`. Anywhere 
 | An import has an error | Names the entry with the problem, and says that nothing changed. |
 
 After an export that works, Settings stays open and says the name of the file.
+
+An import replaces everything, so the app keeps a copy of what it replaces. The button "Undo last import" in Settings appears when there is a copy, and brings it back after a question. It also keeps what it replaces, so a second one brings the import back.

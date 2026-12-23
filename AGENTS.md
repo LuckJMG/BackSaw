@@ -51,7 +51,8 @@ Build one feature at a time, and add only the structure that the feature needs. 
 - All SQL lives in `src-tauri/src/db.rs`. The frontend reaches it only through the `invoke()` wrappers in `src/lib/db.ts`. Do not use `tauri-plugin-sql`.
 - In `db.rs`, put the logic in a function over `Connection` and keep the command as a thin wrapper, so that tests can use in-memory SQLite.
 - The statuses, the interests, the rating range, and the entry fields exist in both `db.rs` and `src/lib/db.ts`. Change both together. No check compares them.
-- There are no migrations until a final version exists. After a schema change, add examples of the new feature to `samples/backlogs.json` and run `just samples` yourself. The owner does not want to do it by hand.
+- To change the schema, add a migration at the end of `MIGRATIONS` in `db.rs`. Never change one that is in a release, because users have files of that version. Before the update, the app copies the file to `backsaw-v<number>.db` in the same folder.
+- After a schema change, add examples of the new feature to `samples/backlogs.json` and run `just samples` yourself. The owner does not want to do it by hand.
 - The app runs in WebView2, WKWebView, and WebKitGTK. A feature that works only in Chromium breaks macOS and Linux. Use Baseline Widely available features until the owner chooses a target.
 - Read `DESIGN.md` before you change the UI. Do not add a color, a size, or a form that it does not define.
 - Prefer Tailwind classes over raw CSS, and scale values over arbitrary values.
@@ -77,6 +78,6 @@ A debug build adds `.dev` to the identifier in `src-tauri/src/lib.rs`, so its da
 - The app locks its database until it closes. Close the app before you open the file with a different program or start a second instance.
 - The frontend can read only a file that the user picks in a dialog, because the dialog plugin adds that path to the scope of the `fs` plugin. `default.json` has no path scope on purpose.
 - A native `<select>` and `<input type="date">` do not follow `DESIGN.md` in WebKitGTK. Use `select.svelte` and `date-field.svelte`.
-- An import replaces all backlogs and their entries. The file format has no version. If you rename a field or add a required one, old exports break unless serde has an `alias` or a `default` for it.
+- An import replaces all backlogs and their entries, and keeps them in `before-import.json` in the data folder, for "Undo last import". If you rename a field or add a required one, old exports break unless serde has an `alias` or a `default` for it. If an older app would lose or misread the new file, increase `FILE_VERSION` in `db.rs`.
 - The frontend relies on ids that SQLite never reuses (`AUTOINCREMENT`). `+page.svelte` uses the backlog id as the key that resets the view.
 - The port 1420 is in both `vite.config.js` and `src-tauri/tauri.conf.json`. Change both together.

@@ -140,6 +140,8 @@
 
 - Decision (user, 2026-12-22): no migrations, no version in the export file, and no automatic backups before version 1.
 - Decision (user, 2026-12-22): the development data is apart from the installed app, the errors are clear and short and give the solution, the app remembers the window size, and the search works as a person remembers a title.
+- Decisions (user, 2026-12-23): version 1 is for Linux and Windows, and macOS waits. The app keeps a copy of the data only before an update of the database and before an import. This replaces the decision about no migrations. The data of the installed app was only for tests.
+- Agent choices: "Undo last import" in Settings uses the copy, because a copy that the user cannot find does not help. A release candidate goes before version 1. The time in the backlog as an input of the priority waits until after version 1.
 - Agent choices: the search accepts typos only if nothing else matches. The app saves the window size with own code, not with the plugin of Tauri.
 
 ## Progressive use

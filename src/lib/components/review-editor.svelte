@@ -4,8 +4,7 @@ import { Annotation } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { onMount } from "svelte";
 import type { ClassValue } from "svelte/elements";
-import { openLink } from "#lib/links.ts";
-import { addressAtCursor, reviewPreview, toggleFormat } from "#lib/markdown.ts";
+import { reviewPreview, toggleFormat } from "#lib/markdown.ts";
 
 type Props = {
 	label?: string;
@@ -27,17 +26,6 @@ const id = $props.id();
 const fromOutside = Annotation.define<boolean>();
 let parent: HTMLElement;
 let view: EditorView | undefined;
-// While the user holds Ctrl or Cmd, a click opens a link.
-let linkKeyHeld = $state(false);
-let linkError = $state<string | null>(null);
-
-async function open(address: string) {
-	linkError = null;
-	linkError = await openLink(address);
-}
-
-const isLinkKey = (e: KeyboardEvent) => e.key === "Control" || e.key === "Meta";
-
 const theme = EditorView.theme({
 	"&": { flex: "1", minWidth: "0" },
 	"&.cm-focused": { outline: "none" },
@@ -65,14 +53,6 @@ onMount(() => {
 			keymap.of([
 				{ key: "Mod-b", run: toggleFormat("StrongEmphasis", "**") },
 				{ key: "Mod-i", run: toggleFormat("Emphasis", "*") },
-				{
-					key: "Mod-Enter",
-					run: ({ state }) => {
-						const address = addressAtCursor(state);
-						if (address) open(address);
-						return address !== null;
-					},
-				},
 				...historyKeymap,
 				...standardKeymap,
 			]),
@@ -87,22 +67,10 @@ onMount(() => {
 					t.annotation(fromOutside),
 				);
 				if (!update.docChanged) return;
-				linkError = null;
 				if (!isOutside) onInput(update.state.doc.toString());
 			}),
 			EditorView.domEventHandlers({
 				blur: () => onBlur?.(),
-				// Before the click, because the cursor would show the marks and move the text.
-				mousedown: (e) => {
-					const link = (e.target as Element).closest<HTMLElement>(
-						"[data-address]",
-					);
-					if (e.button !== 0 || !(e.ctrlKey || e.metaKey) || !link)
-						return false;
-					e.preventDefault();
-					open(link.dataset.address ?? "");
-					return true;
-				},
 			}),
 			theme,
 		],
@@ -125,27 +93,13 @@ $effect(() => {
 });
 </script>
 
-<svelte:window
-	onkeydown={(e) => {
-		if (isLinkKey(e)) linkKeyHeld = true;
-	}}
-	onkeyup={(e) => {
-		if (isLinkKey(e)) linkKeyHeld = false;
-	}}
-	onblur={() => (linkKeyHeld = false)}
-/>
-
 <div class="flex flex-col gap-2">
 	<span {id} class="font-medium">{label}</span>
 	<div
 		bind:this={parent}
 		class={[
 			"field flex h-auto cursor-text py-2 outline-offset-2 outline-text has-focus-visible:outline-2",
-			linkKeyHeld && "**:data-address:cursor-pointer",
 			className,
 		]}
 	></div>
-	{#if linkError}
-		<p role="alert" class="text-danger select-text wrap-anywhere">{linkError}</p>
-	{/if}
 </div>

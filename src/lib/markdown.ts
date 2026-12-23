@@ -14,20 +14,13 @@ import {
 	type ViewUpdate,
 	WidgetType,
 } from "@codemirror/view";
-import {
-	Autolink,
-	type MarkdownConfig,
-	parser,
-	Strikethrough,
-} from "@lezer/markdown";
-
-import { MOD } from "./shortcuts.ts";
+import { type MarkdownConfig, parser, Strikethrough } from "@lezer/markdown";
 
 // A review is prose, so the syntax that surprises in prose is out: a line of dashes
 // that makes a title of the text above it, an indent that makes code, and HTML.
+// A review has no links and no images, so their syntax stays as the user wrote it.
 const REVIEW_SYNTAX: MarkdownConfig[] = [
 	Strikethrough,
-	Autolink,
 	{
 		remove: [
 			"SetextHeading",
@@ -35,6 +28,9 @@ const REVIEW_SYNTAX: MarkdownConfig[] = [
 			"HTMLBlock",
 			"HTMLTag",
 			"LinkReference",
+			"Link",
+			"Image",
+			"LinkEnd",
 		],
 	},
 ];
@@ -56,23 +52,6 @@ const MARKED = [
 	"FencedCode",
 ];
 
-// The page that a link opens, or null if it is not a web page.
-function addressOf(node: Node, text: string): string | null {
-	// The address inside a link belongs to that link.
-	const isInside = node.parent?.name === "Link";
-	const url =
-		node.name === "Link"
-			? node.getChild("URL")
-			: node.name === "URL" && !isInside && node;
-	if (!url) return null;
-	const written = text.slice(url.from, url.to).replace(/^<|>$/g, "");
-	const isComplete = /^https?:\/\//i.test(written);
-	// An address such as `www.example.com` has no protocol, and an email is not a page.
-	if (!isComplete && /[:@]|^[/#.]/.test(written)) return null;
-	const address = isComplete ? written : `https://${written}`;
-	return URL.canParse(address) ? address : null;
-}
-
 function marksOf(node: Node, text: string): Mark[] {
 	const owner = { from: node.from, to: node.to };
 	const children = (name: string) => node.getChildren(name);
@@ -86,14 +65,6 @@ function marksOf(node: Node, text: string): Mark[] {
 			const spaces = /^[ \t]*/.exec(text.slice(to, node.to))?.[0].length ?? 0;
 			return { from, to: to + spaces, owner };
 		});
-	}
-	// Without an address, the brackets are only text.
-	if (node.name === "Link" && addressOf(node, text)) {
-		const [open, close] = children("LinkMark");
-		return [
-			{ from: open.from, to: open.to, owner },
-			{ from: close.from, to: node.to, owner },
-		];
 	}
 	if (node.name === "Escape")
 		return [{ from: node.from, to: node.from + 1, owner }];
@@ -201,17 +172,6 @@ export function preview(state: EditorState, focused: boolean): DecorationSet {
 
 	for (const node of nodesIn(tree, { from: 0, to: text.length })) {
 		const { name, from, to } = node;
-		const address = addressOf(node, text);
-		if (address)
-			decorations.push(
-				Decoration.mark({
-					class: "underline underline-offset-2",
-					attributes: {
-						"data-address": address,
-						title: `${MOD}+click to open ${address}`,
-					},
-				}).range(from, to),
-			);
 		if (TEXT_CLASSES[name] && from < to)
 			decorations.push(
 				Decoration.mark({ class: TEXT_CLASSES[name] }).range(from, to),
@@ -266,18 +226,6 @@ const livePreview = ViewPlugin.fromClass(
 	},
 	{ decorations: (plugin) => plugin.decorations },
 );
-
-// The page of the link at the cursor.
-export function addressAtCursor(state: EditorState): string | null {
-	const tree = fullTree(state);
-	const { from, to } = state.selection.main;
-	const text = state.doc.toString();
-	for (const node of nodesIn(tree, { from, to })) {
-		const address = addressOf(node, text);
-		if (address) return address;
-	}
-	return null;
-}
 
 // Adds the format to the selection or to the word at the cursor, or takes it away.
 export function toggleFormat(
@@ -345,6 +293,7 @@ export function toggleFormat(
 export const reviewLanguage = markdown({
 	extensions: REVIEW_SYNTAX,
 	completeHTMLTags: false,
+	pasteURLAsLink: false,
 });
 
 export const reviewPreview = [reviewLanguage, livePreview];

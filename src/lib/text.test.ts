@@ -11,7 +11,7 @@ test("only the first sentence remains", () => {
 
 test("the format and the titles do not count", () => {
 	expect(firstSentence("# 2019\n\nLo **dejé** ahí. Fin.")).toBe("Lo dejé ahí.");
-	expect(firstSentence("- *Corto* y [bueno](https://a.b).\n- Otro")).toBe(
+	expect(firstSentence("- *Corto* y **bueno**.\n- Otro")).toBe(
 		"Corto y bueno.",
 	);
 	expect(firstSentence("# Solo un título")).toBe("Solo un título");

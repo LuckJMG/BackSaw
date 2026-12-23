@@ -31,7 +31,6 @@ export const SHORTCUTS: {
 		actions: [
 			["Bold", `${MOD}+B`],
 			["Italic", `${MOD}+I`],
-			["Open a link", `${MOD}+Click ${MOD}+Enter`],
 		],
 	},
 	{

@@ -298,8 +298,7 @@ A review is Markdown, and the user edits the formatted text directly. The marks,
 - Code has the background `selected` and the font of the review.
 - A list marker is `muted`, and the lines of a long item align with its text.
 - A rule is a line of 1 px in `border`.
-- Images and tables stay as the user wrote them.
-- A link has an underline. A click edits its text, and Ctrl and a click open the page in the browser, or Cmd on macOS. While the user holds the key, the pointer over a link is a hand. With the keyboard, Ctrl+Enter opens the link at the cursor.
+- Links, images, and tables stay as the user wrote them, and nothing in a review opens a page. A review is the text of the user.
 
 A backlog can have a template for its reviews. The dialog shows it only when the user edits the backlog, because a new one has no reviews yet. Each review shows the template until the user changes the text. A pending entry hides the review, because the user has nothing to say about it yet. If it already has a written review, such as before a replay, the review stays in sight. The entry stores nothing before that change, so a new template also reaches the reviews that are still empty.
 
@@ -343,7 +342,7 @@ In a dialog or a form, the error goes next to the action, in `danger`. Anywhere 
 |---|---|
 | A change does not save | Keeps the change on the screen, with a "Try again" button. If the user closes the window, it stays open the first time to show the error, and closes the second time. |
 | A field has a value that is not valid | Shows the reason in the field. If the panel closes, a message says which field did not save. |
-| A link does not open | Shows the error below the review, or below the recommendation. |
+| A link does not open | Shows the error below the recommendation, or below the title for a search. |
 | The backlogs do not load | Shows the error in the whole window, with the path of the data file and a "Try again" button. |
 | The entries of a backlog do not load | Shows the error in the place of the list, with a "Try again" button. |
 | An import has an error | Names the entry with the problem, and says that nothing changed. |

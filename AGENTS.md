@@ -71,7 +71,7 @@ A debug build adds `.dev` to the identifier in `src-tauri/src/lib.rs`, so its da
 ## Traps
 
 - The component of an action handles its keys, and `src/lib/shortcuts.ts` has the list that the app shows. Change both together.
-- The permission in `src-tauri/capabilities/default.json` also limits the links to `http` and `https`. A new kind of link needs a change there and in `addressOf` in `src/lib/markdown.ts`.
+- The permission in `src-tauri/capabilities/default.json` also limits the links to `http` and `https`. A new kind of link needs a change there.
 - `src/lib/components/review-editor.svelte` uses CodeMirror, whose own styles are outside the layers of Tailwind. A Tailwind class for a property that CodeMirror sets needs `!`, also in `src/lib/markdown.ts`.
 - Keep `"visible": false` in `src-tauri/tauri.conf.json`. `src-tauri/src/lib.rs` shows the window after it removes the GTK title bar and after the page loads. Without this, the window flashes.
 - The app locks its database until it closes. Close the app before you open the file with a different program or start a second instance.

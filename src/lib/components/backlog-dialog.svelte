@@ -197,12 +197,10 @@ async function submit() {
 						);
 					}}
 				/>
+				<p id="{id}-site-help" class="text-xs text-muted">
+					Search for "backsaw" on the site and paste the address of the results here.
+				</p>
 			{/if}
-			<p id="{id}-site-help" class="text-xs text-muted">
-				{form.site === "other"
-					? 'Search for "backsaw" on the site and paste the address of the results here.'
-					: "Each entry gets a button that searches its title there, so that you can copy its score and duration."}
-			</p>
 		</div>
 		<div class="flex flex-col gap-2">
 			<label for="{id}-unit" class="text-sm leading-none font-medium select-none">

@@ -6,6 +6,7 @@ BackSaw is a local-first desktop app (Tauri 2, SvelteKit SPA, Rust, SQLite) that
 
 The owner made these decisions. Ask before you change one.
 
+- The core of the product is to help the user manage the past, the present, and the future of the media that they consume: remember the past, organize the present, and plan the future. If a feature does not contribute to this, do not add it.
 - The product is opinionated: the vision of the owner comes first. A setting is acceptable only if it does not conflict with that vision. Ask the owner before you add one.
 - The rating scale is fixed at 1 to 7: Blasphemy, Horrible, Bad, Neutral, Good, Excellent, Masterpiece. More steps make near-duplicate labels. Do not make the scale configurable.
 - Entries are generic. Do not add a field or a rule for one type of media. The user decides how to classify entries.

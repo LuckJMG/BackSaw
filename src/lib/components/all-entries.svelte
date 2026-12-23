@@ -127,7 +127,7 @@ const COLUMNS: {
 
 let searchInput = $state<HTMLInputElement>();
 let filterButton = $state<HTMLButtonElement>();
-let filtersOpen = $state(false);
+let filtersOpen = $state(localStorage.getItem("filters") === "open");
 
 const rows = $derived(
 	sortEntries(
@@ -257,7 +257,10 @@ function setFilters(next: Filters) {
 		type="button"
 		class="btn btn-outline aria-expanded:bg-selected"
 		aria-expanded={filtersOpen}
-		onclick={() => (filtersOpen = !filtersOpen)}
+		onclick={() => {
+			filtersOpen = !filtersOpen;
+			localStorage.setItem("filters", filtersOpen ? "open" : "closed");
+		}}
 	>
 		<ListFilterIcon />
 		Filter{filterCount > 0 ? ` (${filterCount})` : ""}

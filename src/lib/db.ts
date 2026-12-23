@@ -76,6 +76,8 @@ export type EntryInput = {
 	after: number | null;
 	// The date when it comes out. Without one, the user can start it now.
 	released: string | null;
+	// The user does not have it yet. The interface says "To get".
+	missing: boolean;
 };
 
 export type DbEntry = EntryInput & { id: number };

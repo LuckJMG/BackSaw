@@ -14,6 +14,7 @@ const EMPTY = {
 	ended: null as string | null,
 	after: null as number | null,
 	released: null as string | null,
+	missing: false,
 };
 
 // The drafts of the backlogs that are not open. They last until the app closes.
@@ -32,6 +33,7 @@ import OptionGroup from "#lib/components/option-group.svelte";
 import RatingBar from "#lib/components/rating-bar.svelte";
 import ReviewEditor from "#lib/components/review-editor.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
+import ToGetField from "#lib/components/to-get-field.svelte";
 import { today } from "#lib/dates.ts";
 import {
 	addEntry,
@@ -140,6 +142,7 @@ async function submit() {
 			// The entry can have ended long ago, so only the user knows the date.
 			ended: isEnded(form.status) ? form.ended : null,
 			earlier: [],
+			missing: form.status === "pending" && form.missing,
 		});
 		onAdded(entry);
 		if (bulk) {
@@ -225,7 +228,9 @@ async function submit() {
 				<DateField label="Ended" value={form.ended} onChange={(ended) => (form.ended = ended)} />
 			{/if}
 		</div>
-		{#if form.status !== "pending"}
+		{#if form.status === "pending"}
+			<ToGetField bind:checked={form.missing} />
+		{:else}
 			<div>
 				<p class="font-medium" aria-hidden="true">Rating</p>
 				<RatingBar value={form.rating} onChange={(rating) => (form.rating = rating)} />

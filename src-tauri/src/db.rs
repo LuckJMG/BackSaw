@@ -92,6 +92,9 @@ pub struct EntryInput {
     pub after: Option<i64>,
     // The date when it comes out. Without one, the user can start it now.
     pub released: Option<String>,
+    // The user does not have it yet. An export from before this field has no such entries.
+    #[serde(default)]
+    pub missing: bool,
 }
 
 impl EntryInput {
@@ -199,13 +202,14 @@ CREATE TABLE IF NOT EXISTS entries (
     -- JSON, because the app always reads and writes the runs with their entry.
     earlier TEXT NOT NULL DEFAULT '[]',
     after INTEGER REFERENCES entries(id) ON DELETE SET NULL,
-    released TEXT
+    released TEXT,
+    missing INTEGER NOT NULL DEFAULT 0
 )";
 
 const SELECT_BACKLOGS: &str =
     "SELECT id, name, unit, icon, template FROM backlogs ORDER BY position, id";
-const SELECT_ENTRIES: &str = "SELECT id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released FROM entries WHERE backlog_id = ?1 ORDER BY id";
-const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)";
+const SELECT_ENTRIES: &str = "SELECT id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released, missing FROM entries WHERE backlog_id = ?1 ORDER BY id";
+const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released, missing) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)";
 
 fn unknown_option_err(field: &str, value: &str, options: &[&str]) -> String {
     format!(
@@ -286,7 +290,8 @@ fn insert(conn: &Connection, backlog_id: i64, input: EntryInput) -> Result<Entry
             input.ended,
             runs_to_json(&input.earlier)?,
             input.after,
-            input.released
+            input.released,
+            input.missing
         ],
     )
     .map_err(sql_err)?;
@@ -409,6 +414,7 @@ fn list(conn: &Connection, backlog_id: i64) -> Result<Vec<Entry>, String> {
                     earlier: runs_from_json(&r.get::<_, String>(11)?)?,
                     after: r.get(12)?,
                     released: r.get(13)?,
+                    missing: r.get(14)?,
                 },
             })
         })
@@ -420,7 +426,7 @@ fn update(conn: &Connection, id: i64, input: EntryInput) -> Result<Entry, String
     input.verify()?;
     let rows = conn
         .execute(
-            "UPDATE entries SET title = ?2, rating = ?3, status = ?4, score = ?5, duration = ?6, interest = ?7, review = ?8, added = ?9, started = ?10, ended = ?11, earlier = ?12, after = ?13, released = ?14 WHERE id = ?1",
+            "UPDATE entries SET title = ?2, rating = ?3, status = ?4, score = ?5, duration = ?6, interest = ?7, review = ?8, added = ?9, started = ?10, ended = ?11, earlier = ?12, after = ?13, released = ?14, missing = ?15 WHERE id = ?1",
             params![
                 id,
                 input.title,
@@ -435,7 +441,8 @@ fn update(conn: &Connection, id: i64, input: EntryInput) -> Result<Entry, String
                 input.ended,
                 runs_to_json(&input.earlier)?,
                 input.after,
-                input.released
+                input.released,
+                input.missing
             ],
         )
         .map_err(sql_err)?;
@@ -692,6 +699,7 @@ mod tests {
             earlier: vec![run()],
             after: None,
             released: Some("2027-03".to_string()),
+            missing: true,
         }
     }
 
@@ -809,6 +817,7 @@ mod tests {
         assert_eq!(listed[0].input.title, "Hades");
         assert_eq!(listed[0].input.rating, Some(7));
         assert_eq!(listed[0].input.released.as_deref(), Some("2027-03"));
+        assert!(listed[0].input.missing);
         assert_eq!(listed[0].input.earlier[0].ended.as_deref(), Some("2019"));
         assert!(list(&c, books).unwrap().is_empty());
     }

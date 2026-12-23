@@ -17,6 +17,7 @@ import RatingBar from "#lib/components/rating-bar.svelte";
 import ReviewEditor from "#lib/components/review-editor.svelte";
 import Select from "#lib/components/select.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
+import ToGetField from "#lib/components/to-get-field.svelte";
 import { formatDate, futureRelease, today } from "#lib/dates.ts";
 import {
 	type DbEntry,
@@ -344,6 +345,9 @@ function onkeydown(e: KeyboardEvent) {
 					<InterestLabel {interest} />
 				{/snippet}
 			</OptionGroup>
+		{/if}
+		{#if entry.status === "pending"}
+			<ToGetField bind:checked={() => entry.missing, (missing) => save({ missing })} />
 		{/if}
 		{#if entry.earlier.length > 0}
 			<EarlierRuns

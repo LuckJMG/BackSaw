@@ -7,6 +7,9 @@ const INTEREST_MULTIPLIER: Record<EntryInterest, number> = {
 	low: 0.8,
 };
 
+// What the user has goes first, unless the other one is worth more than 25% more.
+const MISSING_MULTIPLIER = 0.8;
+
 // What a pending entry waits for before it can have a position, or null if it has one.
 // The date goes before the values, because the user does not need them until then.
 export function whyUnranked(e: DbEntry, now: string): string | null {
@@ -22,7 +25,11 @@ export function whyUnranked(e: DbEntry, now: string): string | null {
 // Zero is the end of the order, because a score is always more than 0.
 function priority(e: DbEntry): number {
 	if (e.score === null || e.duration === null) return 0;
-	return (e.score / e.duration) * INTEREST_MULTIPLIER[e.interest];
+	return (
+		(e.score / e.duration) *
+		INTEREST_MULTIPLIER[e.interest] *
+		(e.missing ? MISSING_MULTIPLIER : 1)
+	);
 }
 
 // The entries to start first come first.

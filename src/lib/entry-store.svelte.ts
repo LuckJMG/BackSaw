@@ -53,7 +53,10 @@ export class EntryStore {
 				const dates =
 					change.status &&
 					datesAfter(e, change.status, today(), ids.length > 1);
-				return { ...e, ...dates, ...change };
+				// The user has what they started.
+				const has = change.status &&
+					change.status !== "pending" && { missing: false };
+				return { ...e, ...dates, ...has, ...change };
 			}),
 		);
 	}

@@ -369,6 +369,9 @@ function setFilters(next: Filters) {
 							>
 								<span class="truncate">{entry.title}</span>
 								<RunCount count={endedRuns(entry).length} />
+								{#if entry.missing && entry.status === "pending"}
+									<span class="hidden shrink-0 font-normal text-muted @2xl:inline">To get</span>
+								{/if}
 							</button>
 						{:else if column.key === "status"}
 							<StatusLabel status={shownStatus(entry)} />

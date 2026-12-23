@@ -175,7 +175,7 @@ Tabs next to the name of the backlog switch between its views. The ranking and t
 
 This view shows what to do now. Active entries come first, with their symbol and no position. Pending entries follow in order of priority, with their position before the title. The pending entries that cannot have a position go last, in the group "Not ranked yet", because the app must not invent a priority. Each row says what is missing, such as "No duration", or the release date. The ones that the user can complete now go first, and the releases follow by date. When the date comes, the entry moves to its place with no message.
 
-Each row shows the score, the duration, and the interest, because they decide the order. The titles of the columns of numbers go once, above the first group.
+Each row shows the score, the duration, and the interest, because they decide the order. An entry that the user does not have yet says "To get" after its title, in `muted`, because it ranks lower. It stays in the list, so that the user sees what is worth getting. All shows the same mark, except in a narrow window, where it would hide the title. The titles of the columns of numbers go once, above the first group.
 
 An entry can go after a different one, such as the second season of a series. It does not appear here until that one is finished or completed, and `+2 more` after the title of the first one is the number of entries that wait behind it. A dropped entry keeps the next one out, because the user stopped there. When a new status brings an entry in or keeps it out, the message of the change says it.
 
@@ -214,7 +214,7 @@ The panel first shows what helps at the current moment of the entry. The rest is
 
 | Entry | In sight | In the section |
 |---|---|---|
-| Pending | Status with a "Start" button, score, duration, interest, review | Entry before it, added and release dates, "Add next", "Add earlier run" |
+| Pending | Status with a "Start" button, score, duration, interest, "To get", review | Entry before it, added and release dates, "Add next", "Add earlier run" |
 | Active | Rating, status, score, duration, dates of the run, interest, review | Entry before it, added and release dates, "Add next", "Add earlier run" |
 | Ended | Rating, status, dates of the run, "Add next", "Start again", "Add earlier run", review | Entry before it, score, duration, added date |
 
@@ -222,6 +222,12 @@ The panel first shows what helps at the current moment of the entry. The rest is
 - The earlier runs that exist are always in sight.
 - The app remembers if the section is open, apart for ended entries and for the others.
 - The section does not close while a field in it has a value that is not valid.
+
+### To get
+
+"To get" is a checkbox for a pending entry that the user does not have yet. It is off by default, so the user marks only the exceptions. The text next to it says that the entry ranks lower. Any other status takes the mark away, because the user has what they started, and Undo brings it back.
+
+The name does not mention a purchase, because an entry can also come from a library, a friend, or a subscription.
 
 ### Order
 
@@ -270,7 +276,7 @@ A backlog can have a template for its reviews. The dialog shows it only when the
 
 A new entry uses a dialog, because it has only short values. Only the title is required, so that the user can write down an idea at once and look for the score and the duration later. After the dialog adds it, a message with its title appears for 4 seconds. With "Add several", the dialog stays open after each entry.
 
-The status decides which fields the dialog shows. The rating and the review appear if the entry is not pending, and the end date appears if it ended.
+The status decides which fields the dialog shows. The rating and the review appear if the entry is not pending, and the end date appears if it ended. "To get" appears only if it is pending.
 
 A closed section holds the entry that goes before the new one and the release date, and the app remembers if it is open. "Add next" opens it. With "Add several", each entry then goes after the last one.
 

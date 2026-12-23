@@ -60,6 +60,9 @@ const extract = $derived(review && firstSentence(review));
 			{#if waitingCount > 0}
 				<span class="shrink-0 font-normal text-muted tabular-nums">+{waitingCount} more</span>
 			{/if}
+			{#if entry.missing && entry.status === "pending"}
+				<span class="shrink-0 font-normal text-muted">To get</span>
+			{/if}
 		</button>
 		{#if isEnded(entry.status) && review}
 			<p class="truncate text-xs text-muted">{extract}</p>

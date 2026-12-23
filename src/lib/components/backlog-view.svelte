@@ -50,6 +50,7 @@ const FIELD_NAMES: Record<string, string> = {
 	earlier: "runs",
 	after: "order",
 	released: "release date",
+	missing: '"to get"',
 };
 
 // After the view closes, the props can already hold the next backlog.

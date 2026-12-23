@@ -20,6 +20,16 @@ test("interest changes the order", () => {
 	expect(out.map((e) => e.id)).toEqual([3, 2, 1]);
 });
 
+test("what the user does not have goes first only if it is much better", () => {
+	const first = (score: number) =>
+		byPriority([
+			entry({ id: 1, score, missing: true }),
+			entry({ id: 2, score: 7 }),
+		])[0].id;
+	expect(first(8)).toBe(2);
+	expect(first(9)).toBe(1);
+});
+
 test("an entry without a score or a duration goes last", () => {
 	const out = byPriority([
 		entry({ id: 1, score: null }),

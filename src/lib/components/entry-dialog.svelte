@@ -27,13 +27,13 @@ import Checkbox from "#lib/components/checkbox.svelte";
 import DateField from "#lib/components/date-field.svelte";
 import EntryPicker from "#lib/components/entry-picker.svelte";
 import FoldSection from "#lib/components/fold-section.svelte";
+import HaveItField from "#lib/components/have-it-field.svelte";
 import InterestLabel from "#lib/components/interest-label.svelte";
 import Modal from "#lib/components/modal.svelte";
 import OptionGroup from "#lib/components/option-group.svelte";
 import RatingBar from "#lib/components/rating-bar.svelte";
 import ReviewEditor from "#lib/components/review-editor.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
-import ToGetField from "#lib/components/to-get-field.svelte";
 import { today } from "#lib/dates.ts";
 import {
 	addEntry,
@@ -229,7 +229,7 @@ async function submit() {
 			{/if}
 		</div>
 		{#if form.status === "pending"}
-			<ToGetField bind:checked={form.missing} />
+			<HaveItField bind:missing={form.missing} />
 		{:else}
 			<div>
 				<p class="font-medium" aria-hidden="true">Rating</p>

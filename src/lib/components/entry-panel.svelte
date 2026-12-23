@@ -11,13 +11,13 @@ import DateField from "#lib/components/date-field.svelte";
 import EarlierRuns from "#lib/components/earlier-runs.svelte";
 import EntryPicker from "#lib/components/entry-picker.svelte";
 import FoldSection from "#lib/components/fold-section.svelte";
+import HaveItField from "#lib/components/have-it-field.svelte";
 import InterestLabel from "#lib/components/interest-label.svelte";
 import OptionGroup from "#lib/components/option-group.svelte";
 import RatingBar from "#lib/components/rating-bar.svelte";
 import ReviewEditor from "#lib/components/review-editor.svelte";
 import Select from "#lib/components/select.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
-import ToGetField from "#lib/components/to-get-field.svelte";
 import { formatDate, futureRelease, today } from "#lib/dates.ts";
 import {
 	type DbEntry,
@@ -347,7 +347,7 @@ function onkeydown(e: KeyboardEvent) {
 			</OptionGroup>
 		{/if}
 		{#if entry.status === "pending"}
-			<ToGetField bind:checked={() => entry.missing, (missing) => save({ missing })} />
+			<HaveItField bind:missing={() => entry.missing, (missing) => save({ missing })} />
 		{/if}
 		{#if entry.earlier.length > 0}
 			<EarlierRuns

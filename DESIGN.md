@@ -214,7 +214,7 @@ The panel first shows what helps at the current moment of the entry. The rest is
 
 | Entry | In sight | In the section |
 |---|---|---|
-| Pending | Status with a "Start" button, score, duration, interest, "To get", review | Entry before it, added and release dates, "Add next", "Add earlier run" |
+| Pending | Status with a "Start" button, score, duration, interest, "I have it", review | Entry before it, added and release dates, "Add next", "Add earlier run" |
 | Active | Rating, status, score, duration, dates of the run, interest, review | Entry before it, added and release dates, "Add next", "Add earlier run" |
 | Ended | Rating, status, dates of the run, "Add next", "Start again", "Add earlier run", review | Entry before it, score, duration, added date |
 
@@ -223,9 +223,9 @@ The panel first shows what helps at the current moment of the entry. The rest is
 - The app remembers if the section is open, apart for ended entries and for the others.
 - The section does not close while a field in it has a value that is not valid.
 
-### To get
+### I have it
 
-"To get" is a checkbox for a pending entry that the user does not have yet. It is off by default, so the user marks only the exceptions. The text next to it says that the entry ranks lower. Any other status takes the mark away, because the user has what they started, and Undo brings it back.
+"I have it" is a checkbox for a pending entry. It is on by default, so the user clears it only for the exceptions, and the rows of those entries say "To get". The label is what the user would say, so it needs no explanation next to it. Any other status turns it on again, because the user has what they started, and Undo brings the old value back.
 
 The name does not mention a purchase, because an entry can also come from a library, a friend, or a subscription.
 
@@ -276,7 +276,7 @@ A backlog can have a template for its reviews. The dialog shows it only when the
 
 A new entry uses a dialog, because it has only short values. Only the title is required, so that the user can write down an idea at once and look for the score and the duration later. After the dialog adds it, a message with its title appears for 4 seconds. With "Add several", the dialog stays open after each entry.
 
-The status decides which fields the dialog shows. The rating and the review appear if the entry is not pending, and the end date appears if it ended. "To get" appears only if it is pending.
+The status decides which fields the dialog shows. The rating and the review appear if the entry is not pending, and the end date appears if it ended. "I have it" appears only if it is pending.
 
 A closed section holds the entry that goes before the new one and the release date, and the app remembers if it is open. "Add next" opens it. With "Add several", each entry then goes after the last one.
 

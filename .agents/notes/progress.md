@@ -174,4 +174,5 @@
 - Decision (user, 2026-12-23): the app lowers what is missing and does not raise what the user has. The order is the same, but the user marks only the exceptions.
 - It is apart from the interest, because the user can want something that they do not have.
 - Rejected: an own group in Up next (it hides what is worth getting), price, store, and platform.
-- Agent choices: the name "To get", and any status other than pending clears the mark.
+- Decision (user, 2026-12-23): the form has the checkbox "I have it", on by default, with no text that explains it. It replaces the checkbox "To get". Reason: it reads as what the user would say. The rows still say "To get".
+- Agent choice: any status other than pending clears the mark.

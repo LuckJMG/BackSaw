@@ -80,6 +80,8 @@ export type EntryInput = {
 	missing: boolean;
 	// Who or what recommended it: a name, a link, or both. See recommender.ts.
 	recommender: string | null;
+	// Its place in the ranking of the backlog, with the best one first. See ranking.ts.
+	rank: number | null;
 };
 
 export type DbEntry = EntryInput & { id: number };

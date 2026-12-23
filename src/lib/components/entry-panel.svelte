@@ -30,8 +30,9 @@ import {
 import { refocus } from "#lib/focus.ts";
 import { openLink } from "#lib/links.ts";
 import { Order } from "#lib/order.ts";
+import { splitByRank } from "#lib/ranking.ts";
 import { parseRecommender } from "#lib/recommender.ts";
-import { cancelRun, startAgain } from "#lib/runs.ts";
+import { cancelRun, endedRuns, startAgain } from "#lib/runs.ts";
 import { checkScore } from "#lib/score.ts";
 import { isComposing, isDialogOpen, shortcut } from "#lib/shortcuts.ts";
 import { reviewToStore } from "#lib/text.ts";
@@ -52,6 +53,7 @@ type Props = {
 	// Runs if the panel goes away while a field has a value that is not valid.
 	onInvalid: (id: number, fields: string[]) => void;
 	onOpen: (id: number) => void;
+	onPlace: () => void;
 	onAddNext: () => void;
 	onDelete: () => void;
 	onClose: () => void;
@@ -66,6 +68,7 @@ let {
 	onSave,
 	onInvalid,
 	onOpen,
+	onPlace,
 	onAddNext,
 	onDelete,
 	onClose,
@@ -93,6 +96,8 @@ const release = $derived(futureRelease(entry, today()));
 const recommender = $derived(
 	entry.recommender ? parseRecommender(entry.recommender) : null,
 );
+const placed = $derived(splitByRank(entries).placed);
+const place = $derived(placed.findIndex((e) => e.id === entry.id) + 1);
 let linkError = $state<string | null>(null);
 
 let openRun = $state<number | null>(null);
@@ -342,6 +347,19 @@ function onkeydown(e: KeyboardEvent) {
 		{/if}
 		{#if hasRating}
 			<RatingBar value={entry.rating} onChange={(rating) => save({ rating })} />
+		{/if}
+		{#if endedRuns(entry).length > 0}
+			<div class="flex h-8 items-center justify-between gap-2">
+				<span class="truncate">
+					{place ? `#${place} of ${placed.length} in the ranking` : "Not in the ranking yet"}
+				</span>
+				<!-- The only entry of the ranking has nothing to compare with. -->
+				{#if !place || placed.length > 1}
+					<button type="button" class="btn btn-outline px-2" onclick={onPlace}>
+						{place ? "Place again" : "Place"}
+					</button>
+				{/if}
+			</div>
 		{/if}
 		<div class="grid grid-cols-2 gap-4">
 			<div bind:this={statusField}>

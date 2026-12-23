@@ -169,7 +169,7 @@ To change the order of the backlogs, the user drags them or presses Alt with an 
 
 ## Views of a backlog
 
-Tabs next to the name of the backlog switch between its views. The ranking and the statistics can become tabs later. When the list is narrow, "Add entry" shows only its symbol, so that the header stays in one line.
+Tabs below the name of the backlog switch between its views. They have their own line at every width, because a narrow list has no space for them next to the name, and a header that changes its height would move the list. The statistics can become a tab later.
 
 ### Up next
 
@@ -186,6 +186,19 @@ The order is fixed. The rows do not drag, because a drag would suggest that the 
 This view shows what the user tried. Each row has the title, the first sentence of the review, the status, the end date, and the rating. The last entry that ended goes first, and entries without an end date go last.
 
 A run is one time that the user goes through an entry. An entry stays in History while the user runs it again. It shows the best result of its runs, because a dropped replay does not take away a completed one. After the title, `×2` is the number of runs that ended.
+
+### Ranking
+
+This view orders what the user tried, from the best to the worst. It is apart from the rating, so the two can disagree: the rating says how good an entry was, and the ranking says which one the user prefers. Every entry of History can have a place, also a dropped one and one without a rating.
+
+- The entries without a place go first, in the group "Not placed yet", because they are what is left to do. It shows the last three that ended, so that it does not hide the ranking, and goes away when it is empty. Nothing else reminds the user of them.
+- "Place" opens a dialog that asks "Is Hades better than Celeste?" until only one position is left. The entry to place stays first in every question, so that the user reads only one new title. There is no answer for a tie, because the app would then have to invent an order.
+- The question shows only the titles, because a rating would influence the answer. "Better" is above "Worse", as in the list, and the up and down arrow keys answer.
+- Each entry saves its place after its last question. "Back" returns to the question before, also to the one of the entry before it. If the user closes the dialog, only the current entry stays as it was.
+- To correct the order, the user drags a row, presses Alt with an arrow key, or uses "Place again", which appears in the row under the pointer. The rows drag here and not in Up next, because this order belongs to the user.
+- An entry that goes back to pending keeps its place, but the view hides it until it ends again. A wrong click therefore loses no answers.
+
+The open entry shows its place below the rating, because both are the opinion of the user.
 
 ### All
 
@@ -215,8 +228,8 @@ The panel first shows what helps at the current moment of the entry. The rest is
 | Entry | In sight | In the section |
 |---|---|---|
 | Pending | Status with a "Start" button, score, duration, interest, "I have it", review if it has one | Recommendation, entry before it, added and release dates, "Add next", "Add earlier run" |
-| Active | Rating, status, score, duration, dates of the run, interest, review | Recommendation, entry before it, added and release dates, "Add next", "Add earlier run" |
-| Ended | Rating, status, dates of the run, "Add next", "Start again", "Add earlier run", review | Recommendation, entry before it, score, duration, added date |
+| Active | Rating, place in the ranking if it has an earlier run, status, score, duration, dates of the run, interest, review | Recommendation, entry before it, added and release dates, "Add next", "Add earlier run" |
+| Ended | Rating, place in the ranking, status, dates of the run, "Add next", "Start again", "Add earlier run", review | Recommendation, entry before it, score, duration, added date |
 
 - The label of the section names the main fields that it holds, because a word such as "More" hides them. It fits in one line of the panel.
 - The earlier runs that exist are always in sight.

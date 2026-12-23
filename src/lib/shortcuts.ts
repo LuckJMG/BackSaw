@@ -16,7 +16,8 @@ export const SHORTCUTS: {
 			["Search in All", `${MOD}+F`],
 			["Go to Up next", `${MOD}+1`],
 			["Go to History", `${MOD}+2`],
-			["Go to All", `${MOD}+3`],
+			["Go to Ranking", `${MOD}+3`],
+			["Go to All", `${MOD}+4`],
 			["Undo the last change", `${MOD}+Z`],
 			["Show this list", "?"],
 		],
@@ -39,6 +40,13 @@ export const SHORTCUTS: {
 			["Go up or down the list", "↑ ↓"],
 			["Go to the first or last row", "Home End"],
 			["Go to the buttons of a row", "← →"],
+		],
+	},
+	{
+		title: "Ranking",
+		actions: [
+			["Move an entry", `${ALT}+↑ ${ALT}+↓`],
+			["Answer Better or Worse", "↑ ↓"],
 		],
 	},
 	{
@@ -91,7 +99,7 @@ export const isDialogOpen = () =>
 const TEXT_FIELDS =
 	"input:not([type=checkbox], [type=radio]), textarea, [contenteditable=true], [data-popover]";
 // These leave a text field, so they also work inside one.
-const WORK_IN_FIELDS = ["Mod+n", "Mod+f", "Mod+1", "Mod+2", "Mod+3"];
+const WORK_IN_FIELDS = ["Mod+n", "Mod+f", "Mod+1", "Mod+2", "Mod+3", "Mod+4"];
 
 // The shortcut that the user pressed, or null if the key belongs to a field or a dialog.
 export function shortcut(e: KeyboardEvent): string | null {

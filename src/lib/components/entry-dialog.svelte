@@ -145,6 +145,7 @@ async function submit() {
 			earlier: [],
 			missing: form.status === "pending" && form.missing,
 			recommender: form.recommender.trim() || null,
+			rank: null,
 		});
 		onAdded(entry);
 		if (bulk) {

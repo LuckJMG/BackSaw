@@ -26,7 +26,8 @@
 						}
 					],
 					"after": null,
-					"released": null
+					"released": null,
+					"rank": 2
 				},
 				{
 					"title": "Mighty No. 9",
@@ -55,7 +56,8 @@
 					"ended": null,
 					"after": null,
 					"released": null,
-					"recommender": "Un tráiler https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+					"recommender": "Un tráiler https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+					"rank": 7
 				},
 				{
 					"title": "No Man's Sky",
@@ -97,7 +99,8 @@
 					"started": "2025-06-01",
 					"ended": "2025-06-01",
 					"after": null,
-					"released": null
+					"released": null,
+					"rank": 6
 				},
 				{
 					"title": "Hollow Knight",
@@ -126,7 +129,8 @@
 					],
 					"after": null,
 					"recommender": "Ana",
-					"released": null
+					"released": null,
+					"rank": 3
 				},
 				{
 					"title": "Portal 2",
@@ -163,7 +167,8 @@
 					"ended": "2026-04-18",
 					"after": null,
 					"recommender": "Ana",
-					"released": null
+					"released": null,
+					"rank": 1
 				},
 				{
 					"title": "Tetris",
@@ -213,7 +218,8 @@
 						}
 					],
 					"after": null,
-					"released": null
+					"released": null,
+					"rank": 5
 				},
 				{
 					"title": "Minecraft",
@@ -241,7 +247,8 @@
 					"started": null,
 					"ended": null,
 					"after": null,
-					"released": null
+					"released": null,
+					"rank": 4
 				},
 				{
 					"title": "Hollow Knight: Silksong",
@@ -778,7 +785,8 @@
 					"started": "2025-04-12",
 					"ended": "2025-04-12",
 					"after": null,
-					"released": null
+					"released": null,
+					"rank": 5
 				},
 				{
 					"title": "El viaje de Chihiro",
@@ -812,7 +820,8 @@
 						}
 					],
 					"after": null,
-					"released": null
+					"released": null,
+					"rank": 1
 				},
 				{
 					"title": "Interstellar",
@@ -826,7 +835,8 @@
 					"started": null,
 					"ended": "2014-11",
 					"after": null,
-					"released": null
+					"released": null,
+					"rank": 3
 				},
 				{
 					"title": "Joker: Folie à Deux",
@@ -840,7 +850,8 @@
 					"started": "2025-08-30",
 					"ended": "2025-08-30",
 					"after": null,
-					"released": null
+					"released": null,
+					"rank": 4
 				},
 				{
 					"title": "Whiplash",
@@ -854,7 +865,8 @@
 					"started": "2026-10-17",
 					"ended": "2026-10-17",
 					"after": null,
-					"released": null
+					"released": null,
+					"rank": 2
 				},
 				{
 					"title": "Stalker",

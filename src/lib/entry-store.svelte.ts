@@ -40,14 +40,11 @@ export class EntryStore {
 			(e) => wanted.has(e.id) && e[field] !== change[field],
 		);
 		if (previous.length === 0) return;
-		this.invalid = null;
 		// Several changes to one field in a row are one step to undo.
 		const key = (list?: DbEntry[]) => list?.map((e) => e.id).join();
 		const continues =
 			this.undo?.field === field && key(this.undo.previous) === key(previous);
-		if (!continues) this.undo = { previous, field };
-		clearTimeout(this.#undoTimer);
-		this.#undoTimer = setTimeout(() => (this.undo = null), UNDO_MS);
+		this.#offerUndo(continues && this.undo ? this.undo : { previous, field });
 		this.#write(
 			previous.map((e) => {
 				const dates =
@@ -59,6 +56,23 @@ export class EntryStore {
 				return { ...e, ...dates, ...has, ...change };
 			}),
 		);
+	}
+
+	// Gives each entry its place in the ranking. The ones that are not in the list have none.
+	saveRanking(ids: number[]) {
+		const ranks = new Map(ids.map((id, i) => [id, i + 1]));
+		const rankOf = (e: DbEntry) => ranks.get(e.id) ?? null;
+		const previous = (this.entries ?? []).filter((e) => e.rank !== rankOf(e));
+		if (previous.length === 0) return;
+		this.#offerUndo({ previous, field: "rank" });
+		this.#write(previous.map((e) => ({ ...e, rank: rankOf(e) })));
+	}
+
+	#offerUndo(undo: { previous: DbEntry[]; field: string }) {
+		this.invalid = null;
+		this.undo = undo;
+		clearTimeout(this.#undoTimer);
+		this.#undoTimer = setTimeout(() => (this.undo = null), UNDO_MS);
 	}
 
 	revert() {

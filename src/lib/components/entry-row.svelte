@@ -10,6 +10,8 @@ type Props = {
 	runCount?: number;
 	// How many entries wait until this one ends.
 	waitingCount?: number;
+	// Without the review, so the row has the height of the other lists.
+	compact?: boolean;
 	selected: boolean;
 	// Tab reaches only one row of a list.
 	isTabStop: boolean;
@@ -23,6 +25,7 @@ let {
 	entry,
 	runCount = 0,
 	waitingCount = 0,
+	compact = false,
 	selected,
 	isTabStop,
 	onSelect,
@@ -32,6 +35,7 @@ let {
 
 // A save makes a new `entry`, and only a new review must run the parser again.
 const review = $derived(entry.review);
+const hasReview = $derived(isEnded(entry.status) && !compact);
 const extract = $derived(review && firstSentence(review));
 </script>
 
@@ -40,7 +44,7 @@ const extract = $derived(review && firstSentence(review));
 	class={[
 		"relative flex items-center gap-3 px-2",
 		// An ended entry can have a review, and all rows of a list have the same height.
-		isEnded(entry.status) ? "h-13" : "h-10",
+		hasReview ? "h-13" : "h-10",
 		selected ? "bg-selected" : "bg-surface hover:bg-hover",
 	]}
 >
@@ -64,7 +68,7 @@ const extract = $derived(review && firstSentence(review));
 				<span class="hidden shrink-0 font-normal text-muted @xl:inline">Don't have it</span>
 			{/if}
 		</button>
-		{#if isEnded(entry.status) && review}
+		{#if hasReview && review}
 			<p class="truncate text-xs text-muted">{extract}</p>
 		{/if}
 	</div>

@@ -185,3 +185,10 @@
 - Decision (user, 2026-12-23): a link is hidden behind the name, such as the name of the channel of a video.
 - Decision (user, 2026-12-23): the first version has only the field. Suggestions of names, a filter, and statistics by name wait until the user knows if they fill the field often.
 - Agent choice: one text and not two fields, because a second one would be almost always empty. The name can be read from the text later.
+
+## Personal ranking
+- Decisions (user, 2026-12-23): the ranking can contradict the rating, dropped entries are in it, and an entry needs no rating. Reason: it is a separate system, and a user can drop something because it is very bad.
+- Decisions (user, 2026-12-23): "Not placed yet" goes above the ranking and goes away when it is empty. The question is "Is A better than B?", about the entry to place. The binary search goes to the end.
+- Rejected: an "About the same" answer. The entry would go below the other one, and the user never said that the other one is better.
+- Decisions (user, 2026-12-23): the tabs have their own line, the user corrects the order with a drag or Alt and an arrow key, and an entry that goes back to pending keeps its hidden place.
+- Agent choices: three entries in sight in "Not placed yet", no ratings in the question, and no message after an entry ends.

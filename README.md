@@ -26,10 +26,11 @@ $$\text{priority} = \frac{\text{score}}{\text{duration}} \times \text{interest}$
 
 The interest is 1.2 if it is high, 1 if it is neutral, and 0.8 if it is low. This is why a great game of 4 hours goes before a great game of 100, which can wait for your next vacation. If you do not have an entry yet, clear "I have it": its priority is also multiplied by 0.8, and Up next says "Don't have it".
 
-Each backlog has three views:
+Each backlog has four views:
 
 - Up next shows what you are doing now and what to start after it, in order of priority. A second season waits for the first one, and what is not released yet waits for its date.
 - History shows what you finished, completed, or dropped, with your rating and the first sentence of your review.
+- Ranking orders what you tried from best to worst. To place an entry, you answer a few questions such as "Is Hades better than Celeste?", and the order can disagree with your ratings.
 - All shows every entry, with search, filters, and changes to several entries at once.
 
 The ratings go from Blasphemy to Masterpiece. An entry also holds a review in Markdown, who recommended it, its dates, and the earlier times that you went through it, so you can see how your opinion changed with each replay.
@@ -72,7 +73,6 @@ To make a copy of your backlogs or move them to a different computer, use Export
 These parts are still to come:
 
 - A connection with external sites, to fill in the score, the duration, and the cover art of an entry.
-- A personal ranking for each backlog, which you build by choosing the better of two entries.
 - Statistics about what you tried and when.
 - A stable database format, so that an update keeps your data.
 

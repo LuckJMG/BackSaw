@@ -13,6 +13,8 @@ import EntryDialog from "#lib/components/entry-dialog.svelte";
 import EntryPanel from "#lib/components/entry-panel.svelte";
 import ErrorMessage from "#lib/components/error-message.svelte";
 import History from "#lib/components/history.svelte";
+import Ranking from "#lib/components/ranking.svelte";
+import RankingDialog from "#lib/components/ranking-dialog.svelte";
 import ResizeHandle from "#lib/components/resize-handle.svelte";
 import UpNext from "#lib/components/up-next.svelte";
 import {
@@ -43,7 +45,7 @@ type Props = {
 
 let { backlog, onChanged, onDeleted, onLost }: Props = $props();
 
-const VIEWS = ["Up next", "History", "All"] as const;
+const VIEWS = ["Up next", "History", "Ranking", "All"] as const;
 const ADDED_MS = 4000;
 // The fields whose name in the code is not the one that the user knows.
 const FIELD_NAMES: Record<string, string> = {
@@ -52,6 +54,7 @@ const FIELD_NAMES: Record<string, string> = {
 	released: "release date",
 	missing: '"I have it"',
 	recommender: "recommendation",
+	rank: "ranking",
 };
 
 // After the view closes, the props can already hold the next backlog.
@@ -68,6 +71,7 @@ let addOpen = $state(false);
 // The entry that a new one goes after.
 let addAfter = $state.raw<DbEntry | null>(null);
 let all = $state<AllEntries>();
+let rankingDialog: RankingDialog;
 let query = $state("");
 let filters = $state.raw(NO_FILTERS);
 let sort = $state<Sort | null>({ key: "title", desc: false });
@@ -196,7 +200,8 @@ function onkeydown(e: KeyboardEvent) {
 	else if (pressed === "Mod+f") search();
 	else if (pressed === "Mod+1") show("Up next");
 	else if (pressed === "Mod+2") show("History");
-	else if (pressed === "Mod+3") show("All");
+	else if (pressed === "Mod+3") show("Ranking");
+	else if (pressed === "Mod+4") show("All");
 	else if (pressed === "Mod+z" && store.undo) store.revert();
 	else if (pressed === "Delete" && selected) askToDelete([selected.id]);
 	else return;
@@ -219,9 +224,9 @@ function onkeydown(e: KeyboardEvent) {
 	class="h-full overflow-x-hidden overflow-y-auto px-8 py-4"
 	inert={expanded && selected !== null}
 >
-	<!-- A narrow list keeps the space for the name. -->
-	<header class="mb-4 flex items-center gap-2 @lg:gap-4">
-		<div class="flex min-w-0 items-center gap-1">
+	<!-- The tabs have their own line, because a narrow list has no space for them next to the name. -->
+	<header class="mb-4 flex flex-wrap items-center justify-between gap-2">
+		<div class="flex min-w-0 flex-1 items-center gap-1">
 			<h1 class="truncate text-lg font-semibold">{backlog.name}</h1>
 			<button
 				type="button"
@@ -233,7 +238,19 @@ function onkeydown(e: KeyboardEvent) {
 				<PencilIcon />
 			</button>
 		</div>
-		<div class="flex shrink-0 gap-0.5 rounded-md bg-selected p-0.5" role="group" aria-label="View">
+		<button
+			type="button"
+			bind:this={addButton}
+			class="btn btn-primary"
+			title="Add entry ({MOD}+N)"
+			disabled={!entries}
+			onclick={() => openAdd()}
+		>
+			<PlusIcon />
+			Add entry
+		</button>
+		<div class="w-full">
+		<div class="inline-flex gap-0.5 rounded-md bg-selected p-0.5" role="group" aria-label="View">
 			{#each VIEWS as name, i (name)}
 				<button
 					type="button"
@@ -246,19 +263,7 @@ function onkeydown(e: KeyboardEvent) {
 				</button>
 			{/each}
 		</div>
-		<button
-			type="button"
-			bind:this={addButton}
-			class="btn btn-primary ml-auto px-2 @lg:px-3"
-			aria-label="Add entry"
-			title="Add entry ({MOD}+N)"
-			disabled={!entries}
-			onclick={() => openAdd()}
-		>
-			<PlusIcon />
-			<!-- The negative margin takes away the gap while the text is folded. -->
-			<span class="fold -ml-1.5 @lg:unfold @lg:ml-0 @lg:px-0"><span>Add entry</span></span>
-		</button>
+		</div>
 	</header>
 
 	{#if entries}
@@ -272,6 +277,14 @@ function onkeydown(e: KeyboardEvent) {
 			/>
 		{:else if view === "History"}
 			<History {entries} {selectedId} onSelect={select} />
+		{:else if view === "Ranking"}
+			<Ranking
+				{entries}
+				{selectedId}
+				onSelect={select}
+				onPlace={(ids) => rankingDialog.start(ids)}
+				onMove={(ids) => store.saveRanking(ids)}
+			/>
 		{:else if entries.length === 0}
 			<p class="py-16 text-center text-muted">This backlog is empty.</p>
 		{:else}
@@ -324,6 +337,7 @@ function onkeydown(e: KeyboardEvent) {
 					selectedId = id;
 					focusRow(id);
 				}}
+				onPlace={() => rankingDialog.start([selected.id])}
 				onAddNext={() => openAdd(selected)}
 				onDelete={() => askToDelete([selected.id])}
 				onInvalid={warnInvalid}
@@ -354,7 +368,7 @@ function onkeydown(e: KeyboardEvent) {
 		<p {@attach returnFocus} transition:fly={messageMotion()} class="flex items-center gap-2 rounded-md bg-text py-1 pr-1 pl-4 text-on-solid shadow-lg">
 			<span class="first-letter:uppercase">
 				{FIELD_NAMES[store.undo.field] ?? store.undo.field}
-				saved{store.undo.previous.length > 1 ? ` for ${store.undo.previous.length} entries` : ""}{news ? `. ${news}` : ""}
+				saved{store.undo.previous.length > 1 && store.undo.field !== "rank" ? ` for ${store.undo.previous.length} entries` : ""}{news ? `. ${news}` : ""}
 			</span>
 			<button type="button" class="btn hover:bg-on-solid/15" title="Undo ({MOD}+Z)" onclick={() => store.revert()}>
 				<UndoIcon />
@@ -388,10 +402,21 @@ function onkeydown(e: KeyboardEvent) {
 	onClosed={() => focusRow(selectedId)}
 	onAdded={(entry) => {
 		store.entries = [...(entries ?? []), entry];
-		if (view !== "All") view = isEnded(entry.status) ? "History" : "Up next";
+		const inView = view === "All" || (view === "Ranking" && isEnded(entry.status));
+		if (!inView) view = isEnded(entry.status) ? "History" : "Up next";
 		added = entry.title;
 		clearTimeout(addedTimer);
 		addedTimer = setTimeout(() => (added = null), ADDED_MS);
+	}}
+/>
+<RankingDialog
+	bind:this={rankingDialog}
+	entries={entries ?? []}
+	onRank={(ids) => store.saveRanking(ids)}
+	onClosed={(id) => {
+		focusRow(id);
+		// The new place can be out of sight.
+		if (view === "Ranking") titleOf(id)?.scrollIntoView({ block: "nearest" });
 	}}
 />
 <ConfirmDialog

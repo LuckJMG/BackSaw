@@ -37,7 +37,10 @@ function show() {
 	if (open) return;
 	query = null;
 	open = true;
-	current = Math.max(0, found.findIndex((entry) => entry.id === value?.id));
+	current = Math.max(
+		0,
+		found.findIndex((entry) => entry.id === value?.id),
+	);
 }
 
 function pick(entry: DbEntry | undefined) {

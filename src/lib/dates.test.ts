@@ -1,5 +1,11 @@
 import { expect, test } from "bun:test";
-import { datesAfter, formatDate, monthGrid, parseDate } from "./dates";
+import {
+	datesAfter,
+	formatDate,
+	futureRelease,
+	monthGrid,
+	parseDate,
+} from "./dates";
 
 const NOW = "2026-12-22";
 
@@ -73,4 +79,18 @@ test("a calendar month starts on Monday and always has 6 weeks", () => {
 	expect(march[4]).toBe("2024-03-01");
 	expect(monthGrid("2024-01")[0]).toBe("2024-01-01");
 	expect(monthGrid("2024-12").at(-1)).toBe("2025-01-05");
+});
+
+test("an entry is out from the first day of its release date", () => {
+	const release = (released: string | null, now: string) =>
+		futureRelease({ status: "pending", released }, now);
+	expect(release("2027", "2026-12-31")).toBe("2027");
+	expect(release("2027", "2027-01-01")).toBeNull();
+	expect(release("2027-03", "2027-02-28")).toBe("2027-03");
+	expect(release("2027-03", "2027-03-01")).toBeNull();
+	expect(release("2027-03-05", "2027-03-05")).toBeNull();
+	expect(release(null, "2026-12-31")).toBeNull();
+	expect(
+		futureRelease({ status: "active", released: "2027" }, "2026-12-31"),
+	).toBeNull();
 });

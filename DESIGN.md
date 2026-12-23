@@ -173,7 +173,7 @@ Tabs next to the name of the backlog switch between its views. The ranking and t
 
 ### Up next
 
-This view shows what to do now. Active entries come first, with their symbol and no position. Pending entries follow in order of priority, with their position before the title. The pending entries without a score or a duration go last, in a group with no positions, because the app must not invent a priority.
+This view shows what to do now. Active entries come first, with their symbol and no position. Pending entries follow in order of priority, with their position before the title. The pending entries without a score or a duration go after them, in a group with no positions, because the app must not invent a priority. The entries that are not released go last, by date, and each row shows it. When the date comes, the entry moves to its place with no message.
 
 Each row shows the score, the duration, and the interest, because they decide the order. The titles of the columns of numbers go once, above the first group.
 
@@ -214,8 +214,8 @@ The panel first shows what helps at the current moment of the entry. The rest is
 
 | Entry | In sight | In the section |
 |---|---|---|
-| Pending | Status with a "Start" button, score, duration, interest, review | Entry before it, added date, "Add next", "Add earlier run" |
-| Active | Rating, status, score, duration, dates of the run, interest, review | Entry before it, added date, "Add next", "Add earlier run" |
+| Pending | Status with a "Start" button, score, duration, interest, review | Entry before it, added and release dates, "Add next", "Add earlier run" |
+| Active | Rating, status, score, duration, dates of the run, interest, review | Entry before it, added and release dates, "Add next", "Add earlier run" |
 | Ended | Rating, status, dates of the run, "Add next", "Start again", "Add earlier run", review | Entry before it, score, duration, added date |
 
 - The label of the section names what it holds, because a word such as "More" hides it.
@@ -241,6 +241,8 @@ Each edit saves on its own, and a message with an Undo button appears for 8 seco
 Started and Ended go side by side, because they belong together. While an entry is active, Ended is disabled and says "In progress".
 
 A date field accepts text, and its button opens a calendar that goes from the years to the months and the days. Each step saves the date, so the user can stop at the year or at the month.
+
+A release date with only a year or a month counts from its first day. An entry that shows too early is easy to correct, but one that stays hidden is not. Until that day, the panel of a pending entry says "Not released until Mar 2027" below its title, because the field itself is in the section. It keeps its "Start" button.
 
 ### Runs
 
@@ -270,7 +272,7 @@ A new entry uses a dialog, because it has only short values. Only the title is r
 
 The status decides which fields the dialog shows. The rating and the review appear if the entry is not pending, and the end date appears if it ended.
 
-A closed section holds the entry that goes before the new one, and the app remembers if it is open. "Add next" opens it. With "Add several", each entry then goes after the last one.
+A closed section holds the entry that goes before the new one and the release date, and the app remembers if it is open. "Add next" opens it. With "Add several", each entry then goes after the last one.
 
 If the user closes the dialog of an entry or of a backlog without saving, the dialog keeps the text as a draft until the app closes. Each backlog has its own drafts. A dialog that opens with a draft shows a "Discard draft" button, which brings back the first values.
 

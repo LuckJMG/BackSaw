@@ -90,6 +90,8 @@ pub struct EntryInput {
     // The entry that the user wants to end before this one. An export holds its position in the
     // list of entries, from 0, because the ids change in an import.
     pub after: Option<i64>,
+    // The date when it comes out. Without one, the user can start it now.
+    pub released: Option<String>,
 }
 
 impl EntryInput {
@@ -125,7 +127,7 @@ impl EntryInput {
             return Err(unknown_option_err("interest", &self.interest, INTERESTS));
         }
         let run_dates = self.earlier.iter().flat_map(|r| [&r.started, &r.ended]);
-        for date in [&self.added, &self.started, &self.ended]
+        for date in [&self.added, &self.started, &self.ended, &self.released]
             .into_iter()
             .chain(run_dates)
             .flatten()
@@ -196,13 +198,14 @@ CREATE TABLE IF NOT EXISTS entries (
     ended TEXT,
     -- JSON, because the app always reads and writes the runs with their entry.
     earlier TEXT NOT NULL DEFAULT '[]',
-    after INTEGER REFERENCES entries(id) ON DELETE SET NULL
+    after INTEGER REFERENCES entries(id) ON DELETE SET NULL,
+    released TEXT
 )";
 
 const SELECT_BACKLOGS: &str =
     "SELECT id, name, unit, icon, template FROM backlogs ORDER BY position, id";
-const SELECT_ENTRIES: &str = "SELECT id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after FROM entries WHERE backlog_id = ?1 ORDER BY id";
-const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)";
+const SELECT_ENTRIES: &str = "SELECT id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released FROM entries WHERE backlog_id = ?1 ORDER BY id";
+const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)";
 
 fn unknown_option_err(field: &str, value: &str, options: &[&str]) -> String {
     format!(
@@ -233,10 +236,12 @@ fn sql_err(e: rusqlite::Error) -> String {
             "A different program uses your data, close it and try again.".to_string()
         }
         Some(ErrorCode::ReadOnly | ErrorCode::CannotOpen | ErrorCode::PermissionDenied) => {
-            "BackSaw needs permission to change its data file and the folder of that file.".to_string()
+            "BackSaw needs permission to change its data file and the folder of that file."
+                .to_string()
         }
         Some(ErrorCode::DatabaseCorrupt | ErrorCode::NotADatabase) => {
-            "Your data file is damaged, move it to a different folder and import your last export.".to_string()
+            "Your data file is damaged, move it to a different folder and import your last export."
+                .to_string()
         }
         _ => unexpected(e),
     }
@@ -280,7 +285,8 @@ fn insert(conn: &Connection, backlog_id: i64, input: EntryInput) -> Result<Entry
             input.started,
             input.ended,
             runs_to_json(&input.earlier)?,
-            input.after
+            input.after,
+            input.released
         ],
     )
     .map_err(sql_err)?;
@@ -308,8 +314,7 @@ fn open_file(file: &Path) -> Result<Connection, String> {
     if let Some(dir) = file.parent() {
         std::fs::create_dir_all(dir).map_err(|e| {
             eprintln!("The data folder failed: {e}");
-            "BackSaw cannot create its data folder, make sure that the disk has space."
-                .to_string()
+            "BackSaw cannot create its data folder, make sure that the disk has space.".to_string()
         })?;
     }
     let conn = Connection::open(file).map_err(sql_err)?;
@@ -403,6 +408,7 @@ fn list(conn: &Connection, backlog_id: i64) -> Result<Vec<Entry>, String> {
                     ended: r.get(10)?,
                     earlier: runs_from_json(&r.get::<_, String>(11)?)?,
                     after: r.get(12)?,
+                    released: r.get(13)?,
                 },
             })
         })
@@ -414,7 +420,7 @@ fn update(conn: &Connection, id: i64, input: EntryInput) -> Result<Entry, String
     input.verify()?;
     let rows = conn
         .execute(
-            "UPDATE entries SET title = ?2, rating = ?3, status = ?4, score = ?5, duration = ?6, interest = ?7, review = ?8, added = ?9, started = ?10, ended = ?11, earlier = ?12, after = ?13 WHERE id = ?1",
+            "UPDATE entries SET title = ?2, rating = ?3, status = ?4, score = ?5, duration = ?6, interest = ?7, review = ?8, added = ?9, started = ?10, ended = ?11, earlier = ?12, after = ?13, released = ?14 WHERE id = ?1",
             params![
                 id,
                 input.title,
@@ -428,7 +434,8 @@ fn update(conn: &Connection, id: i64, input: EntryInput) -> Result<Entry, String
                 input.started,
                 input.ended,
                 runs_to_json(&input.earlier)?,
-                input.after
+                input.after,
+                input.released
             ],
         )
         .map_err(sql_err)?;
@@ -684,6 +691,7 @@ mod tests {
             ended: Some("2024".to_string()),
             earlier: vec![run()],
             after: None,
+            released: Some("2027-03".to_string()),
         }
     }
 
@@ -800,6 +808,7 @@ mod tests {
         assert_eq!(listed[0].id, added.id);
         assert_eq!(listed[0].input.title, "Hades");
         assert_eq!(listed[0].input.rating, Some(7));
+        assert_eq!(listed[0].input.released.as_deref(), Some("2027-03"));
         assert_eq!(listed[0].input.earlier[0].ended.as_deref(), Some("2019"));
         assert!(list(&c, books).unwrap().is_empty());
     }

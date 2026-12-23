@@ -17,7 +17,7 @@ import RatingBar from "#lib/components/rating-bar.svelte";
 import ReviewEditor from "#lib/components/review-editor.svelte";
 import Select from "#lib/components/select.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
-import { today } from "#lib/dates.ts";
+import { formatDate, futureRelease, today } from "#lib/dates.ts";
 import {
 	type DbEntry,
 	ENTRY_INTERESTS,
@@ -79,6 +79,7 @@ const hasRating = $derived(
 
 const order = $derived(new Order(entries));
 const waitsFor = $derived(order.waitsFor(entry));
+const release = $derived(futureRelease(entry, today()));
 
 let openRun = $state<number | null>(null);
 let root: HTMLElement;
@@ -270,11 +271,18 @@ function onkeydown(e: KeyboardEvent) {
 			autocomplete="off"
 			onchange={(e) => saveField(e, (input) => ({ title: input.value.trim() }))}
 		/>
-		{#if waitsFor}
-			<p class="-mt-3 text-muted">
-				Waits for
-				<button type="button" class="text-left wrap-anywhere underline hover:text-text" onclick={() => onOpen(waitsFor.id)}>{waitsFor.title}</button>
-			</p>
+		{#if waitsFor || release}
+			<div class="-mt-3 text-muted">
+				{#if waitsFor}
+					<p>
+						Waits for
+						<button type="button" class="text-left wrap-anywhere underline hover:text-text" onclick={() => onOpen(waitsFor.id)}>{waitsFor.title}</button>
+					</p>
+				{/if}
+				{#if release}
+					<p>Not released until {formatDate(release)}</p>
+				{/if}
+			</div>
 		{/if}
 		{#if hasRating}
 			<RatingBar value={entry.rating} onChange={(rating) => save({ rating })} />
@@ -387,9 +395,10 @@ function onkeydown(e: KeyboardEvent) {
 				{@render addedDate()}
 			</FoldSection>
 		{:else}
-			<FoldSection label="Order, added date, and earlier runs" storageKey="pendingFields">
+			<FoldSection label="Order, dates, and earlier runs" storageKey="pendingFields">
 				{@render after()}
 				{@render addedDate()}
+				<DateField label="Release date" value={entry.released} onChange={(released) => save({ released })} />
 				<div class="flex min-w-0 flex-col justify-end gap-2">
 					{@render next()}
 				</div>

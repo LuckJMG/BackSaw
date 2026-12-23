@@ -7,6 +7,7 @@ import InterestLabel from "#lib/components/interest-label.svelte";
 import Menu from "#lib/components/menu.svelte";
 import StatusIcon from "#lib/components/status-icon.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
+import { formatDate, futureRelease, today } from "#lib/dates.ts";
 import { type DbEntry, ENTRY_STATUSES, type EntryStatus } from "#lib/db.ts";
 import { refocus } from "#lib/focus.ts";
 import { duration } from "#lib/motion.ts";
@@ -41,18 +42,25 @@ const pending = $derived(
 		entries.filter((e) => e.status === "pending" && !order.waitsFor(e)),
 	),
 );
-const ranked = $derived(pending.filter(hasPriority));
+const now = today();
+const unreleased = $derived(
+	pending
+		.filter((e) => futureRelease(e, now))
+		.toSorted((a, b) => (a.released ?? "").localeCompare(b.released ?? "")),
+);
+const available = $derived(pending.filter((e) => !futureRelease(e, now)));
+const ranked = $derived(available.filter(hasPriority));
 // Without a position, because the app has nothing to rank them by.
-const incomplete = $derived(pending.filter((e) => !hasPriority(e)));
+const incomplete = $derived(available.filter((e) => !hasPriority(e)));
 const items = $derived([
 	...group("In progress", active),
 	...group("Up next", ranked),
 	...group("Missing score or duration", incomplete),
+	...group("Not released yet", unreleased),
 ]);
-const ids = $derived([...active, ...pending].map((entry) => entry.id));
-const digits = $derived(
-	scoreDigits([...active, ...pending].map((entry) => entry.score)),
-);
+const shown = $derived([...active, ...available, ...unreleased]);
+const ids = $derived(shown.map((entry) => entry.id));
+const digits = $derived(scoreDigits(shown.map((entry) => entry.score)));
 let focusedId = $state<number | null>(null);
 const stopId = $derived(tabStop(ids, selectedId, focusedId));
 // The row that changes its group passes over the others.
@@ -63,7 +71,7 @@ function group(title: string, list: DbEntry[]) {
 	const rows = list.map((entry, i) => ({
 		key: entry.id,
 		entry,
-		position: entry.status === "pending" && hasPriority(entry) ? i + 1 : null,
+		position: ranked.includes(entry) ? i + 1 : null,
 		last: i === list.length - 1,
 	}));
 	return [{ key: title, title }, ...rows];
@@ -143,6 +151,9 @@ function setStatus(id: number, status: EntryStatus) {
 					</Menu>
 				{/if}
 			</div>
+			{#if futureRelease(entry, now)}
+				<span class="whitespace-nowrap text-muted tabular-nums">{formatDate(entry.released ?? "")}</span>
+			{/if}
 			{@render scoreColumn(formatScore(entry.score, digits))}
 			<span class="min-w-20 text-right whitespace-nowrap text-muted tabular-nums">{formatDuration(entry.duration, unit)}</span>
 		</div>

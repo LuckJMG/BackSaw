@@ -13,6 +13,7 @@ const EMPTY = {
 	review: null as string | null,
 	ended: null as string | null,
 	after: null as number | null,
+	released: null as string | null,
 };
 
 // The drafts of the backlogs that are not open. They last until the app closes.
@@ -148,6 +149,7 @@ async function submit() {
 			form.rating = null;
 			form.review = null;
 			form.ended = null;
+			form.released = null;
 			hasOldDraft = false;
 			titleInput.focus();
 		} else open = false;
@@ -233,7 +235,7 @@ async function submit() {
 		{#if form.status !== "pending" || form.review !== null}
 			<ReviewEditor class="min-h-24" value={form.review ?? backlog.template ?? ""} onInput={(text) => (form.review = text)} />
 		{/if}
-		<FoldSection label="Order" storageKey="orderFields" bind:open={orderOpen}>
+		<FoldSection label="Order and release date" storageKey="orderFields" bind:open={orderOpen}>
 			<div class="col-span-full">
 				<EntryPicker
 					label="After"
@@ -242,6 +244,7 @@ async function submit() {
 					onChange={(after) => (form.after = after)}
 				/>
 			</div>
+			<DateField label="Release date" value={form.released} onChange={(released) => (form.released = released)} />
 		</FoldSection>
 		{#if error}
 			<p role="alert" class="text-danger">{error}</p>

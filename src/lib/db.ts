@@ -74,6 +74,8 @@ export type EntryInput = {
 	earlier: Run[];
 	// The id of the entry that the user wants to end before this one. See order.ts.
 	after: number | null;
+	// The date when it comes out. Without one, the user can start it now.
+	released: string | null;
 };
 
 export type DbEntry = EntryInput & { id: number };

@@ -46,7 +46,11 @@ let { backlog, onChanged, onDeleted, onLost }: Props = $props();
 const VIEWS = ["Up next", "History", "All"] as const;
 const ADDED_MS = 4000;
 // The fields whose name in the code is not the one that the user knows.
-const FIELD_NAMES: Record<string, string> = { earlier: "runs", after: "order" };
+const FIELD_NAMES: Record<string, string> = {
+	earlier: "runs",
+	after: "order",
+	released: "release date",
+};
 
 // After the view closes, the props can already hold the next backlog.
 const backlogId = untrack(() => backlog.id);

@@ -24,7 +24,8 @@
 							"ended": "2019",
 							"rating": 7
 						}
-					]
+					],
+					"after": null
 				},
 				{
 					"title": "Mighty No. 9",
@@ -36,7 +37,8 @@
 					"review": "Me arrepiento de cada minuto.",
 					"added": "2025-01-10",
 					"started": null,
-					"ended": "2016"
+					"ended": "2016",
+					"after": null
 				},
 				{
 					"title": "Anthem",
@@ -48,7 +50,8 @@
 					"review": "Volar es entretenido. Todo lo demás sobra.",
 					"added": "2025-01-10",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "No Man's Sky",
@@ -60,7 +63,8 @@
 					"review": "Mucho espacio y poco que hacer. Quizás le dé otra oportunidad.",
 					"added": "2025-01-10",
 					"started": "2021-06",
-					"ended": "2021-08"
+					"ended": "2021-08",
+					"after": null
 				},
 				{
 					"title": "Assassin's Creed Odyssey",
@@ -72,7 +76,8 @@
 					"review": "Bonito y eterno. A la mitad ya no me importaba la historia.",
 					"added": "2025-02-03",
 					"started": "2025-02-20",
-					"ended": "2025-05-11"
+					"ended": "2025-05-11",
+					"after": null
 				},
 				{
 					"title": "Journey",
@@ -84,7 +89,8 @@
 					"review": null,
 					"added": "2025-02-03",
 					"started": "2025-06-01",
-					"ended": "2025-06-01"
+					"ended": "2025-06-01",
+					"after": null
 				},
 				{
 					"title": "Hollow Knight",
@@ -110,7 +116,8 @@
 							"ended": "2024-04-20",
 							"rating": 5
 						}
-					]
+					],
+					"after": null
 				},
 				{
 					"title": "Portal 2",
@@ -130,7 +137,8 @@
 							"ended": "2011",
 							"rating": 6
 						}
-					]
+					],
+					"after": null
 				},
 				{
 					"title": "Outer Wilds",
@@ -142,7 +150,8 @@
 					"review": "El mejor final que he jugado. Partí sin saber nada y cada planeta me dejó una pregunta nueva.\n\nMe costó soltarlo: después de los créditos me quedé 10 minutos mirando la pantalla. Ojalá pudiera olvidarlo para jugarlo de nuevo.\n\nPara no arruinar nada, mira solo la [página del juego](https://www.mobiusdigitalgames.com/outer-wilds.html). Si ya lo terminaste: https://en.wikipedia.org/wiki/Outer_Wilds",
 					"added": "2025-08-15",
 					"started": "2026-03-02",
-					"ended": "2026-04-18"
+					"ended": "2026-04-18",
+					"after": null
 				},
 				{
 					"title": "Tetris",
@@ -154,7 +163,8 @@
 					"review": "Lo jugaba en el computador de mi abuelo.",
 					"added": "2026-12-20",
 					"started": null,
-					"ended": "2004"
+					"ended": "2004",
+					"after": null
 				},
 				{
 					"title": "Disco Elysium",
@@ -166,7 +176,8 @@
 					"review": "Voy en el tercer día. No sé quién soy, y el juego tampoco.",
 					"added": "2025-08-15",
 					"started": "2026-12-01",
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Baldur's Gate 3",
@@ -186,7 +197,8 @@
 							"ended": "2023-10",
 							"rating": 5
 						}
-					]
+					],
+					"after": null
 				},
 				{
 					"title": "Minecraft",
@@ -198,7 +210,8 @@
 					"review": null,
 					"added": "2026-12-20",
 					"started": "2026-12-20",
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Hades",
@@ -210,7 +223,8 @@
 					"review": null,
 					"added": "2026-01-28",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Hollow Knight: Silksong",
@@ -222,7 +236,8 @@
 					"review": null,
 					"added": "2026-02-01",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Clair Obscur: Expedition 33",
@@ -234,7 +249,8 @@
 					"review": null,
 					"added": "2026-12-21",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Ghost Trick",
@@ -246,7 +262,8 @@
 					"review": null,
 					"added": "2026-12-21",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Celeste",
@@ -258,7 +275,8 @@
 					"review": null,
 					"added": "2026-02-05",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "The Witcher 3: Wild Hunt",
@@ -270,7 +288,8 @@
 					"review": null,
 					"added": "2026-03-10",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Starfield",
@@ -282,7 +301,8 @@
 					"review": null,
 					"added": "2026-04-15",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Inside",
@@ -294,7 +314,8 @@
 					"review": null,
 					"added": "2026-05-20",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Return of the Obra Dinn",
@@ -306,7 +327,8 @@
 					"review": "Me lo recomendaron por parecerse a Outer Wilds.",
 					"added": "2026-06-25",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Elden Ring",
@@ -318,7 +340,8 @@
 					"review": null,
 					"added": "2026-07-02",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Persona 5 Royal",
@@ -330,7 +353,8 @@
 					"review": null,
 					"added": "2026-08-07",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Stardew Valley",
@@ -342,7 +366,8 @@
 					"review": null,
 					"added": "2026-09-12",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Tunic",
@@ -354,7 +379,8 @@
 					"review": null,
 					"added": "2026-10-17",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Dark Souls",
@@ -366,7 +392,8 @@
 					"review": null,
 					"added": "2026-11-22",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Papers, Please",
@@ -378,7 +405,8 @@
 					"review": null,
 					"added": "2026-01-27",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Red Dead Redemption 2",
@@ -390,7 +418,8 @@
 					"review": null,
 					"added": "2026-02-04",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "NieR: Automata",
@@ -402,7 +431,8 @@
 					"review": null,
 					"added": "2026-03-09",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Slay the Spire",
@@ -414,7 +444,8 @@
 					"review": null,
 					"added": "2026-04-14",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "大神 (Ōkami)",
@@ -426,7 +457,8 @@
 					"review": null,
 					"added": "2026-05-19",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "The Stanley Parable: Ultra Deluxe, con un título muy largo para ver cómo se corta en la lista cuando no cabe",
@@ -446,7 +478,36 @@
 							"ended": "2022-05",
 							"rating": 5
 						}
-					]
+					],
+					"after": null
+				},
+				{
+					"title": "The Legend of Zelda: Breath of the Wild",
+					"rating": null,
+					"status": "pending",
+					"score": 9.7,
+					"duration": 50,
+					"interest": "high",
+					"review": null,
+					"added": "2026-10-04",
+					"started": null,
+					"ended": null,
+					"earlier": [],
+					"after": null
+				},
+				{
+					"title": "The Legend of Zelda: Tears of the Kingdom",
+					"rating": null,
+					"status": "pending",
+					"score": 9.6,
+					"duration": 59,
+					"interest": "neutral",
+					"review": null,
+					"added": "2026-10-04",
+					"started": null,
+					"ended": null,
+					"earlier": [],
+					"after": 33
 				}
 			]
 		},
@@ -465,7 +526,8 @@
 					"review": "Lo dejé en el capítulo 6.",
 					"added": "2025-03-01",
 					"started": "2025-03-20",
-					"ended": "2025-04-02"
+					"ended": "2025-04-02",
+					"after": null
 				},
 				{
 					"title": "1984",
@@ -477,7 +539,8 @@
 					"review": "Más actual de lo que me gustaría.",
 					"added": "2025-03-01",
 					"started": "2025-05",
-					"ended": "2025-06"
+					"ended": "2025-06",
+					"after": null
 				},
 				{
 					"title": "El principito",
@@ -503,7 +566,8 @@
 							"ended": "2009",
 							"rating": 6
 						}
-					]
+					],
+					"after": null
 				},
 				{
 					"title": "Papelucho",
@@ -515,7 +579,8 @@
 					"review": "El primer libro que leí solo.",
 					"added": "2026-12-20",
 					"started": null,
-					"ended": "2008"
+					"ended": "2008",
+					"after": null
 				},
 				{
 					"title": "Rayuela",
@@ -527,7 +592,8 @@
 					"review": "Lo leo en el orden del tablero.",
 					"added": "2025-03-01",
 					"started": "2026-11-08",
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Dune",
@@ -539,7 +605,8 @@
 					"review": null,
 					"added": "2026-08-21",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Cien años de soledad",
@@ -551,7 +618,8 @@
 					"review": null,
 					"added": "2026-09-26",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Project Hail Mary",
@@ -563,7 +631,8 @@
 					"review": null,
 					"added": "2026-10-03",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "La invención de Morel",
@@ -575,7 +644,8 @@
 					"review": null,
 					"added": "2026-11-08",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Ulises",
@@ -587,7 +657,8 @@
 					"review": null,
 					"added": "2026-01-13",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Pedro Páramo",
@@ -599,7 +670,8 @@
 					"review": null,
 					"added": "2026-12-21",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Solaris",
@@ -611,7 +683,8 @@
 					"review": null,
 					"added": "2026-12-21",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				}
 			]
 		},
@@ -630,7 +703,8 @@
 					"review": "No.",
 					"added": "2025-04-12",
 					"started": "2025-04-12",
-					"ended": "2025-04-12"
+					"ended": "2025-04-12",
+					"after": null
 				},
 				{
 					"title": "El viaje de Chihiro",
@@ -662,7 +736,8 @@
 							"ended": "2025-07-12",
 							"rating": 7
 						}
-					]
+					],
+					"after": null
 				},
 				{
 					"title": "Interstellar",
@@ -674,7 +749,8 @@
 					"review": null,
 					"added": "2025-04-12",
 					"started": null,
-					"ended": "2014-11"
+					"ended": "2014-11",
+					"after": null
 				},
 				{
 					"title": "Joker: Folie à Deux",
@@ -686,7 +762,8 @@
 					"review": null,
 					"added": "2025-04-12",
 					"started": "2025-08-30",
-					"ended": "2025-08-30"
+					"ended": "2025-08-30",
+					"after": null
 				},
 				{
 					"title": "Whiplash",
@@ -698,7 +775,8 @@
 					"review": "Terminé con las manos transpiradas.",
 					"added": "2025-04-12",
 					"started": "2026-10-17",
-					"ended": "2026-10-17"
+					"ended": "2026-10-17",
+					"after": null
 				},
 				{
 					"title": "Stalker",
@@ -710,7 +788,8 @@
 					"review": null,
 					"added": "2026-01-26",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Perfect Blue",
@@ -722,7 +801,8 @@
 					"review": null,
 					"added": "2026-02-03",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Parasite",
@@ -734,7 +814,8 @@
 					"review": null,
 					"added": "2026-03-08",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "12 Angry Men",
@@ -746,7 +827,8 @@
 					"review": null,
 					"added": "2026-04-13",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Akira",
@@ -758,7 +840,8 @@
 					"review": null,
 					"added": "2026-12-21",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				}
 			]
 		},
@@ -785,7 +868,8 @@
 							"ended": "2018",
 							"rating": 7
 						}
-					]
+					],
+					"after": null
 				},
 				{
 					"title": "Severance",
@@ -797,7 +881,8 @@
 					"review": null,
 					"added": "2026-02-01",
 					"started": "2026-12-14",
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "Arcane",
@@ -809,7 +894,8 @@
 					"review": null,
 					"added": "2026-01-11",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
 				},
 				{
 					"title": "The Wire",
@@ -821,7 +907,50 @@
 					"review": null,
 					"added": "2026-02-16",
 					"started": null,
-					"ended": null
+					"ended": null,
+					"after": null
+				},
+				{
+					"title": "House T1",
+					"rating": null,
+					"status": "pending",
+					"score": 8.7,
+					"duration": 16,
+					"interest": "neutral",
+					"review": null,
+					"added": "2026-10-04",
+					"started": null,
+					"ended": null,
+					"earlier": [],
+					"after": null
+				},
+				{
+					"title": "House T2",
+					"rating": null,
+					"status": "pending",
+					"score": 8.7,
+					"duration": 17,
+					"interest": "neutral",
+					"review": null,
+					"added": "2026-10-04",
+					"started": null,
+					"ended": null,
+					"earlier": [],
+					"after": 4
+				},
+				{
+					"title": "House T3",
+					"rating": null,
+					"status": "pending",
+					"score": null,
+					"duration": null,
+					"interest": "neutral",
+					"review": null,
+					"added": "2026-10-04",
+					"started": null,
+					"ended": null,
+					"earlier": [],
+					"after": 5
 				}
 			]
 		},

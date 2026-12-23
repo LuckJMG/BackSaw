@@ -177,6 +177,8 @@ This view shows what to do now. Active entries come first, with their symbol and
 
 Each row shows the score, the duration, and the interest, because they decide the order. The titles of the columns of numbers go once, above the first group.
 
+An entry can go after a different one, such as the second season of a series. It does not appear here until that one is finished or completed, and `+2 more` after the title of the first one is the number of entries that wait behind it. A dropped entry keeps the next one out, because the user stopped there. When a new status brings an entry in or keeps it out, the message of the change says it.
+
 The order is fixed. The rows do not drag, because a drag would suggest that the user can change it. A row under the pointer shows a button before the score, which is "Start" in a pending entry and a menu of statuses in an active one. The row then moves to its new group.
 
 ### History
@@ -212,14 +214,23 @@ The panel first shows what helps at the current moment of the entry. The rest is
 
 | Entry | In sight | In the section |
 |---|---|---|
-| Pending | Status with a "Start" button, score, duration, interest, review | Added date, "Add earlier run" |
-| Active | Rating, status, score, duration, dates of the run, interest, review | Added date, "Add earlier run" |
-| Ended | Rating, status, dates of the run, "Start again", "Add earlier run", review | Score, duration, added date |
+| Pending | Status with a "Start" button, score, duration, interest, review | Entry before it, added date, "Add next", "Add earlier run" |
+| Active | Rating, status, score, duration, dates of the run, interest, review | Entry before it, added date, "Add next", "Add earlier run" |
+| Ended | Rating, status, dates of the run, "Add next", "Start again", "Add earlier run", review | Entry before it, score, duration, added date |
 
 - The label of the section names what it holds, because a word such as "More" hides it.
 - The earlier runs that exist are always in sight.
 - The app remembers if the section is open, apart for ended entries and for the others.
 - The section does not close while a field in it has a value that is not valid.
+
+### Order
+
+"After" is the entry that the user wants to end before this one. The user decides it for each pair, so a series can have parts in order and loose parts.
+
+- The field is a search with the rules of the search in All. Its list does not show the entries that would make a circle.
+- A pending entry that waits says "Waits for" and a link to the other entry below its title. It keeps its "Start" button, because the order is a suggestion.
+- "Add next" opens the dialog of a new entry that goes after this one, with the same score, duration, and interest, and with the next number in the title. If a next entry exists, a button with its title takes this place and opens it.
+- If the user deletes an entry, the one after it follows the one before it.
 
 ### Saving
 
@@ -258,6 +269,8 @@ A backlog can have a template for its reviews. The dialog shows it only when the
 A new entry uses a dialog, because it has only short values. Only the title is required, so that the user can write down an idea at once and look for the score and the duration later. After the dialog adds it, a message with its title appears for 4 seconds. With "Add several", the dialog stays open after each entry.
 
 The status decides which fields the dialog shows. The rating and the review appear if the entry is not pending, and the end date appears if it ended.
+
+A closed section holds the entry that goes before the new one, and the app remembers if it is open. "Add next" opens it. With "Add several", each entry then goes after the last one.
 
 If the user closes the dialog of an entry or of a backlog without saving, the dialog keeps the text as a draft until the app closes. Each backlog has its own drafts. A dialog that opens with a draft shows a "Discard draft" button, which brings back the first values.
 

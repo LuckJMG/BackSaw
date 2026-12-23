@@ -1,5 +1,6 @@
 use rusqlite::{params, Connection, ErrorCode};
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::fmt::Display;
 use std::path::Path;
 use std::sync::{Mutex, MutexGuard};
@@ -86,6 +87,9 @@ pub struct EntryInput {
     // The runs before the current one. An export from before this field has none.
     #[serde(default)]
     pub earlier: Vec<Run>,
+    // The entry that the user wants to end before this one. An export holds its position in the
+    // list of entries, from 0, because the ids change in an import.
+    pub after: Option<i64>,
 }
 
 impl EntryInput {
@@ -191,13 +195,14 @@ CREATE TABLE IF NOT EXISTS entries (
     started TEXT,
     ended TEXT,
     -- JSON, because the app always reads and writes the runs with their entry.
-    earlier TEXT NOT NULL DEFAULT '[]'
+    earlier TEXT NOT NULL DEFAULT '[]',
+    after INTEGER REFERENCES entries(id) ON DELETE SET NULL
 )";
 
 const SELECT_BACKLOGS: &str =
     "SELECT id, name, unit, icon, template FROM backlogs ORDER BY position, id";
-const SELECT_ENTRIES: &str = "SELECT id, title, rating, status, score, duration, interest, review, added, started, ended, earlier FROM entries WHERE backlog_id = ?1 ORDER BY id";
-const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, review, added, started, ended, earlier) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)";
+const SELECT_ENTRIES: &str = "SELECT id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after FROM entries WHERE backlog_id = ?1 ORDER BY id";
+const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)";
 
 fn unknown_option_err(field: &str, value: &str, options: &[&str]) -> String {
     format!(
@@ -228,12 +233,10 @@ fn sql_err(e: rusqlite::Error) -> String {
             "A different program uses your data, close it and try again.".to_string()
         }
         Some(ErrorCode::ReadOnly | ErrorCode::CannotOpen | ErrorCode::PermissionDenied) => {
-            "BackSaw needs permission to change its data file and the folder of that file."
-                .to_string()
+            "BackSaw needs permission to change its data file and the folder of that file.".to_string()
         }
         Some(ErrorCode::DatabaseCorrupt | ErrorCode::NotADatabase) => {
-            "Your data file is damaged, move it to a different folder and import your last export."
-                .to_string()
+            "Your data file is damaged, move it to a different folder and import your last export.".to_string()
         }
         _ => unexpected(e),
     }
@@ -276,7 +279,8 @@ fn insert(conn: &Connection, backlog_id: i64, input: EntryInput) -> Result<Entry
             input.added,
             input.started,
             input.ended,
-            runs_to_json(&input.earlier)?
+            runs_to_json(&input.earlier)?,
+            input.after
         ],
     )
     .map_err(sql_err)?;
@@ -304,7 +308,8 @@ fn open_file(file: &Path) -> Result<Connection, String> {
     if let Some(dir) = file.parent() {
         std::fs::create_dir_all(dir).map_err(|e| {
             eprintln!("The data folder failed: {e}");
-            "BackSaw cannot create its data folder, make sure that the disk has space.".to_string()
+            "BackSaw cannot create its data folder, make sure that the disk has space."
+                .to_string()
         })?;
     }
     let conn = Connection::open(file).map_err(sql_err)?;
@@ -397,6 +402,7 @@ fn list(conn: &Connection, backlog_id: i64) -> Result<Vec<Entry>, String> {
                     started: r.get(9)?,
                     ended: r.get(10)?,
                     earlier: runs_from_json(&r.get::<_, String>(11)?)?,
+                    after: r.get(12)?,
                 },
             })
         })
@@ -408,7 +414,7 @@ fn update(conn: &Connection, id: i64, input: EntryInput) -> Result<Entry, String
     input.verify()?;
     let rows = conn
         .execute(
-            "UPDATE entries SET title = ?2, rating = ?3, status = ?4, score = ?5, duration = ?6, interest = ?7, review = ?8, added = ?9, started = ?10, ended = ?11, earlier = ?12 WHERE id = ?1",
+            "UPDATE entries SET title = ?2, rating = ?3, status = ?4, score = ?5, duration = ?6, interest = ?7, review = ?8, added = ?9, started = ?10, ended = ?11, earlier = ?12, after = ?13 WHERE id = ?1",
             params![
                 id,
                 input.title,
@@ -421,7 +427,8 @@ fn update(conn: &Connection, id: i64, input: EntryInput) -> Result<Entry, String
                 input.added,
                 input.started,
                 input.ended,
-                runs_to_json(&input.earlier)?
+                runs_to_json(&input.earlier)?,
+                input.after
             ],
         )
         .map_err(sql_err)?;
@@ -442,10 +449,31 @@ fn update_many(conn: &mut Connection, entries: Vec<Entry>) -> Result<(), String>
 fn remove_entries(conn: &mut Connection, ids: &[i64]) -> Result<(), String> {
     let tx = conn.transaction().map_err(sql_err)?;
     for id in ids {
+        // The entry after a deleted one follows the one before it.
+        tx.execute(
+            "UPDATE entries SET after = (SELECT after FROM entries WHERE id = ?1) WHERE after = ?1",
+            params![id],
+        )
+        .map_err(sql_err)?;
         tx.execute("DELETE FROM entries WHERE id = ?1", params![id])
             .map_err(sql_err)?;
     }
     tx.commit().map_err(sql_err)
+}
+
+// Follows the entries before the one at `start`. `afters` holds positions of the same list.
+fn verify_order(afters: &[Option<i64>], start: usize) -> Result<(), String> {
+    let mut current = afters[start];
+    for _ in 0..afters.len() {
+        let Some(position) = current else {
+            return Ok(());
+        };
+        current = *usize::try_from(position)
+            .ok()
+            .and_then(|position| afters.get(position))
+            .ok_or("The entry that goes before it is not in the file.")?;
+    }
+    Err("It goes after itself.".to_string())
 }
 
 fn import(conn: &mut Connection, json: &str) -> Result<Vec<Backlog>, String> {
@@ -459,12 +487,28 @@ fn import(conn: &mut Connection, json: &str) -> Result<Vec<Backlog>, String> {
     let mut inserted = Vec::new();
     for FileBacklog { backlog, entries } in payload.backlogs {
         let backlog = insert_backlog(&tx, backlog)?;
-        for input in entries {
-            input.verify().map_err(|e| {
-                let (title, name) = (&input.title, &backlog.input.name);
-                format!("\"{title}\" in \"{name}\": {e}")
-            })?;
-            insert(&tx, backlog.id, input)?;
+        let afters: Vec<Option<i64>> = entries.iter().map(|e| e.after).collect();
+        let mut ids = Vec::new();
+        for (i, mut input) in entries.into_iter().enumerate() {
+            input
+                .verify()
+                .and_then(|()| verify_order(&afters, i))
+                .map_err(|e| {
+                    let (title, name) = (&input.title, &backlog.input.name);
+                    format!("\"{title}\" in \"{name}\": {e}")
+                })?;
+            // The entry before it can come later in the file, so it has no id yet.
+            input.after = None;
+            ids.push(insert(&tx, backlog.id, input)?.id);
+        }
+        for (id, after) in ids.iter().zip(&afters) {
+            if let Some(position) = after {
+                tx.execute(
+                    "UPDATE entries SET after = ?2 WHERE id = ?1",
+                    params![id, ids[*position as usize]],
+                )
+                .map_err(sql_err)?;
+            }
         }
         inserted.push(backlog);
     }
@@ -476,8 +520,14 @@ fn export(conn: &Connection) -> Result<String, String> {
     let backlogs = list_all_backlogs(conn)?
         .into_iter()
         .map(|b| {
+            let mut entries = list(conn, b.id)?;
+            let positions: HashMap<i64, i64> =
+                (0..).zip(&entries).map(|(i, e)| (e.id, i)).collect();
+            for entry in &mut entries {
+                entry.input.after = entry.input.after.and_then(|id| positions.get(&id).copied());
+            }
             Ok(FileBacklog {
-                entries: list(conn, b.id)?.into_iter().map(|e| e.input).collect(),
+                entries: entries.into_iter().map(|e| e.input).collect(),
                 backlog: b.input,
             })
         })
@@ -633,6 +683,7 @@ mod tests {
             started: Some("2024-03".to_string()),
             ended: Some("2024".to_string()),
             earlier: vec![run()],
+            after: None,
         }
     }
 
@@ -986,5 +1037,71 @@ mod tests {
         std::fs::write(&dir, "").unwrap();
         assert!(open_file(&file).err().unwrap().contains("folder"));
         std::fs::remove_file(&dir).unwrap();
+    }
+
+    // Three entries, each one after the previous one.
+    fn chain(c: &Connection) -> [i64; 3] {
+        let games = add_backlog_named(c, "Games");
+        let mut after = None;
+        [(); 3].map(|()| {
+            let id = insert(c, games, EntryInput { after, ..valid() })
+                .unwrap()
+                .id;
+            after = Some(id);
+            id
+        })
+    }
+
+    fn afters(c: &Connection) -> Vec<Option<i64>> {
+        let backlog = list_all_backlogs(c).unwrap()[0].id;
+        list(c, backlog)
+            .unwrap()
+            .iter()
+            .map(|e| e.input.after)
+            .collect()
+    }
+
+    #[test]
+    fn a_deleted_entry_leaves_the_others_in_order() {
+        let mut c = conn();
+        let [first, second, _] = chain(&c);
+        remove_entries(&mut c, &[second]).unwrap();
+        assert_eq!(afters(&c), [None, Some(first)]);
+        remove_entries(&mut c, &[first]).unwrap();
+        assert_eq!(afters(&c), [None]);
+
+        let mut c = conn();
+        let [first, second, _] = chain(&c);
+        remove_entries(&mut c, &[first, second]).unwrap();
+        assert_eq!(afters(&c), [None]);
+    }
+
+    #[test]
+    fn the_order_survives_an_export_and_an_import() {
+        let mut c = conn();
+        let [first, second, _] = chain(&c);
+        // The first one goes last, so that a position points forward in the file.
+        let third = second + 1;
+        c.execute_batch(&format!(
+            "UPDATE entries SET after = NULL WHERE id = {second}; UPDATE entries SET after = {third} WHERE id = {first};"
+        ))
+        .unwrap();
+        let json = export(&c).unwrap();
+        import(&mut c, &json).unwrap();
+        assert_eq!(export(&c).unwrap(), json);
+        let new = afters(&c);
+        assert!(new[0] > new[2] && new[1].is_none(), "{new:?}");
+    }
+
+    #[test]
+    fn an_import_rejects_an_impossible_order() {
+        assert!(verify_order(&[None, Some(0), Some(1)], 2).is_ok());
+        assert!(verify_order(&[Some(0)], 0).unwrap_err().contains("itself"));
+        assert!(verify_order(&[Some(1), Some(0)], 0).is_err());
+        for position in [-1, 5] {
+            assert!(verify_order(&[Some(position)], 0)
+                .unwrap_err()
+                .contains("not in the file"));
+        }
     }
 }

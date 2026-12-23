@@ -1,6 +1,7 @@
 import type { CloseRequestedEvent } from "@tauri-apps/api/window";
 import { datesAfter, today } from "./dates.ts";
 import { type DbEntry, type EntryInput, updateEntries } from "./db.ts";
+import { withoutEntries } from "./order.ts";
 import { writeQueue } from "./writes.ts";
 
 const UNDO_MS = 8000;
@@ -65,9 +66,12 @@ export class EntryStore {
 
 	// Takes away entries that the database does not have any more.
 	forget(ids: number[]) {
-		this.entries = (this.entries ?? []).filter((e) => !ids.includes(e.id));
+		const before = new Set(this.entries);
+		this.entries = withoutEntries(this.entries ?? [], ids);
 		this.undo = null;
 		this.#queue.forget(ids);
+		// A change that is not saved yet can still go after a deleted entry.
+		this.#queue.add(this.entries.filter((e) => !before.has(e)));
 		this.flush();
 	}
 

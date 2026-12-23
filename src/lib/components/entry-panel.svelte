@@ -9,6 +9,7 @@ import XIcon from "@lucide/svelte/icons/x";
 import { onDestroy, onMount, untrack } from "svelte";
 import DateField from "#lib/components/date-field.svelte";
 import EarlierRuns from "#lib/components/earlier-runs.svelte";
+import EntryPicker from "#lib/components/entry-picker.svelte";
 import FoldSection from "#lib/components/fold-section.svelte";
 import InterestLabel from "#lib/components/interest-label.svelte";
 import OptionGroup from "#lib/components/option-group.svelte";
@@ -26,6 +27,7 @@ import {
 	RATING_VALUES,
 } from "#lib/db.ts";
 import { refocus } from "#lib/focus.ts";
+import { Order } from "#lib/order.ts";
 import { cancelRun, startAgain } from "#lib/runs.ts";
 import { checkScore } from "#lib/score.ts";
 import { isComposing, isDialogOpen, shortcut } from "#lib/shortcuts.ts";
@@ -37,6 +39,8 @@ const MAX_UNSAVED_MS = 5000;
 
 type Props = {
 	entry: DbEntry;
+	// Every entry of the backlog.
+	entries: DbEntry[];
 	unit: string | null;
 	// The text that the review starts with.
 	template: string | null;
@@ -44,17 +48,22 @@ type Props = {
 	onSave: (id: number, change: Partial<EntryInput>) => void;
 	// Runs if the panel goes away while a field has a value that is not valid.
 	onInvalid: (id: number, fields: string[]) => void;
+	onOpen: (id: number) => void;
+	onAddNext: () => void;
 	onDelete: () => void;
 	onClose: () => void;
 };
 
 let {
 	entry,
+	entries,
 	unit,
 	template,
 	expanded = $bindable(false),
 	onSave,
 	onInvalid,
+	onOpen,
+	onAddNext,
 	onDelete,
 	onClose,
 }: Props = $props();
@@ -67,6 +76,9 @@ const save = (change: Partial<EntryInput>) => onSave(id, change);
 const hasRating = $derived(
 	entry.status !== "pending" || entry.earlier.length > 0,
 );
+
+const order = $derived(new Order(entries));
+const waitsFor = $derived(order.waitsFor(entry));
 
 let openRun = $state<number | null>(null);
 let root: HTMLElement;
@@ -177,6 +189,27 @@ function onkeydown(e: KeyboardEvent) {
 	<DateField label="Added" value={entry.added} onChange={(added) => save({ added })} />
 {/snippet}
 
+{#snippet after()}
+	<div class="col-span-full">
+		<EntryPicker
+			label="After"
+			value={entries.find((e) => e.id === entry.after) ?? null}
+			options={order.candidates(entry.id)}
+			onChange={(after) => save({ after })}
+		/>
+	</div>
+{/snippet}
+
+{#snippet next()}
+	{#each order.nextOf(entry.id) as { id, title } (id)}
+		<button type="button" class="btn btn-outline min-w-0 shrink px-2" title="Next: {title}" onclick={() => onOpen(id)}>
+			<span class="truncate">Next: {title}</span>
+		</button>
+	{:else}
+		<button type="button" class="btn btn-outline px-2" onclick={onAddNext}>Add next</button>
+	{/each}
+{/snippet}
+
 {#snippet addEarlierRun()}
 	<button
 		type="button"
@@ -237,6 +270,12 @@ function onkeydown(e: KeyboardEvent) {
 			autocomplete="off"
 			onchange={(e) => saveField(e, (input) => ({ title: input.value.trim() }))}
 		/>
+		{#if waitsFor}
+			<p class="-mt-3 text-muted">
+				Waits for
+				<button type="button" class="text-left wrap-anywhere underline hover:text-text" onclick={() => onOpen(waitsFor.id)}>{waitsFor.title}</button>
+			</p>
+		{/if}
 		{#if hasRating}
 			<RatingBar value={entry.rating} onChange={(rating) => save({ rating })} />
 		{/if}
@@ -254,8 +293,10 @@ function onkeydown(e: KeyboardEvent) {
 				</Select>
 			</div>
 			<!-- The next field starts a new row. -->
-			<div class="flex flex-col justify-end">
-				{#if entry.status === "pending"}
+			<div class="flex min-w-0 flex-col justify-end gap-2">
+				{#if isEnded(entry.status)}
+					{@render next()}
+				{:else if entry.status === "pending"}
 					<button
 						type="button"
 						class="btn btn-outline"
@@ -340,16 +381,19 @@ function onkeydown(e: KeyboardEvent) {
 		{/if}
 		<!-- What does not help at this moment of the entry waits here. -->
 		{#if isEnded(entry.status)}
-			<FoldSection label="Score, duration, and added date" storageKey="endedFields">
+			<FoldSection label="Order, score, duration, and added date" storageKey="endedFields">
+				{@render after()}
 				{@render scoreAndDuration()}
 				{@render addedDate()}
 			</FoldSection>
 		{:else}
-			<FoldSection label="Added date and earlier runs" storageKey="pendingFields">
+			<FoldSection label="Order, added date, and earlier runs" storageKey="pendingFields">
+				{@render after()}
 				{@render addedDate()}
-				<div class="flex flex-col justify-end">
-					{@render addEarlierRun()}
+				<div class="flex min-w-0 flex-col justify-end gap-2">
+					{@render next()}
 				</div>
+				{@render addEarlierRun()}
 			</FoldSection>
 		{/if}
 		<ReviewEditor

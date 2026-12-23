@@ -72,6 +72,8 @@ export type EntryInput = {
 	ended: string | null;
 	// The runs before the current one. The last one is the newest. The other fields hold the current run.
 	earlier: Run[];
+	// The id of the entry that the user wants to end before this one. See order.ts.
+	after: number | null;
 };
 
 export type DbEntry = EntryInput & { id: number };

@@ -12,6 +12,7 @@ const EMPTY = {
 	// Null until the user writes.
 	review: null as string | null,
 	ended: null as string | null,
+	after: null as number | null,
 };
 
 // The drafts of the backlogs that are not open. They last until the app closes.
@@ -22,6 +23,8 @@ const drafts = new Map<number, typeof EMPTY>();
 import { onDestroy, untrack } from "svelte";
 import Checkbox from "#lib/components/checkbox.svelte";
 import DateField from "#lib/components/date-field.svelte";
+import EntryPicker from "#lib/components/entry-picker.svelte";
+import FoldSection from "#lib/components/fold-section.svelte";
 import InterestLabel from "#lib/components/interest-label.svelte";
 import Modal from "#lib/components/modal.svelte";
 import OptionGroup from "#lib/components/option-group.svelte";
@@ -37,16 +40,28 @@ import {
 	ENTRY_STATUSES,
 	isEnded,
 } from "#lib/db.ts";
+import { nextTitle } from "#lib/order.ts";
 import { checkScore } from "#lib/score.ts";
 import { reviewToStore } from "#lib/text.ts";
 
 type Props = {
 	backlog: Backlog;
 	open: boolean;
+	entries: DbEntry[];
+	// The dialog opens for the entry that goes after this one.
+	before: DbEntry | null;
 	onAdded: (entry: DbEntry) => void;
+	onClosed: () => void;
 };
 
-let { backlog, open = $bindable(false), onAdded }: Props = $props();
+let {
+	backlog,
+	open = $bindable(false),
+	entries,
+	before,
+	onAdded,
+	onClosed,
+}: Props = $props();
 
 const id = $props.id();
 // After the dialog goes away, the props can already hold the next backlog.
@@ -54,6 +69,10 @@ const backlogId = untrack(() => backlog.id);
 let form = $state(drafts.get(backlogId) ?? { ...EMPTY });
 // The form without changes of the user. A form that differs from it is a draft.
 let start = { ...EMPTY };
+// A draft that waits while the user adds the next entry of a different one.
+let waitingDraft: typeof EMPTY | null = null;
+const isOrderOpen = () => localStorage.getItem("orderFields") === "open";
+let orderOpen = $state(isOrderOpen());
 let hasOldDraft = $state(false);
 let bulk = $state(false);
 let error = $state<string | null>(null);
@@ -63,13 +82,33 @@ let titleInput: HTMLInputElement;
 const isDraft = () => JSON.stringify(form) !== JSON.stringify(start);
 
 function reset() {
-	form = { ...EMPTY };
+	form = waitingDraft ?? { ...EMPTY };
 	start = { ...EMPTY };
+	hasOldDraft = waitingDraft !== null;
+	waitingDraft = null;
+	orderOpen = form.after !== null || isOrderOpen();
+}
+
+function startNext(entry: DbEntry) {
+	const { score, duration, interest } = entry;
+	if (isDraft()) {
+		// The user already began this one.
+		if (form.after === entry.id) {
+			hasOldDraft = true;
+			return;
+		}
+		waitingDraft = $state.snapshot(form);
+	}
+	const title = nextTitle(entry.title);
+	form = { ...EMPTY, title, score, duration, interest, after: entry.id };
+	start = $state.snapshot(form);
 	hasOldDraft = false;
+	orderOpen = true;
 }
 
 onDestroy(() => {
-	if (isDraft()) drafts.set(backlogId, $state.snapshot(form));
+	const draft = isDraft() ? $state.snapshot(form) : waitingDraft;
+	if (draft) drafts.set(backlogId, draft);
 	else drafts.delete(backlogId);
 });
 
@@ -77,7 +116,8 @@ $effect(() => {
 	if (!open) return;
 	error = null;
 	untrack(() => {
-		if (isDraft()) hasOldDraft = true;
+		if (before) startNext(before);
+		else if (isDraft()) hasOldDraft = true;
 		else reset();
 	});
 });
@@ -102,7 +142,9 @@ async function submit() {
 		});
 		onAdded(entry);
 		if (bulk) {
-			form.title = "";
+			// The entries of a series go one after the other.
+			form.title = form.after === null ? "" : nextTitle(entry.title);
+			if (form.after !== null) form.after = entry.id;
 			form.rating = null;
 			form.review = null;
 			form.ended = null;
@@ -119,7 +161,7 @@ async function submit() {
 }
 </script>
 
-<Modal bind:open wide aria-labelledby="{id}-heading">
+<Modal bind:open wide {onClosed} aria-labelledby="{id}-heading">
 	<h2 id="{id}-heading" class="text-lg leading-none font-semibold">New entry</h2>
 	<form
 		class="flex flex-col gap-4"
@@ -191,6 +233,16 @@ async function submit() {
 		{#if form.status !== "pending" || form.review !== null}
 			<ReviewEditor class="min-h-24" value={form.review ?? backlog.template ?? ""} onInput={(text) => (form.review = text)} />
 		{/if}
+		<FoldSection label="Order" storageKey="orderFields" bind:open={orderOpen}>
+			<div class="col-span-full">
+				<EntryPicker
+					label="After"
+					value={entries.find((e) => e.id === form.after) ?? null}
+					options={entries}
+					onChange={(after) => (form.after = after)}
+				/>
+			</div>
+		</FoldSection>
 		{#if error}
 			<p role="alert" class="text-danger">{error}</p>
 		{/if}

@@ -10,6 +10,7 @@ import StatusLabel from "#lib/components/status-label.svelte";
 import { type DbEntry, ENTRY_STATUSES, type EntryStatus } from "#lib/db.ts";
 import { refocus } from "#lib/focus.ts";
 import { duration } from "#lib/motion.ts";
+import { Order } from "#lib/order.ts";
 import { byPriority, hasPriority } from "#lib/priority.ts";
 import { formatDuration, formatScore, scoreDigits } from "#lib/score.ts";
 import {
@@ -34,8 +35,11 @@ let { entries, unit, selectedId, onSelect, onStatus }: Props = $props();
 const active = $derived(
 	byPriority(entries.filter((e) => e.status === "active")),
 );
+const order = $derived(new Order(entries));
 const pending = $derived(
-	byPriority(entries.filter((e) => e.status === "pending")),
+	byPriority(
+		entries.filter((e) => e.status === "pending" && !order.waitsFor(e)),
+	),
 );
 const ranked = $derived(pending.filter(hasPriority));
 // Without a position, because the app has nothing to rank them by.
@@ -91,7 +95,7 @@ function setStatus(id: number, status: EntryStatus) {
 {/snippet}
 
 {#snippet row(entry: DbEntry, position: number | null)}
-	<EntryRow {entry} selected={entry.id === selectedId} isTabStop={entry.id === stopId} {onSelect}>
+	<EntryRow {entry} waitingCount={order.countWaiting(entry.id)} selected={entry.id === selectedId} isTabStop={entry.id === stopId} {onSelect}>
 		{#snippet lead()}
 			<!-- Every row has the width of the widest position, and at least of the symbol. -->
 			<span
@@ -185,6 +189,10 @@ function setStatus(id: number, status: EntryStatus) {
 	</ul>
 {:else}
 	<p class="py-16 text-center text-muted">
-		Nothing is waiting. Add an entry to see what to start next.
+		{#if entries.some((e) => e.status === "pending")}
+			Each pending entry goes after one that you dropped. All shows them.
+		{:else}
+			Nothing is waiting. Add an entry to see what to start next.
+		{/if}
 	</p>
 {/if}

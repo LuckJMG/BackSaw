@@ -6,7 +6,7 @@ import {
 } from "./db";
 import { shownStatus } from "./runs";
 
-export type SortKey = Exclude<keyof DbEntry, "id" | "review" | "earlier">;
+export type SortKey = Exclude<keyof DbEntry, "id" | "review" | "earlier" | "after">;
 export type Sort = { key: SortKey; desc: boolean };
 
 const INTEREST_RANK: Record<EntryInterest, number> = {

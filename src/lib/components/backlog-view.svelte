@@ -27,6 +27,7 @@ import { errorText } from "#lib/errors.ts";
 import { NO_FILTERS } from "#lib/filters.ts";
 import { refocus, returnFocus } from "#lib/focus.ts";
 import { duration, finishTransitions, messageMotion } from "#lib/motion.ts";
+import { orderNews } from "#lib/order.ts";
 import { loadWidth } from "#lib/panels.ts";
 import { besideGone, shownIds, tabStopTitle, titleOf } from "#lib/selection.ts";
 import { MOD, shortcut } from "#lib/shortcuts.ts";
@@ -44,6 +45,8 @@ let { backlog, onChanged, onDeleted, onLost }: Props = $props();
 
 const VIEWS = ["Up next", "History", "All"] as const;
 const ADDED_MS = 4000;
+// The fields whose name in the code is not the one that the user knows.
+const FIELD_NAMES: Record<string, string> = { earlier: "runs", after: "order" };
 
 // After the view closes, the props can already hold the next backlog.
 const backlogId = untrack(() => backlog.id);
@@ -56,6 +59,8 @@ let expanded = $state(false);
 let panelWidth = $state(loadWidth("entry"));
 let dragging = $state(false);
 let addOpen = $state(false);
+// The entry that a new one goes after.
+let addAfter = $state.raw<DbEntry | null>(null);
 let all = $state<AllEntries>();
 let query = $state("");
 let filters = $state.raw(NO_FILTERS);
@@ -71,6 +76,13 @@ let added = $state<string | null>(null);
 let addedTimer: ReturnType<typeof setTimeout> | undefined;
 
 const selected = $derived(entries?.find((e) => e.id === selectedId) ?? null);
+
+// A new status can move the next entry in or out of Up next, which the user did not ask for.
+const news = $derived.by(() => {
+	if (store.undo?.field !== "status" || store.undo.previous.length > 1)
+		return null;
+	return orderNews(entries ?? [], store.undo.previous[0]);
+});
 
 // The space for the list changes at once, so that its columns fold from the start.
 // The list itself then moves to its new width at the pace of the panel.
@@ -135,6 +147,11 @@ function close(focusId = selectedId) {
 	focusRow(focusId);
 }
 
+function openAdd(before: DbEntry | null = null) {
+	addAfter = before;
+	addOpen = true;
+}
+
 // The row can be in a different view or on a different page.
 function focusRow(id: number | null) {
 	refocus(() => titleOf(id) ?? tabStopTitle() ?? addButton);
@@ -169,7 +186,7 @@ async function search() {
 
 function onkeydown(e: KeyboardEvent) {
 	const pressed = shortcut(e);
-	if (pressed === "Mod+n") addOpen = entries !== null;
+	if (pressed === "Mod+n" && entries) openAdd();
 	else if (pressed === "Mod+f") search();
 	else if (pressed === "Mod+1") show("Up next");
 	else if (pressed === "Mod+2") show("History");
@@ -230,7 +247,7 @@ function onkeydown(e: KeyboardEvent) {
 			aria-label="Add entry"
 			title="Add entry ({MOD}+N)"
 			disabled={!entries}
-			onclick={() => (addOpen = true)}
+			onclick={() => openAdd()}
 		>
 			<PlusIcon />
 			<!-- The negative margin takes away the gap while the text is folded. -->
@@ -292,10 +309,16 @@ function onkeydown(e: KeyboardEvent) {
 		{#key selected.id}
 			<EntryPanel
 				entry={selected}
+				entries={entries ?? []}
 				unit={backlog.unit}
 				template={backlog.template}
 				bind:expanded
 				onSave={(id, change) => store.save([id], change)}
+				onOpen={(id) => {
+					selectedId = id;
+					focusRow(id);
+				}}
+				onAddNext={() => openAdd(selected)}
 				onDelete={() => askToDelete([selected.id])}
 				onInvalid={warnInvalid}
 				onClose={() => close()}
@@ -324,8 +347,8 @@ function onkeydown(e: KeyboardEvent) {
 	{#if store.undo && !store.error && !store.invalid}
 		<p {@attach returnFocus} transition:fly={messageMotion()} class="flex items-center gap-2 rounded-md bg-text py-1 pr-1 pl-4 text-on-solid shadow-lg">
 			<span class="first-letter:uppercase">
-				{store.undo.field === "earlier" ? "runs" : store.undo.field}
-				saved{store.undo.previous.length > 1 ? ` for ${store.undo.previous.length} entries` : ""}
+				{FIELD_NAMES[store.undo.field] ?? store.undo.field}
+				saved{store.undo.previous.length > 1 ? ` for ${store.undo.previous.length} entries` : ""}{news ? `. ${news}` : ""}
 			</span>
 			<button type="button" class="btn hover:bg-on-solid/15" title="Undo ({MOD}+Z)" onclick={() => store.revert()}>
 				<UndoIcon />
@@ -354,6 +377,9 @@ function onkeydown(e: KeyboardEvent) {
 <EntryDialog
 	bind:open={addOpen}
 	{backlog}
+	entries={entries ?? []}
+	before={addAfter}
+	onClosed={() => focusRow(selectedId)}
 	onAdded={(entry) => {
 		store.entries = [...(entries ?? []), entry];
 		if (view !== "All") view = isEnded(entry.status) ? "History" : "Up next";

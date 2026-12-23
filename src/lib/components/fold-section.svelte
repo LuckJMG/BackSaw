@@ -9,14 +9,16 @@ type Props = {
 	label: string;
 	// Where the app remembers if the section is open.
 	storageKey: string;
+	// Opens it without a change to what the app remembers.
+	open?: boolean;
 	children: Snippet;
 };
 
-let { label, storageKey, children }: Props = $props();
+let { label, storageKey, open = $bindable(), children }: Props = $props();
 
 const id = $props.id();
 // svelte-ignore state_referenced_locally (the key of a section does not change)
-let open = $state(localStorage.getItem(storageKey) === "open");
+open ??= localStorage.getItem(storageKey) === "open";
 let content = $state<HTMLElement>();
 
 function toggle() {

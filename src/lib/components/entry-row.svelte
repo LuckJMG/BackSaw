@@ -8,6 +8,8 @@ import { firstSentence } from "#lib/text.ts";
 type Props = {
 	entry: DbEntry;
 	runCount?: number;
+	// How many entries wait until this one ends.
+	waitingCount?: number;
 	selected: boolean;
 	// Tab reaches only one row of a list.
 	isTabStop: boolean;
@@ -20,6 +22,7 @@ type Props = {
 let {
 	entry,
 	runCount = 0,
+	waitingCount = 0,
 	selected,
 	isTabStop,
 	onSelect,
@@ -54,6 +57,9 @@ const extract = $derived(review && firstSentence(review));
 		>
 			<span class="truncate">{entry.title}</span>
 			<RunCount count={runCount} />
+			{#if waitingCount > 0}
+				<span class="shrink-0 font-normal text-muted tabular-nums">+{waitingCount} more</span>
+			{/if}
 		</button>
 		{#if isEnded(entry.status) && review}
 			<p class="truncate text-xs text-muted">{extract}</p>

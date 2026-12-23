@@ -157,3 +157,11 @@
 
 - Decision (user, 2026-12-23): the user never reads technical text. An error is clear and short, for a person who is not technical, and gives a solution if there is one. This replaces the earlier rule that showed the text of the system for an unknown cause.
 - Decision (user, 2026-12-23): an error fits in one sentence.
+
+## Series and seasons
+
+- Problem (user, 2026-12-23): a second season could have more priority than the first one. The user drops long series halfway, so separate seasons are easier to handle.
+- Decision (user, 2026-12-23): each part is its own entry, and an entry can go after a different one. The user connects two entries only if it would bother them that the app suggests the second one first.
+- Rejected: parts inside an entry, because they need a second set of status, dates, and rating. An average score of the chain, because the row could not explain its position. Named groups, because they add work and do not decide what to start. If the user needs more than the search, tags are better than groups.
+- Decision (user, 2026-12-23): entries that are not released are the next feature, with a release date and their own group at the end of Up next.
+- Agent choices: a dropped entry keeps the next one out of Up next, and "Start" works on an entry that waits.

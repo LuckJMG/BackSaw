@@ -78,6 +78,13 @@ const hasRating = $derived(
 	entry.status !== "pending" || entry.earlier.length > 0,
 );
 
+// The editor must not go away while the user clears the text.
+let typed = $state(false);
+// A pending entry has nothing to review yet, but a written review stays in sight.
+const showsReview = $derived(
+	entry.status !== "pending" || typed || !!entry.review?.trim(),
+);
+
 const order = $derived(new Order(entries));
 const waitsFor = $derived(order.waitsFor(entry));
 const release = $derived(futureRelease(entry, today()));
@@ -121,6 +128,7 @@ let typing: ReturnType<typeof setTimeout> | undefined;
 let unsaved: string | null = null;
 let unsavedSince = 0;
 function typeReview(text: string) {
+	typed = true;
 	if (unsaved === null) unsavedSince = Date.now();
 	unsaved = text;
 	clearTimeout(typing);
@@ -409,12 +417,14 @@ function onkeydown(e: KeyboardEvent) {
 				{@render addEarlierRun()}
 			</FoldSection>
 		{/if}
-		<ReviewEditor
-			class={expanded ? "min-h-96 p-4 text-base/relaxed" : "min-h-48"}
-			value={entry.review ?? template ?? ""}
-			onInput={typeReview}
-			onBlur={saveReview}
-		/>
+		{#if showsReview}
+			<ReviewEditor
+				class={expanded ? "min-h-96 p-4 text-base/relaxed" : "min-h-48"}
+				value={entry.review ?? template ?? ""}
+				onInput={typeReview}
+				onBlur={saveReview}
+			/>
+		{/if}
 		<button
 			type="button"
 			class="btn btn-ghost -ml-3 self-start text-danger hover:text-danger"

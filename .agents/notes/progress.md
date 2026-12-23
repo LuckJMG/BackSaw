@@ -175,4 +175,5 @@
 - It is apart from the interest, because the user can want something that they do not have.
 - Rejected: an own group in Up next (it hides what is worth getting), price, store, and platform.
 - Decision (user, 2026-12-23): the form has the checkbox "I have it", on by default, with no text that explains it. It replaces the checkbox "To get". Reason: it reads as what the user would say. The rows still say "To get".
+- Decision (user, 2026-12-23): a pending entry hides the review, unless it has a written one. This replaces the decision to show the template there. An active or a dropped entry shows it.
 - Agent choice: any status other than pending clears the mark.

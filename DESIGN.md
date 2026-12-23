@@ -214,7 +214,7 @@ The panel first shows what helps at the current moment of the entry. The rest is
 
 | Entry | In sight | In the section |
 |---|---|---|
-| Pending | Status with a "Start" button, score, duration, interest, "I have it", review | Entry before it, added and release dates, "Add next", "Add earlier run" |
+| Pending | Status with a "Start" button, score, duration, interest, "I have it", review if it has one | Entry before it, added and release dates, "Add next", "Add earlier run" |
 | Active | Rating, status, score, duration, dates of the run, interest, review | Entry before it, added and release dates, "Add next", "Add earlier run" |
 | Ended | Rating, status, dates of the run, "Add next", "Start again", "Add earlier run", review | Entry before it, score, duration, added date |
 
@@ -270,7 +270,7 @@ A review is Markdown, and the user edits the formatted text directly. The marks,
 - Images and tables stay as the user wrote them.
 - A link has an underline. A click edits its text, and Ctrl and a click open the page in the browser, or Cmd on macOS. While the user holds the key, the pointer over a link is a hand. With the keyboard, Ctrl+Enter opens the link at the cursor.
 
-A backlog can have a template for its reviews. The dialog shows it only when the user edits the backlog, because a new one has no reviews yet. Each review shows the template until the user changes the text. A pending entry shows it too, because a text that appears later is a surprise. The entry stores nothing before that change, so a new template also reaches the reviews that are still empty.
+A backlog can have a template for its reviews. The dialog shows it only when the user edits the backlog, because a new one has no reviews yet. Each review shows the template until the user changes the text. A pending entry hides the review, because the user has nothing to say about it yet. If it already has a written review, such as before a replay, the review stays in sight. The entry stores nothing before that change, so a new template also reaches the reviews that are still empty.
 
 ## New entry and drafts
 

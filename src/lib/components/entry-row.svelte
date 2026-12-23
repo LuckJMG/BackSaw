@@ -61,7 +61,7 @@ const extract = $derived(review && firstSentence(review));
 				<span class="shrink-0 font-normal text-muted tabular-nums">+{waitingCount} more</span>
 			{/if}
 			{#if entry.missing && entry.status === "pending"}
-				<span class="shrink-0 font-normal text-muted">To get</span>
+				<span class="hidden shrink-0 font-normal text-muted @xl:inline">Don't have it</span>
 			{/if}
 		</button>
 		{#if isEnded(entry.status) && review}

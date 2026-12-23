@@ -76,7 +76,7 @@ export type EntryInput = {
 	after: number | null;
 	// The date when it comes out. Without one, the user can start it now.
 	released: string | null;
-	// The user does not have it yet. The interface says "To get".
+	// The user does not have it yet. The rows of Up next say "Don't have it".
 	missing: boolean;
 };
 

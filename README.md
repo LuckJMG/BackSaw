@@ -24,7 +24,7 @@ You create a backlog for each kind of thing and choose how to measure its durati
 
 $$\text{priority} = \frac{\text{score}}{\text{duration}} \times \text{interest}$$
 
-The interest is 1.2 if it is high, 1 if it is neutral, and 0.8 if it is low. This is why a great game of 4 hours goes before a great game of 100, which can wait for your next vacation. If you do not have an entry yet, clear "I have it": its priority is also multiplied by 0.8, and the list says "To get".
+The interest is 1.2 if it is high, 1 if it is neutral, and 0.8 if it is low. This is why a great game of 4 hours goes before a great game of 100, which can wait for your next vacation. If you do not have an entry yet, clear "I have it": its priority is also multiplied by 0.8, and Up next says "Don't have it".
 
 Each backlog has three views:
 

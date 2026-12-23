@@ -175,7 +175,7 @@ Tabs next to the name of the backlog switch between its views. The ranking and t
 
 This view shows what to do now. Active entries come first, with their symbol and no position. Pending entries follow in order of priority, with their position before the title. The pending entries that cannot have a position go last, in the group "Not ranked yet", because the app must not invent a priority. Each row says what is missing, such as "No duration", or the release date. The ones that the user can complete now go first, and the releases follow by date. When the date comes, the entry moves to its place with no message.
 
-Each row shows the score, the duration, and the interest, because they decide the order. An entry that the user does not have yet says "To get" after its title, in `muted`, because it ranks lower. It stays in the list, so that the user sees what is worth getting. All shows the same mark, except in a narrow window, where it would hide the title. The titles of the columns of numbers go once, above the first group.
+Each row shows the score, the duration, and the interest, because they decide the order. An entry that the user does not have yet says "Don't have it" after its title, in `muted`, because it ranks lower. The mark goes away together with the score when the list is narrow, because it would hide the title. It stays in the list, so that the user sees what is worth getting. All does not show this mark, because its order does not depend on it and its titles have little space. The titles of the columns of numbers go once, above the first group.
 
 An entry can go after a different one, such as the second season of a series. It does not appear here until that one is finished or completed, and `+2 more` after the title of the first one is the number of entries that wait behind it. A dropped entry keeps the next one out, because the user stopped there. When a new status brings an entry in or keeps it out, the message of the change says it.
 
@@ -225,7 +225,7 @@ The panel first shows what helps at the current moment of the entry. The rest is
 
 ### I have it
 
-"I have it" is a checkbox for a pending entry. It is on by default, so the user clears it only for the exceptions, and the rows of those entries say "To get". The label is what the user would say, so it needs no explanation next to it. Any other status turns it on again, because the user has what they started, and Undo brings the old value back.
+"I have it" is a checkbox for a pending entry. It is on by default, so the user clears it only for the exceptions, and the rows of those entries say "Don't have it" in Up next. The label is what the user would say, so it needs no explanation next to it. Any other status turns it on again, because the user has what they started, and Undo brings the old value back.
 
 The name does not mention a purchase, because an entry can also come from a library, a friend, or a subscription.
 

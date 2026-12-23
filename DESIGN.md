@@ -238,7 +238,9 @@ A backlog can have a template for its reviews. Each review shows the template un
 
 ## New entry and drafts
 
-A new entry uses a dialog, because it has only short values. After the dialog adds it, a message with its title appears for 4 seconds. With "Add several", the dialog stays open after each entry. It then also shows the review, and the rating if the entry is not pending.
+A new entry uses a dialog, because it has only short values. After the dialog adds it, a message with its title appears for 4 seconds. With "Add several", the dialog stays open after each entry.
+
+The status decides which fields the dialog shows. The rating and the review appear if the entry is not pending, and the end date appears if it ended.
 
 If the user closes the dialog of an entry or of a backlog without saving, the dialog keeps the text as a draft until the app closes. Each backlog has its own drafts. A dialog that opens with a draft shows a "Discard draft" button, which brings back the first values.
 

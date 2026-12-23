@@ -36,7 +36,6 @@ import {
 	ENTRY_STATUSES,
 	isEnded,
 } from "#lib/db.ts";
-import { refocus } from "#lib/focus.ts";
 import { checkScore } from "#lib/score.ts";
 import { reviewToStore } from "#lib/text.ts";
 
@@ -181,21 +180,14 @@ async function submit() {
 				<DateField label="Ended" value={form.ended} onChange={(ended) => (form.ended = ended)} />
 			{/if}
 		</div>
-		<!-- A value that the entry gets stays in sight. -->
-		{#if form.status !== "pending" && (bulk || form.rating !== null)}
+		{#if form.status !== "pending"}
 			<div>
 				<p class="font-medium" aria-hidden="true">Rating</p>
-				<RatingBar
-					value={form.rating}
-					onChange={(rating) => {
-						form.rating = rating;
-						// Without a rating, the bar can go away.
-						refocus(() => titleInput);
-					}}
-				/>
+				<RatingBar value={form.rating} onChange={(rating) => (form.rating = rating)} />
 			</div>
 		{/if}
-		{#if bulk || form.review !== null}
+		<!-- A review that the user wrote stays in sight, because the entry gets it. -->
+		{#if form.status !== "pending" || form.review !== null}
 			<ReviewEditor class="min-h-24" value={form.review ?? backlog.template ?? ""} onInput={(text) => (form.review = text)} />
 		{/if}
 		{#if error}

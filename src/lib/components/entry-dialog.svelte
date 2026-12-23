@@ -192,11 +192,6 @@ async function submit() {
 				<StatusLabel {status} />
 			{/snippet}
 		</OptionGroup>
-		<OptionGroup label="Interest" bind:value={form.interest} options={ENTRY_INTERESTS}>
-			{#snippet render(interest)}
-				<InterestLabel {interest} />
-			{/snippet}
-		</OptionGroup>
 		<div class="grid grid-cols-2 gap-4">
 			<label class="flex flex-col gap-2 font-medium">
 				Score
@@ -228,6 +223,11 @@ async function submit() {
 				<DateField label="Ended" value={form.ended} onChange={(ended) => (form.ended = ended)} />
 			{/if}
 		</div>
+		<OptionGroup label="Interest" bind:value={form.interest} options={ENTRY_INTERESTS}>
+			{#snippet render(interest)}
+				<InterestLabel {interest} />
+			{/snippet}
+		</OptionGroup>
 		{#if form.status === "pending"}
 			<HaveItField bind:missing={form.missing} />
 		{:else}

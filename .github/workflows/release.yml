@@ -1,0 +1,70 @@
+name: Release
+
+# A tag such as v1.0.0 builds the packages and leaves a draft for a person to publish.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
+  build:
+    needs: check
+    strategy:
+      matrix:
+        include:
+          # The packages need the libraries of this system or newer ones.
+          - os: ubuntu-22.04
+            bundles: appimage,deb,rpm
+          # MSI does not accept a version such as 1.0.0-rc.1.
+          - os: windows-latest
+            bundles: nsis
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Make sure that the tag has the version of the app
+        shell: bash
+        run: test "$GITHUB_REF_NAME" = "v$(bun -p 'require("./package.json").version')"
+      - name: Install the system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils
+      - run: bun install --frozen-lockfile
+      - run: bun tauri build --bundles ${{ matrix.bundles }} -- --locked
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.os }}
+          if-no-files-found: error
+          path: |
+            src-tauri/target/release/bundle/*/*.AppImage
+            src-tauri/target/release/bundle/*/*.deb
+            src-tauri/target/release/bundle/*/*.rpm
+            src-tauri/target/release/bundle/*/*.exe
+
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: packages
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          find packages -type f -exec mv -t . {} +
+          sha256sum *.AppImage *.deb *.rpm *.exe > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+            ${{ contains(github.ref_name, '-') && '--prerelease' || '' }} \
+            --title "BackSaw ${GITHUB_REF_NAME#v}" \
+            --notes "The changes are in the [changelog](https://github.com/$GH_REPO/blob/$GITHUB_REF_NAME/CHANGELOG.md)." \
+            *.AppImage *.deb *.rpm *.exe SHA256SUMS

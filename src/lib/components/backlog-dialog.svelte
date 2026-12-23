@@ -21,6 +21,7 @@ import Modal from "#lib/components/modal.svelte";
 import OptionGroup from "#lib/components/option-group.svelte";
 import ReviewEditor from "#lib/components/review-editor.svelte";
 import { addBacklog, type Backlog, updateBacklog } from "#lib/db.ts";
+import { errorText } from "#lib/errors.ts";
 
 type Props = {
 	open: boolean;
@@ -97,7 +98,7 @@ async function submit() {
 		start = $state.snapshot(form);
 		onSubmitted(saved);
 	} catch (e) {
-		error = String(e);
+		error = errorText(e);
 	} finally {
 		submitting = false;
 	}

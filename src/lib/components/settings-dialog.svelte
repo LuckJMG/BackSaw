@@ -10,6 +10,7 @@ import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
 import Modal from "#lib/components/modal.svelte";
 import OptionGroup from "#lib/components/option-group.svelte";
 import { type Backlog, exportBacklogs, importBacklogs } from "#lib/db.ts";
+import { errorText } from "#lib/errors.ts";
 import { refocus } from "#lib/focus.ts";
 import { loadMotion, MOTIONS, saveMotion } from "#lib/motion.ts";
 import { applyTheme, loadTheme, THEMES } from "#lib/theme.ts";
@@ -38,6 +39,11 @@ $effect(() => {
 	if (open) exported = null;
 });
 
+function noFileWindow(e: unknown): never {
+	console.error(e);
+	throw "The window to choose a file did not open. Try again. If it does not work, close BackSaw and open it again.";
+}
+
 async function exportJson() {
 	error = null;
 	exported = null;
@@ -46,12 +52,12 @@ async function exportJson() {
 		const path = await save({
 			defaultPath: "backsaw.json",
 			filters: [{ name: "JSON", extensions: ["json"] }],
-		});
+		}).catch(noFileWindow);
 		if (!path) return;
 		await exportBacklogs(path);
 		exported = path.split(/[\\/]/).at(-1) ?? path;
 	} catch (e) {
-		error = `The export was not saved. ${e}`;
+		error = `The export was not saved. ${errorText(e)}`;
 	} finally {
 		busy = false;
 		// The button was disabled during the export.
@@ -65,12 +71,12 @@ async function pickImportFile() {
 	try {
 		const picked = await openFileDialog({
 			filters: [{ name: "JSON", extensions: ["json"] }],
-		});
+		}).catch(noFileWindow);
 		if (!picked) return;
 		pendingImportPath = picked;
 		importConfirmOpen = true;
 	} catch (e) {
-		error = `The file dialog did not open. ${e}`;
+		error = errorText(e);
 	}
 }
 
@@ -78,14 +84,15 @@ async function runImport() {
 	if (!pendingImportPath) return;
 	busy = true;
 	try {
-		const text = await readTextFile(pendingImportPath).catch(() => {
+		const text = await readTextFile(pendingImportPath).catch((e) => {
+			console.error(e);
 			throw "BackSaw cannot read the file. Make sure that it exists and that you can open it, or choose a different file.";
 		});
 		const result = await importBacklogs(text);
 		onReplaced?.(result);
 		open = false;
 	} catch (e) {
-		error = `Nothing was imported, and your backlogs did not change. ${e}`;
+		error = `Nothing was imported, and your backlogs did not change. ${errorText(e)}`;
 	} finally {
 		busy = false;
 	}

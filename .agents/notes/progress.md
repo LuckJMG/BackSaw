@@ -152,3 +152,7 @@
   - A pending entry has a "Start" button in the panel. Up next shows the score.
   - The review template appears only when the user edits a backlog, and the app remembers if the filters are open.
 - Rejected: an "advanced mode" in Settings and features that unlock with use, because they hide things without a visible reason. A second level inside the filters, because they are already one step away.
+
+## Errors
+
+- Decision (user, 2026-12-23): the user never reads technical text. An error is clear and short, for a person who is not technical, and gives a solution if there is one. This replaces the earlier rule that showed the text of the system for an unknown cause.

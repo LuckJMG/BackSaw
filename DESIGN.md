@@ -281,7 +281,9 @@ A shortcut is only for an action that the user does often. The tooltip of a butt
 
 ## Errors
 
-An error says what happened and, if the user can solve it, how. It uses short sentences and no codes. It shows the text of the system only if the app does not know the cause.
+An error says what happened and, if the user can solve it, how. The reader is not a technical person, so it uses short sentences and common words, with no codes.
+
+The app never shows the text of the system or of a dependency, because it helps only a developer. That text goes to the terminal or to the console. If the app does not know the cause, the message says that something unexpected happened, and to try again or to open the app again.
 
 In a dialog or a form, the error goes next to the action, in `danger`. Anywhere else, it is a message at the bottom that stays until the user closes it. Some errors need more than a message:
 

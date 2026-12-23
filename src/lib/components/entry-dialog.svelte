@@ -1,5 +1,6 @@
 <script module lang="ts">
 import type { EntryInterest, EntryRating, EntryStatus } from "#lib/db.ts";
+import { errorText } from "#lib/errors.ts";
 
 const EMPTY = {
 	title: "",
@@ -111,7 +112,7 @@ async function submit() {
 		// The next opening resets the form, because the dialog is still visible now.
 		start = $state.snapshot(form);
 	} catch (e) {
-		error = String(e);
+		error = errorText(e);
 	} finally {
 		submitting = false;
 	}

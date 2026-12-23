@@ -23,6 +23,7 @@ import {
 	listEntries,
 } from "#lib/db.ts";
 import { EntryStore } from "#lib/entry-store.svelte.ts";
+import { errorText } from "#lib/errors.ts";
 import { NO_FILTERS } from "#lib/filters.ts";
 import { refocus, returnFocus } from "#lib/focus.ts";
 import { duration, finishTransitions, messageMotion } from "#lib/motion.ts";
@@ -104,7 +105,7 @@ async function load() {
 		store.entries = await listEntries(backlogId);
 		loadError = null;
 	} catch (e) {
-		loadError = String(e);
+		loadError = errorText(e);
 	}
 }
 
@@ -379,7 +380,7 @@ function onkeydown(e: KeyboardEvent) {
 		try {
 			await deleteEntries(ids);
 		} catch (e) {
-			store.error = { text: `Nothing was deleted. ${e}`, canRetry: false };
+			store.error = { text: `Nothing was deleted. ${errorText(e)}`, canRetry: false };
 			return;
 		}
 		const beside = besideGone(shownIds(), ids);

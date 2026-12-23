@@ -16,6 +16,7 @@ import {
 	listBacklogs,
 	reorderBacklogs,
 } from "#lib/db.ts";
+import { errorText } from "#lib/errors.ts";
 import { loadWidth } from "#lib/panels.ts";
 import { shortcut } from "#lib/shortcuts.ts";
 
@@ -41,7 +42,7 @@ async function load() {
 		backlogs = await listBacklogs();
 		loadError = null;
 	} catch (e) {
-		loadError = String(e);
+		loadError = errorText(e);
 	}
 }
 
@@ -57,7 +58,7 @@ async function saveOrder() {
 	try {
 		await reorderBacklogs((backlogs ?? []).map((b) => b.id));
 	} catch (e) {
-		error = `The order was not saved. ${e}`;
+		error = `The order was not saved. ${errorText(e)}`;
 		// The list must show the order that the database has.
 		backlogs = await listBacklogs();
 	}

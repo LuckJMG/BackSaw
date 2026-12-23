@@ -1,3 +1,5 @@
+import { errorText } from "./errors.ts";
+
 // Keeps the changes that are not saved yet, so that a failed write does not lose them.
 export function writeQueue<T extends { id: number }>(
 	send: (items: T[]) => Promise<void>,
@@ -10,7 +12,7 @@ export function writeQueue<T extends { id: number }>(
 		try {
 			await send(items);
 		} catch (e) {
-			return String(e);
+			return errorText(e);
 		}
 		for (const item of items) {
 			// A newer version can arrive during the write.

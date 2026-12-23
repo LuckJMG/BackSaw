@@ -1,5 +1,6 @@
 use rusqlite::{params, Connection, ErrorCode};
 use serde::{Deserialize, Serialize};
+use std::fmt::Display;
 use std::path::Path;
 use std::sync::{Mutex, MutexGuard};
 use std::time::Duration;
@@ -12,7 +13,7 @@ pub struct Db(Mutex<Connection>);
 
 impl Db {
     fn lock(&self) -> Result<MutexGuard<'_, Connection>, String> {
-        self.0.lock().map_err(|e| e.to_string())
+        self.0.lock().map_err(unexpected)
     }
 }
 
@@ -207,25 +208,39 @@ fn unknown_option_err(field: &str, value: &str, options: &[&str]) -> String {
     )
 }
 
+// The user never reads the text of a dependency. The terminal keeps it for the developers.
+// The same text is in `errors.ts`.
+fn unexpected(e: impl Display) -> String {
+    eprintln!("Unexpected error: {e}");
+    "Something unexpected happened. Try again. If it does not work, close BackSaw and open it again."
+        .to_string()
+}
+
 // The user reads this text, so it says what happened and what to do.
 fn sql_err(e: rusqlite::Error) -> String {
+    if let rusqlite::Error::SqliteFailure(f, _) = &e {
+        // The current tables accept every empty value that the app sends.
+        if f.extended_code.get() == rusqlite::ffi::SQLITE_CONSTRAINT_NOTNULL {
+            return "Your data is from an older version of BackSaw, which needs a value in every field. Fill in the empty fields and try again.".to_string();
+        }
+    }
     match e.sqlite_error_code() {
         Some(ErrorCode::DiskFull) => "The disk is full. Free some space and try again.".to_string(),
         Some(ErrorCode::DatabaseBusy | ErrorCode::DatabaseLocked) => {
             "A different program uses the data file. Close it and try again.".to_string()
         }
         Some(ErrorCode::ReadOnly | ErrorCode::CannotOpen | ErrorCode::PermissionDenied) => {
-            "BackSaw has no permission to use the data file. Change the permissions of the file and its folder, and try again.".to_string()
+            "BackSaw cannot open or change its data file. Make sure that you can change that file and its folder, and try again.".to_string()
         }
         Some(ErrorCode::DatabaseCorrupt | ErrorCode::NotADatabase) => {
             "The data file is damaged. Move it to a different folder and try again. BackSaw then starts empty, and you can import your last export.".to_string()
         }
-        _ => format!("The data file gave this error: {e}."),
+        _ => unexpected(e),
     }
 }
 
 fn runs_to_json(runs: &[Run]) -> Result<String, String> {
-    serde_json::to_string(runs).map_err(|e| e.to_string())
+    serde_json::to_string(runs).map_err(unexpected)
 }
 
 fn runs_from_json(json: &str) -> rusqlite::Result<Vec<Run>> {
@@ -288,7 +303,10 @@ fn init(conn: &Connection) -> Result<(), String> {
 fn open_file(file: &Path) -> Result<Connection, String> {
     if let Some(dir) = file.parent() {
         std::fs::create_dir_all(dir)
-            .map_err(|e| format!("BackSaw cannot make the folder for its data: {e}."))?;
+            .map_err(|e| {
+                eprintln!("The data folder failed: {e}");
+                "BackSaw cannot create the folder for its data. Make sure that the disk has space and that you can change files there, and try again.".to_string()
+            })?;
     }
     let conn = Connection::open(file).map_err(sql_err)?;
     conn.busy_timeout(BUSY_TIMEOUT).map_err(sql_err)?;
@@ -433,11 +451,8 @@ fn remove_entries(conn: &mut Connection, ids: &[i64]) -> Result<(), String> {
 
 fn import(conn: &mut Connection, json: &str) -> Result<Vec<Backlog>, String> {
     let payload: FileEnvelope = serde_json::from_str(json).map_err(|e| {
-        if e.is_data() {
-            format!("The file does not have the format of a BackSaw export: {e}.")
-        } else {
-            "The file is damaged or is not a BackSaw export. Choose a different file.".to_string()
-        }
+        eprintln!("The import failed: {e}");
+        "BackSaw cannot read this file. It is damaged, from a different version, or not a BackSaw export. Choose a different file.".to_string()
     })?;
     let tx = conn.transaction().map_err(sql_err)?;
     // The cascade deletes the entries.
@@ -468,7 +483,7 @@ fn export(conn: &Connection) -> Result<String, String> {
             })
         })
         .collect::<Result<Vec<_>, String>>()?;
-    serde_json::to_string_pretty(&FileEnvelope { backlogs }).map_err(|e| e.to_string())
+    serde_json::to_string_pretty(&FileEnvelope { backlogs }).map_err(unexpected)
 }
 
 // A write empties the file first, so a failed one must not touch the previous copy.
@@ -485,13 +500,25 @@ fn write_export(file: &Path, json: &str) -> Result<(), String> {
         })
 }
 
+// The error of a command. The frontend shows its text, and hides an error of Tauri itself.
+#[derive(Serialize)]
+pub struct UserError {
+    text: String,
+}
+
+impl From<String> for UserError {
+    fn from(text: String) -> Self {
+        Self { text }
+    }
+}
+
 // It opens the file here and not at the start of the app, so that the window can show an error.
 #[tauri::command]
-pub fn init_db(app: AppHandle) -> Result<(), String> {
+pub fn init_db(app: AppHandle) -> Result<(), UserError> {
     if app.try_state::<Db>().is_some() {
         return Ok(());
     }
-    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let dir = app.path().app_data_dir().map_err(unexpected)?;
     let file = dir.join("backsaw.db");
     let conn = open_file(&file).map_err(|e| format!("{e}\n\nData file: {}", file.display()))?;
     app.manage(Db(Mutex::new(conn)));
@@ -499,59 +526,67 @@ pub fn init_db(app: AppHandle) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub fn list_backlogs(db: State<'_, Db>) -> Result<Vec<Backlog>, String> {
-    list_all_backlogs(&*db.lock()?)
+pub fn list_backlogs(db: State<'_, Db>) -> Result<Vec<Backlog>, UserError> {
+    Ok(list_all_backlogs(&*db.lock()?)?)
 }
 
 #[tauri::command]
-pub fn add_backlog(db: State<'_, Db>, input: BacklogInput) -> Result<Backlog, String> {
-    insert_backlog(&*db.lock()?, input)
+pub fn add_backlog(db: State<'_, Db>, input: BacklogInput) -> Result<Backlog, UserError> {
+    Ok(insert_backlog(&*db.lock()?, input)?)
 }
 
 #[tauri::command]
-pub fn update_backlog(db: State<'_, Db>, id: i64, input: BacklogInput) -> Result<Backlog, String> {
-    change_backlog(&*db.lock()?, id, input)
+pub fn update_backlog(
+    db: State<'_, Db>,
+    id: i64,
+    input: BacklogInput,
+) -> Result<Backlog, UserError> {
+    Ok(change_backlog(&*db.lock()?, id, input)?)
 }
 
 #[tauri::command]
-pub fn reorder_backlogs(db: State<'_, Db>, ids: Vec<i64>) -> Result<(), String> {
-    order_backlogs(&mut *db.lock()?, &ids)
+pub fn reorder_backlogs(db: State<'_, Db>, ids: Vec<i64>) -> Result<(), UserError> {
+    Ok(order_backlogs(&mut *db.lock()?, &ids)?)
 }
 
 #[tauri::command]
-pub fn delete_backlog(db: State<'_, Db>, id: i64) -> Result<(), String> {
-    remove_backlog(&*db.lock()?, id)
+pub fn delete_backlog(db: State<'_, Db>, id: i64) -> Result<(), UserError> {
+    Ok(remove_backlog(&*db.lock()?, id)?)
 }
 
 #[tauri::command]
-pub fn list_entries(db: State<'_, Db>, backlog_id: i64) -> Result<Vec<Entry>, String> {
-    list(&*db.lock()?, backlog_id)
+pub fn list_entries(db: State<'_, Db>, backlog_id: i64) -> Result<Vec<Entry>, UserError> {
+    Ok(list(&*db.lock()?, backlog_id)?)
 }
 
 #[tauri::command]
-pub fn add_entry(db: State<'_, Db>, backlog_id: i64, input: EntryInput) -> Result<Entry, String> {
-    insert(&*db.lock()?, backlog_id, input)
+pub fn add_entry(
+    db: State<'_, Db>,
+    backlog_id: i64,
+    input: EntryInput,
+) -> Result<Entry, UserError> {
+    Ok(insert(&*db.lock()?, backlog_id, input)?)
 }
 
 #[tauri::command]
-pub fn update_entries(db: State<'_, Db>, entries: Vec<Entry>) -> Result<(), String> {
-    update_many(&mut *db.lock()?, entries)
+pub fn update_entries(db: State<'_, Db>, entries: Vec<Entry>) -> Result<(), UserError> {
+    Ok(update_many(&mut *db.lock()?, entries)?)
 }
 
 #[tauri::command]
-pub fn delete_entries(db: State<'_, Db>, ids: Vec<i64>) -> Result<(), String> {
-    remove_entries(&mut *db.lock()?, &ids)
+pub fn delete_entries(db: State<'_, Db>, ids: Vec<i64>) -> Result<(), UserError> {
+    Ok(remove_entries(&mut *db.lock()?, &ids)?)
 }
 
 #[tauri::command]
-pub fn import_backlogs(db: State<'_, Db>, json: String) -> Result<Vec<Backlog>, String> {
-    import(&mut *db.lock()?, &json)
+pub fn import_backlogs(db: State<'_, Db>, json: String) -> Result<Vec<Backlog>, UserError> {
+    Ok(import(&mut *db.lock()?, &json)?)
 }
 
 #[tauri::command]
-pub fn export_backlogs(db: State<'_, Db>, path: String) -> Result<(), String> {
+pub fn export_backlogs(db: State<'_, Db>, path: String) -> Result<(), UserError> {
     let json = export(&*db.lock()?)?;
-    write_export(Path::new(&path), &json)
+    Ok(write_export(Path::new(&path), &json)?)
 }
 
 #[cfg(test)]
@@ -859,7 +894,10 @@ mod tests {
             "The entry \"Hades\" of \"Games\" has an error. The score must be more than 0."
         );
         let missing = import(&mut c, r#"{"games":[]}"#).err().unwrap();
-        assert!(missing.contains("missing field `backlogs`"), "{missing}");
+        assert!(
+            missing.starts_with("BackSaw cannot read this file."),
+            "{missing}"
+        );
     }
 
     #[test]
@@ -907,6 +945,17 @@ mod tests {
         let entries = list(&c, backlogs[0].id).unwrap();
         assert!(entries[0].input.score.is_none());
         assert!(entries[0].input.duration.is_none());
+    }
+
+    #[test]
+    fn a_table_of_an_older_version_explains_the_empty_value() {
+        let c = Connection::open_in_memory().unwrap();
+        c.execute_batch("CREATE TABLE t (score REAL NOT NULL)")
+            .unwrap();
+        let e = c.execute("INSERT INTO t VALUES (NULL)", []).unwrap_err();
+        assert!(sql_err(e).contains("older version"));
+        let e = c.execute("INSERT INTO missing VALUES (1)", []).unwrap_err();
+        assert!(sql_err(e).starts_with("Something unexpected"));
     }
 
     #[test]

@@ -36,7 +36,9 @@ async function openLink(address: string) {
 	try {
 		await openUrl(address);
 	} catch (e) {
-		linkError = `The link did not open. ${e}`;
+		console.error(e);
+		linkError =
+			"The link did not open. Make sure that the address is correct and that this computer has a web browser.";
 	}
 }
 

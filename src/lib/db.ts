@@ -1,4 +1,17 @@
 import { invoke } from "@tauri-apps/api/core";
+import { commandError } from "./errors.ts";
+
+// Every error that it throws is a text for the user.
+async function call<T>(
+	command: string,
+	args?: Record<string, unknown>,
+): Promise<T> {
+	try {
+		return await invoke<T>(command, args);
+	} catch (e) {
+		throw commandError(e);
+	}
+}
 
 // The order is also the rank: the last one is the best result.
 export const ENTRY_STATUSES = [
@@ -64,7 +77,7 @@ export type EntryInput = {
 export type DbEntry = EntryInput & { id: number };
 
 export async function initDb() {
-	await invoke("init_db");
+	await call("init_db");
 }
 
 export type BacklogInput = {
@@ -79,52 +92,52 @@ export type BacklogInput = {
 export type Backlog = BacklogInput & { id: number };
 
 export async function listBacklogs(): Promise<Backlog[]> {
-	return invoke<Backlog[]>("list_backlogs");
+	return call<Backlog[]>("list_backlogs");
 }
 
 export async function addBacklog(input: BacklogInput): Promise<Backlog> {
-	return invoke<Backlog>("add_backlog", { input });
+	return call<Backlog>("add_backlog", { input });
 }
 
 export async function updateBacklog(
 	id: number,
 	input: BacklogInput,
 ): Promise<Backlog> {
-	return invoke<Backlog>("update_backlog", { id, input });
+	return call<Backlog>("update_backlog", { id, input });
 }
 
 export async function reorderBacklogs(ids: number[]): Promise<void> {
-	await invoke("reorder_backlogs", { ids });
+	await call("reorder_backlogs", { ids });
 }
 
 export async function deleteBacklog(id: number): Promise<void> {
-	await invoke("delete_backlog", { id });
+	await call("delete_backlog", { id });
 }
 
 export async function listEntries(backlogId: number): Promise<DbEntry[]> {
-	return invoke<DbEntry[]>("list_entries", { backlogId });
+	return call<DbEntry[]>("list_entries", { backlogId });
 }
 
 export async function addEntry(
 	backlogId: number,
 	input: EntryInput,
 ): Promise<DbEntry> {
-	return invoke<DbEntry>("add_entry", { backlogId, input });
+	return call<DbEntry>("add_entry", { backlogId, input });
 }
 
 // All of them change, or none.
 export async function updateEntries(entries: DbEntry[]): Promise<void> {
-	await invoke("update_entries", { entries });
+	await call("update_entries", { entries });
 }
 
 export async function deleteEntries(ids: number[]): Promise<void> {
-	await invoke("delete_entries", { ids });
+	await call("delete_entries", { ids });
 }
 
 export async function importBacklogs(json: string): Promise<Backlog[]> {
-	return invoke<Backlog[]>("import_backlogs", { json });
+	return call<Backlog[]>("import_backlogs", { json });
 }
 
 export async function exportBacklogs(path: string): Promise<void> {
-	await invoke("export_backlogs", { path });
+	await call("export_backlogs", { path });
 }

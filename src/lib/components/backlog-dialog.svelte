@@ -149,17 +149,20 @@ async function submit() {
 				<span class="sr-only">{option || "First letter"}</span>
 			{/snippet}
 		</OptionGroup>
-		<div class="flex flex-col gap-2 text-sm">
-			<ReviewEditor
-				label="Review template"
-				class="max-h-64 min-h-24 overflow-y-auto"
-				value={form.template}
-				onInput={(text) => (form.template = text)}
-			/>
-			<p class="text-xs text-muted">
-				A review starts with this text. The reviews that you already wrote do not change.
-			</p>
-		</div>
+		<!-- A new backlog has no reviews yet, so the template waits for the edit. -->
+		{#if backlog}
+			<div class="flex flex-col gap-2 text-sm">
+				<ReviewEditor
+					label="Review template"
+					class="max-h-64 min-h-24 overflow-y-auto"
+					value={form.template}
+					onInput={(text) => (form.template = text)}
+				/>
+				<p class="text-xs text-muted">
+					A review starts with this text. The reviews that you already wrote do not change.
+				</p>
+			</div>
+		{/if}
 		<div class="flex justify-end gap-2">
 			{#if onDelete}
 				<button type="button" class="btn btn-ghost mr-auto -ml-3 text-danger" onclick={onDelete}>

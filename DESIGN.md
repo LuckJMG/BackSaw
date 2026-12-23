@@ -259,6 +259,16 @@ One optional text says who or what recommended the entry: a name, a link, or bot
 - "Add next" opens the dialog of a new entry that goes after this one, with the same score, duration, and interest, and with the next number in the title. If a next entry exists, a button with its title takes this place and opens it.
 - If the user deletes an entry, the one after it follows the one before it.
 
+### Search site
+
+A backlog can have one site where the user looks up the score and the duration. The app opens a search of the title there in the browser, and the user copies the values, because the app does not connect to the internet.
+
+- The button is at the end of the title, in the panel and in the dialog of a new entry. Its tooltip names the site, as in "Search on howlongtobeat.com". Without a site, there is no button. Without a title, it is disabled.
+- The dialog of the backlog has a list of common sites, each with its media in `muted`. They all show a score and a duration.
+- A site of the list also fills the duration unit, with a short form that is the same for one and for many, such as `h`, `min`, `ep`, `ch`, and `p`. It never replaces a unit that the user wrote. The site goes before the unit for this reason.
+- With "Other…", the user searches for "backsaw" on a site and pastes the address of the results. The title then takes the place of that word, so the user does not have to learn a syntax.
+- A backlog has one site, because scores of different scales in one backlog would change its order.
+
 ### Saving
 
 Each edit saves on its own, and a message with an Undo button appears for 8 seconds. A review saves after a pause of 0.8 seconds, and at least every 5 seconds while the user types. If the user closes the window, the app saves the last changes first.

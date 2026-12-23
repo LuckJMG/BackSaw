@@ -38,6 +38,8 @@ pub struct BacklogInput {
     pub unit: Option<String>,
     pub icon: Option<String>,
     pub template: Option<String>,
+    // The address of a search page, with the word "backsaw" where the title goes.
+    pub site: Option<String>,
 }
 
 impl BacklogInput {
@@ -187,6 +189,7 @@ CREATE TABLE IF NOT EXISTS backlogs (
     icon TEXT,
     -- The text that a review starts with.
     template TEXT,
+    site TEXT,
     position INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS entries (
@@ -213,7 +216,7 @@ CREATE TABLE IF NOT EXISTS entries (
 )";
 
 const SELECT_BACKLOGS: &str =
-    "SELECT id, name, unit, icon, template FROM backlogs ORDER BY position, id";
+    "SELECT id, name, unit, icon, template, site FROM backlogs ORDER BY position, id";
 const SELECT_ENTRIES: &str = "SELECT id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released, missing, recommender, rank FROM entries WHERE backlog_id = ?1 ORDER BY id";
 const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released, missing, recommender, rank) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)";
 
@@ -350,6 +353,7 @@ fn list_all_backlogs(conn: &Connection) -> Result<Vec<Backlog>, String> {
                     unit: r.get(2)?,
                     icon: r.get(3)?,
                     template: r.get(4)?,
+                    site: r.get(5)?,
                 },
             })
         })
@@ -360,8 +364,8 @@ fn list_all_backlogs(conn: &Connection) -> Result<Vec<Backlog>, String> {
 fn insert_backlog(conn: &Connection, input: BacklogInput) -> Result<Backlog, String> {
     input.verify()?;
     conn.execute(
-        "INSERT INTO backlogs (name, unit, icon, template, position) VALUES (?1, ?2, ?3, ?4, (SELECT COALESCE(MAX(position), 0) + 1 FROM backlogs))",
-        params![input.name, input.unit, input.icon, input.template],
+        "INSERT INTO backlogs (name, unit, icon, template, site, position) VALUES (?1, ?2, ?3, ?4, ?5, (SELECT COALESCE(MAX(position), 0) + 1 FROM backlogs))",
+        params![input.name, input.unit, input.icon, input.template, input.site],
     )
     .map_err(|e| name_err(e, &input.name))?;
     Ok(Backlog {
@@ -374,8 +378,8 @@ fn change_backlog(conn: &Connection, id: i64, input: BacklogInput) -> Result<Bac
     input.verify()?;
     let rows = conn
         .execute(
-            "UPDATE backlogs SET name = ?2, unit = ?3, icon = ?4, template = ?5 WHERE id = ?1",
-            params![id, input.name, input.unit, input.icon, input.template],
+            "UPDATE backlogs SET name = ?2, unit = ?3, icon = ?4, template = ?5, site = ?6 WHERE id = ?1",
+            params![id, input.name, input.unit, input.icon, input.template, input.site],
         )
         .map_err(|e| name_err(e, &input.name))?;
     if rows == 0 {
@@ -680,6 +684,7 @@ mod tests {
             unit: Some("hours".to_string()),
             icon: Some("puzzle".to_string()),
             template: Some("## Story".to_string()),
+            site: Some("https://example.com/?q=backsaw".to_string()),
         }
     }
 

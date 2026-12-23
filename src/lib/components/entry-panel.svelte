@@ -18,6 +18,7 @@ import RatingBar from "#lib/components/rating-bar.svelte";
 import ReviewEditor from "#lib/components/review-editor.svelte";
 import Select from "#lib/components/select.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
+import TitleSearch from "#lib/components/title-search.svelte";
 import { formatDate, futureRelease, today } from "#lib/dates.ts";
 import {
 	type DbEntry,
@@ -48,6 +49,8 @@ type Props = {
 	unit: string | null;
 	// The text that the review starts with.
 	template: string | null;
+	// The site that searches the title.
+	site: string | null;
 	expanded: boolean;
 	onSave: (id: number, change: Partial<EntryInput>) => void;
 	// Runs if the panel goes away while a field has a value that is not valid.
@@ -64,6 +67,7 @@ let {
 	entries,
 	unit,
 	template,
+	site,
 	expanded = $bindable(false),
 	onSave,
 	onInvalid,
@@ -298,16 +302,20 @@ function onkeydown(e: KeyboardEvent) {
 	</div>
 
 	<div class={["flex flex-col gap-4", expanded && "mx-auto max-w-2xl"]}>
-		<input
-			class="-mx-2 rounded-md border border-transparent bg-transparent px-2 py-1 text-2xl font-semibold hover:border-border focus:bg-surface"
-			aria-label="Title"
-			name="title"
-			value={entry.title}
-			required
-			pattern=".*\S.*"
-			autocomplete="off"
-			onchange={(e) => saveField(e, (input) => ({ title: input.value.trim() }))}
-		/>
+		<div class="-mx-2">
+			<TitleSearch {site} title={entry.title}>
+				<input
+					class="w-full rounded-md border border-transparent bg-transparent px-2 py-1 text-2xl font-semibold hover:border-border focus:bg-surface"
+					aria-label="Title"
+					name="title"
+					value={entry.title}
+					required
+					pattern=".*\S.*"
+					autocomplete="off"
+					onchange={(e) => saveField(e, (input) => ({ title: input.value.trim() }))}
+				/>
+			</TitleSearch>
+		</div>
 		{#if waitsFor || release || recommender}
 			<div class="-mt-3 text-muted">
 				{#if waitsFor}

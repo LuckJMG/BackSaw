@@ -97,6 +97,8 @@ export type BacklogInput = {
 	icon: string | null;
 	// Markdown that the review of an entry starts with.
 	template: string | null;
+	// The address of a search page, with "backsaw" where the title goes. See search-site.ts.
+	site: string | null;
 };
 
 export type Backlog = BacklogInput & { id: number };

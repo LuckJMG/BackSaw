@@ -332,6 +332,7 @@ function onkeydown(e: KeyboardEvent) {
 				entries={entries ?? []}
 				unit={backlog.unit}
 				template={backlog.template}
+				site={backlog.site}
 				bind:expanded
 				onSave={(id, change) => store.save([id], change)}
 				onOpen={(id) => {

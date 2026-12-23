@@ -42,6 +42,7 @@ Build one feature at a time, and add only the structure that the feature needs. 
 - `after`: the entry that the user wants to end before this one, such as the first season of a series. It is a personal order, not the official one. The pending entry waits, and is not in Up next, until the other one is finished or completed. In an export, it is a position in the list of entries, from 0.
 - `rank`: the place of the entry in the personal ranking of its backlog, from the best to the worst. It is apart from the rating and can contradict it, and it does not feed the priority. Only the order of the numbers counts, because they can have gaps. An entry that did not end keeps its place, but the view hides it.
 - `template`: the Markdown that the reviews of a backlog start with. A `review` of null follows the template, and an empty `review` means that the user removed it.
+- `site`: the address of a search page of the backlog, with the word "backsaw" where the title goes. A button next to the title opens it in the browser. The app itself does not connect. The presets are in `src/lib/search-site.ts`, and a backlog stores only the address, so a changed preset does not reach the backlogs that use it.
 - `priority`: only an order among the pending or the active entries of one backlog. Nothing stores it.
 
 ## Rules

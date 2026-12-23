@@ -4,6 +4,7 @@
 			"name": "Games",
 			"unit": "h",
 			"icon": "gamepad-2",
+			"site": "https://howlongtobeat.com/?q=backsaw",
 			"template": "## Historia\n\n## Jugabilidad\n\n## Qué me dejó",
 			"entries": [
 				{
@@ -566,6 +567,7 @@
 			"name": "Books",
 			"unit": "pages",
 			"icon": "book-open",
+			"site": "https://www.goodreads.com/search?q=backsaw",
 			"entries": [
 				{
 					"title": "Ready Player Two",
@@ -772,6 +774,7 @@
 			"name": "Movies",
 			"unit": "min",
 			"icon": "clapperboard",
+			"site": "https://letterboxd.com/search/films/backsaw/",
 			"entries": [
 				{
 					"title": "Cats",
@@ -944,6 +947,7 @@
 			"name": "Series",
 			"unit": null,
 			"icon": "tv",
+			"site": "https://www.imdb.com/find/?q=backsaw&s=tt&ttype=tv",
 			"entries": [
 				{
 					"title": "Breaking Bad",
@@ -1149,6 +1153,7 @@
 			"name": "Music",
 			"unit": "min",
 			"icon": "music",
+			"site": "https://rateyourmusic.com/search?searchterm=backsaw",
 			"entries": []
 		},
 		{

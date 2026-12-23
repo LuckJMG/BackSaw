@@ -201,8 +201,17 @@
 
 ## Duration units
 - Decision (user, 2026-12-23): no list of common units. Reason: the user writes the unit once for each backlog, so a list saves almost nothing. This replaces the plan of 2026-12-22.
+- Later decision (user, 2026-12-23): a preset of the search site fills the unit. See "Search site".
 
 ## External sources
 - Decision (user, 2026-12-23): the app does not get the score, the duration, or the cover art from external services. The user writes them. This replaces the earlier plan.
 - Reason: the user wants no accounts, no keys, and no server, and no set of services gives everything with those limits.
 - Findings (2026-12-23): MangaBaka (manga, manhwa, light novels) and Open Library (books) need no key. TMDB and IGDB need one, and Twitch does not allow an app to expose the secret of IGDB. Cinemeta and the search of Steam work without a key, but no terms allow the use by other apps. No source without a key gives the duration of games. AniList prohibits its use in competing trackers.
+
+## Search site
+- Decision (user, 2026-12-23): a button at the title opens a search of it in the browser, on the site of the backlog. The user copies the score and the duration by hand.
+- Decisions (user, 2026-12-23): one site for each backlog, with no search engine between. A list of presets with their short units, because the setup of a site is hard.
+- Rejected: two sites for one backlog, and DuckDuckGo. The user found them too complicated.
+- Rejected presets: music, web novels, board games, podcasts, and courses. The user can use "Other…".
+- Findings (2026-12-23): Letterboxd shows an average of 5 and the minutes. IMDb shows a movie as "2h 49m", so it is only for series. Letterboxd answers with an error to a slash or a backslash in a title, so the app sends a space.
+- Agent choices: the backlog keeps the address and not the name of the preset, and no shortcut opens the search.

@@ -35,6 +35,7 @@ import OptionGroup from "#lib/components/option-group.svelte";
 import RatingBar from "#lib/components/rating-bar.svelte";
 import ReviewEditor from "#lib/components/review-editor.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
+import TitleSearch from "#lib/components/title-search.svelte";
 import { today } from "#lib/dates.ts";
 import {
 	addEntry,
@@ -178,18 +179,21 @@ async function submit() {
 			submit();
 		}}
 	>
-		<label class="flex flex-col gap-2 font-medium">
-			Title
-			<input
-				bind:this={titleInput}
-				class="field font-normal"
-				name="title"
-				bind:value={form.title}
-				required
-				pattern=".*\S.*"
-				autocomplete="off"
-			/>
-		</label>
+		<div class="flex flex-col gap-2">
+			<label for="{id}-title" class="font-medium">Title</label>
+			<TitleSearch site={backlog.site} title={form.title}>
+				<input
+					bind:this={titleInput}
+					id="{id}-title"
+					class="field"
+					name="title"
+					bind:value={form.title}
+					required
+					pattern=".*\S.*"
+					autocomplete="off"
+				/>
+			</TitleSearch>
+		</div>
 		<OptionGroup label="Status" bind:value={form.status} options={ENTRY_STATUSES}>
 			{#snippet render(status)}
 				<StatusLabel {status} />

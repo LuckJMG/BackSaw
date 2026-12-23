@@ -145,6 +145,18 @@
 					"ended": "2026-04-18"
 				},
 				{
+					"title": "Tetris",
+					"status": "finished",
+					"score": null,
+					"duration": null,
+					"interest": "neutral",
+					"rating": 5,
+					"review": "Lo jugaba en el computador de mi abuelo.",
+					"added": "2026-12-20",
+					"started": null,
+					"ended": "2004"
+				},
+				{
 					"title": "Disco Elysium",
 					"status": "active",
 					"score": 9.1,
@@ -177,6 +189,18 @@
 					]
 				},
 				{
+					"title": "Minecraft",
+					"status": "active",
+					"score": 9.0,
+					"duration": null,
+					"interest": "neutral",
+					"rating": null,
+					"review": null,
+					"added": "2026-12-20",
+					"started": "2026-12-20",
+					"ended": null
+				},
+				{
 					"title": "Hades",
 					"status": "pending",
 					"score": 9.3,
@@ -197,6 +221,30 @@
 					"rating": null,
 					"review": null,
 					"added": "2026-02-01",
+					"started": null,
+					"ended": null
+				},
+				{
+					"title": "Clair Obscur: Expedition 33",
+					"status": "pending",
+					"score": 9.2,
+					"duration": null,
+					"interest": "neutral",
+					"rating": null,
+					"review": null,
+					"added": "2026-12-21",
+					"started": null,
+					"ended": null
+				},
+				{
+					"title": "Ghost Trick",
+					"status": "pending",
+					"score": null,
+					"duration": 12,
+					"interest": "neutral",
+					"rating": null,
+					"review": null,
+					"added": "2026-12-21",
 					"started": null,
 					"ended": null
 				},
@@ -458,6 +506,18 @@
 					]
 				},
 				{
+					"title": "Papelucho",
+					"status": "finished",
+					"score": null,
+					"duration": null,
+					"interest": "neutral",
+					"rating": 6,
+					"review": "El primer libro que leí solo.",
+					"added": "2026-12-20",
+					"started": null,
+					"ended": "2008"
+				},
+				{
 					"title": "Rayuela",
 					"status": "active",
 					"score": 8.4,
@@ -526,6 +586,30 @@
 					"rating": null,
 					"review": null,
 					"added": "2026-01-13",
+					"started": null,
+					"ended": null
+				},
+				{
+					"title": "Pedro Páramo",
+					"status": "pending",
+					"score": null,
+					"duration": null,
+					"interest": "high",
+					"rating": null,
+					"review": null,
+					"added": "2026-12-21",
+					"started": null,
+					"ended": null
+				},
+				{
+					"title": "Solaris",
+					"status": "pending",
+					"score": null,
+					"duration": null,
+					"interest": "neutral",
+					"rating": null,
+					"review": null,
+					"added": "2026-12-21",
 					"started": null,
 					"ended": null
 				}
@@ -661,6 +745,18 @@
 					"rating": null,
 					"review": null,
 					"added": "2026-04-13",
+					"started": null,
+					"ended": null
+				},
+				{
+					"title": "Akira",
+					"status": "pending",
+					"score": null,
+					"duration": 124,
+					"interest": "neutral",
+					"rating": null,
+					"review": null,
+					"added": "2026-12-21",
 					"started": null,
 					"ended": null
 				}

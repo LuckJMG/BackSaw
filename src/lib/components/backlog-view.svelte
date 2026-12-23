@@ -47,6 +47,9 @@ let { backlog, onChanged, onDeleted, onLost }: Props = $props();
 
 const VIEWS = ["Up next", "History", "Ranking", "All"] as const;
 const ADDED_MS = 4000;
+// The time and the curve of the list, so that the list, the panel, and its handle move together.
+const PANEL_MOTION =
+	"duration-[calc(200ms*var(--motion))] ease-[cubic-bezier(0.33,1,0.67,1)]";
 // The fields whose name in the code is not the one that the user knows.
 const FIELD_NAMES: Record<string, string> = {
 	earlier: "runs",
@@ -318,9 +321,7 @@ function onkeydown(e: KeyboardEvent) {
 		aria-label={selected.title}
 		class={[
 			"absolute inset-y-0 right-0 z-10 overflow-y-auto",
-			// The time and the curve of the list, so that both edges move together.
-			!dragging &&
-				"transition-[width,background-color] duration-[calc(200ms*var(--motion))] ease-[cubic-bezier(0.33,1,0.67,1)]",
+			!dragging && ["transition-[width,background-color]", PANEL_MOTION],
 			expanded ? "w-full border-l border-border bg-surface shadow-2xl" : "w-(--panel) bg-app @max-[46rem]:shadow-2xl",
 		]}
 		transition:fly={{ x: "100%", opacity: 1, duration: duration(200) }}
@@ -350,7 +351,7 @@ function onkeydown(e: KeyboardEvent) {
 			panel="entry"
 			label="Width of the entry panel"
 			side="right"
-			class="right-[calc(var(--panel)-0.25rem)]"
+			class={["right-[calc(var(--panel)-0.25rem)]", !dragging && ["transition-[right]", PANEL_MOTION]]}
 			bind:width={panelWidth}
 			bind:dragging
 		/>

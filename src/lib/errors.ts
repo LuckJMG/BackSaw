@@ -1,5 +1,5 @@
 // The same text as `unexpected` in `db.rs`.
-const UNEXPECTED = "Something went wrong, so try again or restart BackSaw.";
+const UNEXPECTED = "Something went wrong, try again or restart BackSaw.";
 
 // For an error that BackSaw did not write. The console keeps the technical text.
 export function unexpected(e: unknown): string {

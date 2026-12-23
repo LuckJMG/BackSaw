@@ -41,7 +41,7 @@ $effect(() => {
 
 function noFileWindow(e: unknown): never {
 	console.error(e);
-	throw "The file window did not open, so try again or restart BackSaw.";
+	throw "The file window did not open, try again or restart BackSaw.";
 }
 
 async function exportJson() {
@@ -86,7 +86,7 @@ async function runImport() {
 	try {
 		const text = await readTextFile(pendingImportPath).catch((e) => {
 			console.error(e);
-			throw "BackSaw cannot open the file, so choose a different one.";
+			throw "BackSaw cannot open the file, choose a different one.";
 		});
 		const result = await importBacklogs(text);
 		onReplaced?.(result);

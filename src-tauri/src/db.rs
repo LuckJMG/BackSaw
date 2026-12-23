@@ -210,7 +210,7 @@ fn unknown_option_err(field: &str, value: &str, options: &[&str]) -> String {
 // The same text is in `errors.ts`.
 fn unexpected(e: impl Display) -> String {
     eprintln!("Unexpected error: {e}");
-    "Something went wrong, so try again or restart BackSaw.".to_string()
+    "Something went wrong, try again or restart BackSaw.".to_string()
 }
 
 // The user reads this text, so it says what happened and what to do.
@@ -218,20 +218,22 @@ fn sql_err(e: rusqlite::Error) -> String {
     if let rusqlite::Error::SqliteFailure(f, _) = &e {
         // The current tables accept every empty value that the app sends.
         if f.extended_code.get() == rusqlite::ffi::SQLITE_CONSTRAINT_NOTNULL {
-            return "Your data is from an older version of BackSaw, so fill in every empty field."
+            return "Your data is from an older version of BackSaw, fill in every empty field."
                 .to_string();
         }
     }
     match e.sqlite_error_code() {
-        Some(ErrorCode::DiskFull) => "The disk is full, so free some space and try again.".to_string(),
+        Some(ErrorCode::DiskFull) => "The disk is full, free some space and try again.".to_string(),
         Some(ErrorCode::DatabaseBusy | ErrorCode::DatabaseLocked) => {
-            "A different program uses your data, so close it and try again.".to_string()
+            "A different program uses your data, close it and try again.".to_string()
         }
         Some(ErrorCode::ReadOnly | ErrorCode::CannotOpen | ErrorCode::PermissionDenied) => {
-            "BackSaw needs permission to change its data file and the folder of that file.".to_string()
+            "BackSaw needs permission to change its data file and the folder of that file."
+                .to_string()
         }
         Some(ErrorCode::DatabaseCorrupt | ErrorCode::NotADatabase) => {
-            "Your data file is damaged, so move it to a different folder and import your last export.".to_string()
+            "Your data file is damaged, move it to a different folder and import your last export."
+                .to_string()
         }
         _ => unexpected(e),
     }
@@ -290,7 +292,7 @@ fn init(conn: &Connection) -> Result<(), String> {
     for select in [SELECT_BACKLOGS, SELECT_ENTRIES] {
         if let Err(e) = conn.prepare(select) {
             return Err(match e {
-                rusqlite::Error::SqlInputError { .. } => "Your data is from a different version of BackSaw, so move this file to a different folder to start again.".to_string(),
+                rusqlite::Error::SqlInputError { .. } => "Your data is from a different version of BackSaw, move this file to a different folder to start again.".to_string(),
                 e => sql_err(e),
             });
         }
@@ -302,8 +304,7 @@ fn open_file(file: &Path) -> Result<Connection, String> {
     if let Some(dir) = file.parent() {
         std::fs::create_dir_all(dir).map_err(|e| {
             eprintln!("The data folder failed: {e}");
-            "BackSaw cannot create its data folder, so make sure that the disk has space."
-                .to_string()
+            "BackSaw cannot create its data folder, make sure that the disk has space.".to_string()
         })?;
     }
     let conn = Connection::open(file).map_err(sql_err)?;
@@ -450,7 +451,7 @@ fn remove_entries(conn: &mut Connection, ids: &[i64]) -> Result<(), String> {
 fn import(conn: &mut Connection, json: &str) -> Result<Vec<Backlog>, String> {
     let payload: FileEnvelope = serde_json::from_str(json).map_err(|e| {
         eprintln!("The import failed: {e}");
-        "BackSaw cannot read this file, so choose a different one.".to_string()
+        "BackSaw cannot read this file, choose a different one.".to_string()
     })?;
     let tx = conn.transaction().map_err(sql_err)?;
     // The cascade deletes the entries.
@@ -494,7 +495,7 @@ fn write_export(file: &Path, json: &str) -> Result<(), String> {
         .and_then(|()| std::fs::rename(&temporary, &target))
         .map_err(|_| {
             let _ = std::fs::remove_file(&temporary);
-            "BackSaw cannot save the file there, so choose a different folder.".to_string()
+            "BackSaw cannot save the file there, choose a different folder.".to_string()
         })
 }
 

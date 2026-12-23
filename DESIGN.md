@@ -281,7 +281,7 @@ A shortcut is only for an action that the user does often. The tooltip of a butt
 
 ## Errors
 
-An error is one sentence that says what happened and, if the user can solve it, how. If the reason comes from a different place, a label of a few words goes before it, as in "Not saved: The disk is full, so free some space and try again." The reader is not a technical person, so it uses common words, with no codes.
+An error is one sentence that says what happened and, if the user can solve it, how. If the reason comes from a different place, a label of a few words goes before it, as in "Not saved: The disk is full, free some space and try again." The reader is not a technical person, so it uses common words, with no codes.
 
 The app never shows the text of the system or of a dependency, because it helps only a developer. That text goes to the terminal or to the console. If the app does not know the cause, the message says that something went wrong, and to try again or to restart the app.
 

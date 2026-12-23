@@ -79,5 +79,6 @@ A debug build adds `.dev` to the identifier in `src-tauri/src/lib.rs`, so its da
 - The frontend can read only a file that the user picks in a dialog, because the dialog plugin adds that path to the scope of the `fs` plugin. `default.json` has no path scope on purpose.
 - A native `<select>` and `<input type="date">` do not follow `DESIGN.md` in WebKitGTK. Use `select.svelte` and `date-field.svelte`.
 - An import replaces all backlogs and their entries, and keeps them in `before-import.json` in the data folder, for "Undo last import". If you rename a field or add a required one, old exports break unless serde has an `alias` or a `default` for it. If an older app would lose or misread the new file, increase `FILE_VERSION` in `db.rs`.
+- The content security policy in `src-tauri/tauri.conf.json` applies only to a built app, not to `just dev`. If you add a new kind of resource, test it in a build. The styles are out of the changes that Tauri makes to the policy, because CodeMirror and Svelte add styles while the app runs.
 - The frontend relies on ids that SQLite never reuses (`AUTOINCREMENT`). `+page.svelte` uses the backlog id as the key that resets the view.
 - The port 1420 is in both `vite.config.js` and `src-tauri/tauri.conf.json`. Change both together.

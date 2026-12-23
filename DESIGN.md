@@ -276,7 +276,7 @@ A backlog can have a template for its reviews. The dialog shows it only when the
 
 A new entry uses a dialog, because it has only short values. Only the title is required, so that the user can write down an idea at once and look for the score and the duration later. After the dialog adds it, a message with its title appears for 4 seconds. With "Add several", the dialog stays open after each entry.
 
-The interest goes after the score and the duration, as in the panel and in the lists. The status decides which fields the dialog shows. The rating and the review appear if the entry is not pending, and the end date appears if it ended. "I have it" appears only if it is pending.
+The interest goes after the score and the duration, as in the panel and in the lists. The status decides which fields the dialog shows. The rating and the review appear if the entry is not pending, and the end date appears if it ended. The interest goes away if it ended, because it decides nothing then. "I have it" appears only if it is pending.
 
 A closed section holds the entry that goes before the new one and the release date, and the app remembers if it is open. "Add next" opens it. With "Add several", each entry then goes after the last one.
 

@@ -223,11 +223,13 @@ async function submit() {
 				<DateField label="Ended" value={form.ended} onChange={(ended) => (form.ended = ended)} />
 			{/if}
 		</div>
-		<OptionGroup label="Interest" bind:value={form.interest} options={ENTRY_INTERESTS}>
-			{#snippet render(interest)}
-				<InterestLabel {interest} />
-			{/snippet}
-		</OptionGroup>
+		{#if !isEnded(form.status)}
+			<OptionGroup label="Interest" bind:value={form.interest} options={ENTRY_INTERESTS}>
+				{#snippet render(interest)}
+					<InterestLabel {interest} />
+				{/snippet}
+			</OptionGroup>
+		{/if}
 		{#if form.status === "pending"}
 			<HaveItField bind:missing={form.missing} />
 		{:else}

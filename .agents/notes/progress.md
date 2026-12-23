@@ -201,3 +201,8 @@
 
 ## Duration units
 - Decision (user, 2026-12-23): no list of common units. Reason: the user writes the unit once for each backlog, so a list saves almost nothing. This replaces the plan of 2026-12-22.
+
+## External sources
+- Decision (user, 2026-12-23): the app does not get the score, the duration, or the cover art from external services. The user writes them. This replaces the earlier plan.
+- Reason: the user wants no accounts, no keys, and no server, and no set of services gives everything with those limits.
+- Findings (2026-12-23): MangaBaka (manga, manhwa, light novels) and Open Library (books) need no key. TMDB and IGDB need one, and Twitch does not allow an app to expose the secret of IGDB. Cinemeta and the search of Steam work without a key, but no terms allow the use by other apps. No source without a key gives the duration of games. AniList prohibits its use in competing trackers.

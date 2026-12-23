@@ -72,7 +72,6 @@ To make a copy of your backlogs or move them to a different computer, use Export
 
 These parts are still to come:
 
-- A connection with external sites, to fill in the score, the duration, and the cover art of an entry.
 - A stable database format, so that an update keeps your data.
 
 ## Contributing

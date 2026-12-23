@@ -14,13 +14,20 @@ export function checkScore(value: () => number | null) {
 }
 
 // The same decimals for a whole list, so that the points align.
-export function scoreDigits(scores: number[]): number {
-	const decimals = scores.map((s) => String(s).split(".")[1]?.length ?? 0);
+export function scoreDigits(scores: (number | null)[]): number {
+	const decimals = scores.map(
+		(s) => String(s ?? "").split(".")[1]?.length ?? 0,
+	);
 	return Math.min(2, Math.max(0, ...decimals));
 }
 
 // A small score that would show as zero keeps all its decimals.
-export function formatScore(score: number, digits: number): string {
+export function formatScore(score: number | null, digits: number): string {
+	if (score === null) return "";
 	const text = score.toFixed(digits);
 	return Number(text) > 0 ? text : String(score);
+}
+
+export function formatDuration(value: number | null, unit: string | null) {
+	return value === null ? "" : `${value} ${unit ?? ""}`.trim();
 }

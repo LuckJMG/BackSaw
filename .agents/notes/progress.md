@@ -141,3 +141,14 @@
 - Decision (user, 2026-12-22): no migrations, no version in the export file, and no automatic backups before version 1.
 - Decision (user, 2026-12-22): the development data is apart from the installed app, the errors are clear and short and give the solution, the app remembers the window size, and the search works as a person remembers a title.
 - Agent choices: the search accepts typos only if nothing else matches. The app saves the window size with own code, not with the plugin of Tauri.
+
+## Progressive use
+
+- Requirement (user, 2026-12-23): the complex features stay, because they solve a real problem, but the user must be able to discover them little by little.
+- Decision (user, 2026-12-23): the user approved these proposals of the agent.
+  - The panel shows what helps at the moment of the entry, and a section with a clear label holds the rest. `DESIGN.md` has the table.
+  - Only the title of an entry is required. The pending entries without a score or a duration go in their own group, with no position.
+  - The status decides which fields a new entry shows, and "Add several" only keeps the dialog open.
+  - A pending entry has a "Start" button in the panel. Up next shows the score.
+  - The review template appears only when the user edits a backlog, and the app remembers if the filters are open.
+- Rejected: an "advanced mode" in Settings and features that unlock with use, because they hide things without a visible reason. A second level inside the filters, because they are already one step away.

@@ -98,6 +98,10 @@ function saveField(
 	if (e.currentTarget.reportValidity()) save(change(e.currentTarget));
 }
 
+// An empty field means that the user does not know the value.
+const numberOf = (input: HTMLInputElement) =>
+	input.value === "" ? null : input.valueAsNumber;
+
 // A pause also saves the review, so that a closed window does not lose the text.
 let typing: ReturnType<typeof setTimeout> | undefined;
 let unsaved: string | null = null;
@@ -152,9 +156,8 @@ function onkeydown(e: KeyboardEvent) {
 			type="number"
 			step="any"
 			{@attach checkScore(() => entry.score)}
-			required
 			value={entry.score}
-			onchange={(e) => saveField(e, (input) => ({ score: input.valueAsNumber }))}
+			onchange={(e) => saveField(e, (input) => ({ score: numberOf(input) }))}
 		/>
 	</label>
 	<label class="flex flex-col gap-2 font-medium">
@@ -164,9 +167,8 @@ function onkeydown(e: KeyboardEvent) {
 			name="duration"
 			type="number"
 			min="1"
-			required
 			value={entry.duration}
-			onchange={(e) => saveField(e, (input) => ({ duration: input.valueAsNumber }))}
+			onchange={(e) => saveField(e, (input) => ({ duration: numberOf(input) }))}
 		/>
 	</label>
 {/snippet}

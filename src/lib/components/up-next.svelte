@@ -10,8 +10,8 @@ import StatusLabel from "#lib/components/status-label.svelte";
 import { type DbEntry, ENTRY_STATUSES, type EntryStatus } from "#lib/db.ts";
 import { refocus } from "#lib/focus.ts";
 import { duration } from "#lib/motion.ts";
-import { byPriority } from "#lib/priority.ts";
-import { formatScore, scoreDigits } from "#lib/score.ts";
+import { byPriority, hasPriority } from "#lib/priority.ts";
+import { formatDuration, formatScore, scoreDigits } from "#lib/score.ts";
 import {
 	besideGone,
 	focusedEntry,
@@ -37,9 +37,13 @@ const active = $derived(
 const pending = $derived(
 	byPriority(entries.filter((e) => e.status === "pending")),
 );
+const ranked = $derived(pending.filter(hasPriority));
+// Without a position, because the app has nothing to rank them by.
+const incomplete = $derived(pending.filter((e) => !hasPriority(e)));
 const items = $derived([
 	...group("In progress", active),
-	...group("Up next", pending),
+	...group("Up next", ranked),
+	...group("Missing score or duration", incomplete),
 ]);
 const ids = $derived([...active, ...pending].map((entry) => entry.id));
 const digits = $derived(
@@ -55,7 +59,7 @@ function group(title: string, list: DbEntry[]) {
 	const rows = list.map((entry, i) => ({
 		key: entry.id,
 		entry,
-		position: entry.status === "pending" ? i + 1 : null,
+		position: entry.status === "pending" && hasPriority(entry) ? i + 1 : null,
 		last: i === list.length - 1,
 	}));
 	return [{ key: title, title }, ...rows];
@@ -92,7 +96,7 @@ function setStatus(id: number, status: EntryStatus) {
 			<!-- Every row has the width of the widest position, and at least of the symbol. -->
 			<span
 				class="flex shrink-0 justify-end font-medium text-muted tabular-nums"
-				style:width="max(1rem, {String(pending.length).length}ch)"
+				style:width="max(1rem, {String(ranked.length).length}ch)"
 			>
 				{#if position}
 					{position}
@@ -108,7 +112,7 @@ function setStatus(id: number, status: EntryStatus) {
 				data-actions
 				class="absolute inset-y-0 right-full mr-3 flex items-center bg-inherit pl-2 *:pointer-events-auto opacity-0 group-hover:opacity-100 has-focus-visible:opacity-100 has-aria-expanded:opacity-100"
 			>
-				{#if position}
+				{#if entry.status === "pending"}
 					<button
 						type="button"
 						tabindex="-1"
@@ -136,7 +140,7 @@ function setStatus(id: number, status: EntryStatus) {
 				{/if}
 			</div>
 			{@render scoreColumn(formatScore(entry.score, digits))}
-			<span class="min-w-20 text-right whitespace-nowrap text-muted tabular-nums">{entry.duration} {unit}</span>
+			<span class="min-w-20 text-right whitespace-nowrap text-muted tabular-nums">{formatDuration(entry.duration, unit)}</span>
 		</div>
 		<span class="w-14">
 			{#if entry.interest !== "neutral"}

@@ -48,8 +48,9 @@ export type EntryInput = {
 	title: string;
 	rating: EntryRating | null;
 	status: EntryStatus;
-	score: number;
-	duration: number;
+	// Null until the user knows it. Without both, the entry has no priority.
+	score: number | null;
+	duration: number | null;
 	interest: EntryInterest;
 	review: string | null;
 	// A year, a year and a month, or a full date. See dates.ts.

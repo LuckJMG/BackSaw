@@ -6,7 +6,12 @@ const INTEREST_MULTIPLIER: Record<EntryInterest, number> = {
 	low: 0.8,
 };
 
+export const hasPriority = (e: DbEntry) =>
+	e.score !== null && e.duration !== null;
+
+// Zero is the end of the order, because a score is always more than 0.
 function priority(e: DbEntry): number {
+	if (e.score === null || e.duration === null) return 0;
 	return (e.score / e.duration) * INTEREST_MULTIPLIER[e.interest];
 }
 

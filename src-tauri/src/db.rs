@@ -73,8 +73,8 @@ pub struct EntryInput {
     pub title: String,
     pub rating: Option<i64>,
     pub status: String,
-    pub score: f64,
-    pub duration: i64,
+    pub score: Option<f64>,
+    pub duration: Option<i64>,
     pub interest: String,
     // An export from before the rename has "comments".
     #[serde(alias = "comments")]
@@ -112,10 +112,10 @@ impl EntryInput {
                 ));
             }
         }
-        if self.score <= 0.0 {
+        if self.score.is_some_and(|score| score <= 0.0) {
             return Err("The score must be more than 0.".to_string());
         }
-        if self.duration <= 0 {
+        if self.duration.is_some_and(|duration| duration <= 0) {
             return Err("The duration must be more than 0.".to_string());
         }
         if !INTERESTS.contains(&self.interest.as_str()) {
@@ -183,8 +183,9 @@ CREATE TABLE IF NOT EXISTS entries (
     title TEXT NOT NULL,
     rating INTEGER,
     status TEXT NOT NULL DEFAULT 'pending',
-    score REAL NOT NULL,
-    duration INTEGER NOT NULL,
+    -- Null until the user knows it.
+    score REAL,
+    duration INTEGER,
     interest TEXT NOT NULL DEFAULT 'neutral',
     review TEXT,
     added TEXT,
@@ -590,8 +591,8 @@ mod tests {
             title: "Hades".to_string(),
             rating: Some(7),
             status: "pending".to_string(),
-            score: 8.7,
-            duration: 30,
+            score: Some(8.7),
+            duration: Some(30),
             interest: "neutral".to_string(),
             review: Some("great".to_string()),
             added: Some("2024-03-15".to_string()),
@@ -622,11 +623,11 @@ mod tests {
                 ..valid()
             },
             EntryInput {
-                score: 0.0,
+                score: Some(0.0),
                 ..valid()
             },
             EntryInput {
-                duration: 0,
+                duration: Some(0),
                 ..valid()
             },
             EntryInput {
@@ -896,6 +897,16 @@ mod tests {
             1
         );
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn an_entry_needs_no_score_and_no_duration() {
+        let mut c = conn();
+        let json = r#"{"backlogs":[{"name":"A","unit":null,"entries":[{"title":"T","status":"pending","interest":"low"}]}]}"#;
+        let backlogs = import(&mut c, json).unwrap();
+        let entries = list(&c, backlogs[0].id).unwrap();
+        assert!(entries[0].input.score.is_none());
+        assert!(entries[0].input.duration.is_none());
     }
 
     #[test]

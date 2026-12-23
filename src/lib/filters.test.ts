@@ -67,6 +67,10 @@ test("an excluded value removes only its entries", () => {
 test("number ranges include their ends", () => {
 	expect(matches({}, { duration: { from: 10, to: 10 } })).toBe(true);
 	expect(matches({}, { score: { from: 8.1, to: null } })).toBe(false);
+	expect(matches({ score: null }, {})).toBe(true);
+	expect(matches({ score: null }, { score: { from: null, to: 9 } })).toBe(
+		false,
+	);
 });
 
 test("date ranges work with partial dates", () => {

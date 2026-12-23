@@ -82,7 +82,6 @@ $effect(() => {
 });
 
 async function submit() {
-	if (form.score === null || form.duration === null) return;
 	submitting = true;
 	error = null;
 	try {
@@ -90,8 +89,6 @@ async function submit() {
 			...form,
 			title: form.title.trim(),
 			rating: form.status === "pending" ? null : form.rating,
-			score: form.score,
-			duration: form.duration,
 			review:
 				form.review === null
 					? null
@@ -161,7 +158,6 @@ async function submit() {
 					type="number"
 					step="any"
 					{@attach checkScore(() => form.score)}
-					required
 					bind:value={form.score}
 				/>
 			</label>
@@ -172,10 +168,14 @@ async function submit() {
 					name="duration"
 					type="number"
 					min="1"
-					required
 					bind:value={form.duration}
 				/>
 			</label>
+			{#if form.status === "pending"}
+				<p class="col-span-full -mt-2 text-xs text-muted">
+					Without a score and a duration, the entry waits at the end of Up next.
+				</p>
+			{/if}
 			{#if isEnded(form.status)}
 				<DateField label="Ended" value={form.ended} onChange={(ended) => (form.ended = ended)} />
 			{/if}

@@ -33,6 +33,7 @@ Build one feature at a time, and add only the structure that the feature needs. 
 ## Domain terms
 
 - `score`: how good the entry is expected to be, before the user tries it. It feeds the priority.
+- `score` and `duration` can be empty. A pending entry without both of them has no priority, and Up next shows it in its own group. Never invent the missing value, also not in statistics.
 - `rating`: the opinion of the user afterwards. It does not feed the priority.
 - `finished`: the user reached the end. `completed`: the user did everything in it (100%).
 - `added`, `started`, `ended`: dates that the app sets when the status changes, and that the user can correct. Each one can be empty, a year, a year and a month, or a full date. Never invent the missing part, also not in statistics.

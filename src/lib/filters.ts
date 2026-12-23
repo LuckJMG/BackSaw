@@ -51,7 +51,12 @@ function isChosen<T>(value: T, { include, exclude }: Choice<T>): boolean {
 	);
 }
 
-function numberInRange(value: number, { from, to }: Range<number>): boolean {
+function numberInRange(
+	value: number | null,
+	{ from, to }: Range<number>,
+): boolean {
+	if (from === null && to === null) return true;
+	if (value === null) return false;
 	return (from === null || value >= from) && (to === null || value <= to);
 }
 

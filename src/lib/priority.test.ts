@@ -1,5 +1,4 @@
 import { expect, test } from "bun:test";
-import type { DbEntry } from "./db";
 import { byPriority } from "./priority";
 import { entry } from "./test-entry";
 
@@ -19,4 +18,13 @@ test("interest changes the order", () => {
 		entry({ id: 3, interest: "high" }),
 	]);
 	expect(out.map((e) => e.id)).toEqual([3, 2, 1]);
+});
+
+test("an entry without a score or a duration goes last", () => {
+	const out = byPriority([
+		entry({ id: 1, score: null }),
+		entry({ id: 2, duration: null, interest: "high" }),
+		entry({ id: 3, score: 1, duration: 100 }),
+	]);
+	expect(out.map((e) => e.id)).toEqual([3, 1, 2]);
 });

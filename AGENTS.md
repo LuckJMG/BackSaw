@@ -51,7 +51,7 @@ Build one feature at a time, and add only the structure that the feature needs. 
 - All SQL lives in `src-tauri/src/db.rs`. The frontend reaches it only through the `invoke()` wrappers in `src/lib/db.ts`. Do not use `tauri-plugin-sql`.
 - In `db.rs`, put the logic in a function over `Connection` and keep the command as a thin wrapper, so that tests can use in-memory SQLite.
 - The statuses, the interests, the rating range, and the entry fields exist in both `db.rs` and `src/lib/db.ts`. Change both together. No check compares them.
-- There are no migrations until a final version exists. After a schema change, reset the database with `just clean`.
+- There are no migrations until a final version exists. After a schema change, add examples of the new feature to `samples/backlogs.json` and run `just samples` yourself. The owner does not want to do it by hand.
 - The app runs in WebView2, WKWebView, and WebKitGTK. A feature that works only in Chromium breaks macOS and Linux. Use Baseline Widely available features until the owner chooses a target.
 - Read `DESIGN.md` before you change the UI. Do not add a color, a size, or a form that it does not define.
 - Prefer Tailwind classes over raw CSS, and scale values over arbitrary values.
@@ -62,11 +62,11 @@ There is no CI. `just check` runs the lint, the types, and all the tests. The li
 
 To run the app, use `just dev` and not `bun tauri dev`. It sets an NVIDIA workaround for Linux and writes the desktop entry that gives the window its icon on Wayland.
 
-If you run `just clean`, it deletes the development database with all entries. It works only on Linux.
+If you run `just clean`, it deletes the development database with all entries. `just samples` also deletes it, and then fills it with `samples/backlogs.json`. Both work only on Linux. Before you run one, make sure that the running app does not have the file open, with `fuser`.
 
 A debug build adds `.dev` to the identifier in `src-tauri/src/lib.rs`, so its data is in `com.luckjmg.backsaw.dev`. The installed app uses `com.luckjmg.backsaw`. Never delete that folder.
 
-`samples/backlogs.json` has example backlogs for development. To load them, import the file in Settings. If you change the export format, change this file too. A Rust test fails only if the import rejects the file, so it does not find a missing optional field.
+`samples/backlogs.json` has example backlogs for development. They must cover every feature and its edge cases. To load them, run `just samples`, or import the file in Settings. If you change the export format, change this file too. A Rust test fails only if the import rejects the file, so it does not find a missing optional field.
 
 ## Traps
 

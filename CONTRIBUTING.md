@@ -38,6 +38,7 @@ The development app keeps its data apart from the installed one, so you can brea
 | `just test` | Run the TypeScript and Rust tests |
 | `just build` | Build the packages for your system |
 | `just clean` | Delete the development database and all its entries, only on Linux |
+| `just samples` | Replace the development database with the examples, only on Linux |
 
 To see this list in the terminal, run `just --list`.
 
@@ -47,7 +48,7 @@ BackSaw has two parts. The interface is a Svelte app in `src/`, and the Rust cod
 
 The interface asks for data only through the functions of `src/lib/db.ts`, which call the commands of `src-tauri/src/db.rs`. All the SQL is in that Rust file. Both files define the fields of an entry and no test compares them, so change them together.
 
-While there is no version 1, the database has no migrations. If you change its schema, close the app and run `just clean`, which also deletes your development entries. If you change the export format, update `samples/backlogs.json` too.
+While there is no version 1, the database has no migrations. If you change its schema, close the app and run `just samples`, which replaces your development entries with the examples. If you change the export format, update `samples/backlogs.json` too.
 
 ## Guidelines
 

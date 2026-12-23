@@ -813,6 +813,14 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "not a test: `just samples` uses it to write the development database"]
+    fn write_the_samples() {
+        let file = std::env::var("BACKSAW_DB").unwrap();
+        let mut c = open_file(Path::new(&file)).unwrap();
+        import(&mut c, include_str!("../../samples/backlogs.json")).unwrap();
+    }
+
+    #[test]
     fn list_returns_only_entries_of_the_backlog() {
         let c = conn();
         let games = add_backlog_named(&c, "Games");

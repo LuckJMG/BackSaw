@@ -54,7 +54,8 @@
 					"started": null,
 					"ended": null,
 					"after": null,
-					"released": null
+					"released": null,
+					"recommender": "Un tráiler https://www.youtube.com/watch?v=dQw4w9WgXcQ"
 				},
 				{
 					"title": "No Man's Sky",
@@ -221,7 +222,7 @@
 					"duration": null,
 					"interest": "neutral",
 					"rating": null,
-					"review": null,
+					"review": "",
 					"added": "2026-12-20",
 					"started": "2026-12-20",
 					"ended": null,
@@ -424,7 +425,7 @@
 					"interest": "neutral",
 					"rating": null,
 					"review": null,
-					"added": "2026-11-22",
+					"added": "2024",
 					"started": null,
 					"ended": null,
 					"after": null,
@@ -438,7 +439,7 @@
 					"interest": "neutral",
 					"rating": null,
 					"review": null,
-					"added": "2026-01-27",
+					"added": "2025-06",
 					"started": null,
 					"ended": null,
 					"after": null,
@@ -742,6 +743,21 @@
 					"after": null,
 					"recommender": "Un top de ciencia ficción",
 					"released": null
+				},
+				{
+					"title": "Rebelión en la granja",
+					"status": "pending",
+					"score": 8.4,
+					"duration": 144,
+					"interest": "neutral",
+					"rating": null,
+					"review": null,
+					"added": "2026-12-01",
+					"started": null,
+					"ended": null,
+					"after": 1,
+					"released": null,
+					"recommender": "Ana"
 				}
 			]
 		},
@@ -951,7 +967,8 @@
 					"started": "2026-12-14",
 					"ended": null,
 					"after": null,
-					"released": null
+					"released": null,
+					"recommender": "Ana"
 				},
 				{
 					"title": "Arcane",
@@ -1056,6 +1073,63 @@
 					"earlier": [],
 					"after": null,
 					"released": "2099-03"
+				},
+				{
+					"title": "Better Call Saul",
+					"status": "pending",
+					"score": 9.0,
+					"duration": 63,
+					"interest": "neutral",
+					"rating": null,
+					"review": null,
+					"added": "2026-12-01",
+					"started": null,
+					"ended": null,
+					"after": 0,
+					"released": null
+				},
+				{
+					"title": "Una serie con la fecha completa",
+					"status": "pending",
+					"score": 8.0,
+					"duration": 10,
+					"interest": "neutral",
+					"rating": null,
+					"review": null,
+					"added": "2026-12-01",
+					"started": null,
+					"ended": null,
+					"after": null,
+					"released": "2099-03-15",
+					"missing": true
+				},
+				{
+					"title": "Una serie que ya salió",
+					"status": "pending",
+					"score": 8.0,
+					"duration": 12,
+					"interest": "neutral",
+					"rating": null,
+					"review": null,
+					"added": "2026-12-01",
+					"started": null,
+					"ended": null,
+					"after": null,
+					"released": "2026-11-20"
+				},
+				{
+					"title": "Severance T3",
+					"status": "pending",
+					"score": 8.7,
+					"duration": 10,
+					"interest": "neutral",
+					"rating": null,
+					"review": null,
+					"added": "2026-12-01",
+					"started": null,
+					"ended": null,
+					"after": 1,
+					"released": null
 				}
 			]
 		},
@@ -1064,6 +1138,41 @@
 			"unit": "min",
 			"icon": "music",
 			"entries": []
+		},
+		{
+			"name": "Podcasts",
+			"unit": null,
+			"icon": null,
+			"entries": [
+				{
+					"title": "Un podcast que dejé",
+					"status": "dropped",
+					"score": 6.0,
+					"duration": 20,
+					"interest": "neutral",
+					"rating": 3,
+					"review": "Se fue por las ramas.",
+					"added": "2026-12-01",
+					"started": "2026-11",
+					"ended": "2026-12-05",
+					"after": null,
+					"released": null
+				},
+				{
+					"title": "La segunda temporada",
+					"status": "pending",
+					"score": 7.0,
+					"duration": 12,
+					"interest": "neutral",
+					"rating": null,
+					"review": null,
+					"added": "2026-12-01",
+					"started": null,
+					"ended": null,
+					"after": 0,
+					"released": null
+				}
+			]
 		}
 	]
 }

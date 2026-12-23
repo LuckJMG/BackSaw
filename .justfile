@@ -32,7 +32,11 @@ build:
 
 # Delete the development database with all its entries (Linux only)
 clean:
-	rm -rf ~/.local/share/com.luckjmg.backsaw.dev/backsaw.db
+	rm -f ~/.local/share/com.luckjmg.backsaw.dev/backsaw.db ~/.local/share/com.luckjmg.backsaw.dev/backsaw.db-journal
+
+# Replace the development database with the examples of samples/backlogs.json (Linux only)
+samples: clean
+	BACKSAW_DB=~/.local/share/com.luckjmg.backsaw.dev/backsaw.db cargo test --manifest-path src-tauri/Cargo.toml --lib -- --ignored --exact db::tests::write_the_samples
 
 # On Wayland, the desktop finds the icon of a window through a desktop entry with the name of its app id.
 # The icon theme folders let the desktop use the small logo at 32 px or less.

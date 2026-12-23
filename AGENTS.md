@@ -23,7 +23,6 @@ The app is a prototype with no users.
 
 Build one feature at a time, and add only the structure that the feature needs. These features are planned and do not exist in the code:
 
-- A list of common duration units next to the free text of each backlog.
 - Score, duration, and cover art from external sources.
 - More inputs for the priority, such as the time in the backlog.
 

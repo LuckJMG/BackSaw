@@ -198,3 +198,6 @@
 - Decision (user, 2026-12-23): an entry with runs in different years is in each of those years, because it was part of them.
 - Fact (user, 2026-12-23): the score comes from an external source. It is not what the user expects.
 - Agent choices: one row for each year and not for each run, runs without a date in "No date", and the review only in the row of the last run.
+
+## Duration units
+- Decision (user, 2026-12-23): no list of common units. Reason: the user writes the unit once for each backlog, so a list saves almost nothing. This replaces the plan of 2026-12-22.

@@ -20,7 +20,7 @@ The owner made these decisions. Ask before you change one.
 
 ## State
 
-The app is a prototype with no users.
+The app is close to version 1, for Linux and Windows. macOS waits until someone can test it and sign it. From the first release, users have data that every later version must open.
 
 Build one feature at a time, and add only the structure that the feature needs. These features are planned and do not exist in the code:
 
@@ -59,7 +59,7 @@ Build one feature at a time, and add only the structure that the feature needs. 
 
 ## Commands
 
-There is no CI. `just check` runs the lint, the types, and all the tests. The lint writes fixes, also in Rust files. A Clippy warning makes it fail. To see the other commands, run `just --list`, because `just` alone runs the app.
+GitHub runs the checks on Linux and Windows for each push to `main`. Locally, `just check` runs the lint, the types, and all the tests. The lint writes fixes, also in Rust files. A Clippy warning makes it fail. To see the other commands, run `just --list`, because `just` alone runs the app.
 
 To run the app, use `just dev` and not `bun tauri dev`. It sets an NVIDIA workaround for Linux and writes the desktop entry that gives the window its icon on Wayland.
 
@@ -81,4 +81,5 @@ A debug build adds `.dev` to the identifier in `src-tauri/src/lib.rs`, so its da
 - An import replaces all backlogs and their entries, and keeps them in `before-import.json` in the data folder, for "Undo last import". If you rename a field or add a required one, old exports break unless serde has an `alias` or a `default` for it. If an older app would lose or misread the new file, increase `FILE_VERSION` in `db.rs`.
 - The content security policy in `src-tauri/tauri.conf.json` applies only to a built app, not to `just dev`. If you add a new kind of resource, test it in a build. The styles are out of the changes that Tauri makes to the policy, because CodeMirror and Svelte add styles while the app runs.
 - The frontend relies on ids that SQLite never reuses (`AUTOINCREMENT`). `+page.svelte` uses the backlog id as the key that resets the view.
+- The version is in both `package.json` and `src-tauri/Cargo.toml`, and Settings and the packages use the first one. The steps of a release are in `CONTRIBUTING.md`.
 - The port 1420 is in both `vite.config.js` and `src-tauri/tauri.conf.json`. Change both together.

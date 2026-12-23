@@ -64,3 +64,16 @@ To change the schema of the database, add a migration at the end of `MIGRATIONS`
 2. Run `just check` and fix what fails. The lint can change files, so include those changes too.
 3. Write each commit message in the form of [Conventional Commits](https://www.conventionalcommits.org), such as `fix: keep the header of a long unit inside its column`. Use the body to explain the reason for the change.
 4. Open a pull request that says what changes and why. If the interface changes, add a screenshot.
+
+GitHub runs the same checks on Linux and Windows for each pull request.
+
+## Publish a version
+
+Only the owner of the repository does this.
+
+1. Write the new version in `package.json` and in `src-tauri/Cargo.toml`.
+2. Run `just check`, which also updates `src-tauri/Cargo.lock`.
+3. Add the version and its changes to `CHANGELOG.md`, and commit everything.
+4. Create a tag with the version and push it, such as `git tag v1.0.0` and `git push origin main v1.0.0`.
+5. Wait until GitHub builds the packages and creates a draft in the releases page.
+6. Install the packages of the draft, make sure that they open, and publish the draft.

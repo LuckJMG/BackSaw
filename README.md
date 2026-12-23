@@ -15,9 +15,6 @@ BackSaw is a desktop app for games, books, movies, or anything else that piles u
   <img src="docs/screenshots/up-next-light.png" alt="The Up next view, with two games in progress and a numbered list of the games to start after them">
 </picture>
 
-> [!WARNING]
-> Export your backlogs before you update. BackSaw is a prototype and version 1 is not out yet, so a new version might not open the data of the previous one.
-
 ## How it works
 
 You create a backlog for each kind of thing and choose how to measure its duration, for example in hours or pages. An entry needs only a title, so you can write it down before you forget it. Later you give it a score, which you take from a site that you trust, and a duration. If you choose that site for the backlog, a button next to each title searches for it in your browser. With both, BackSaw calculates the priority:
@@ -46,43 +43,30 @@ BackSaw started from [A Misguided Guide To Finishing Your Gaming Backlog](https:
 
 ## Install
 
-There is nothing to download yet, so for now you build the app from the source code. You need [Bun](https://bun.sh), [Rust](https://rust-lang.org/tools/install/), [just](https://just.systems), and the [system dependencies of Tauri](https://v2.tauri.app/start/prerequisites/).
+BackSaw works on Linux and Windows. Download the file for your system from the [releases page](https://github.com/LuckJMG/BackSaw/releases).
 
-1. Download the code and its dependencies.
+| System | File |
+|---|---|
+| Windows | `.exe` |
+| Fedora | `.rpm` |
+| Debian, Ubuntu | `.deb` |
+| Other Linux systems | `.AppImage` |
 
-   ```sh
-   git clone https://github.com/LuckJMG/BackSaw.git
-   cd BackSaw
-   just setup
-   ```
+- On Windows, a message says that the publisher is unknown, because the installer has no paid signature. To continue, select "More info" and then "Run anyway".
+- On Fedora, install the package from a terminal in the folder of the download with `sudo dnf install ./BackSaw-*.rpm`.
+- If you use the AppImage, allow it to run as a program in the properties of the file, and then open it.
 
-2. Build the app.
-
-   ```sh
-   just build
-   ```
-
-3. Open `src-tauri/target/release/bundle/` and install the package for your system.
+There is no version for macOS yet. To build the app from the source code, read the [contributing guide](CONTRIBUTING.md).
 
 ## Your data
 
-To make a copy of your backlogs or move them to a different computer, use Export in Settings, which saves all of them in one JSON file. Import reads that file and replaces all the backlogs that you have in the app.
+Your data stays in one file on your device, and a new version of BackSaw updates it when you open the app. BackSaw does not look for new versions, because it does not connect to the internet, so visit the [releases page](https://github.com/LuckJMG/BackSaw/releases) from time to time. To see your version, open Settings.
 
-## What is missing
-
-These parts are still to come:
-
-- A stable database format, so that an update keeps your data.
+To make a copy of your backlogs or move them to a different computer, use Export in Settings, which saves all of them in one JSON file. Import reads that file and replaces all the backlogs that you have in the app. If you import the wrong file, "Undo last import" in Settings brings your backlogs back.
 
 ## Contributing
 
-After you install the requirements above and run `just setup`, run the app from the source code with one command:
-
-```sh
-just
-```
-
-To learn how the project is organized and how to send a change, read the [contributing guide](CONTRIBUTING.md). The look and the behavior of the interface are in the [design document](DESIGN.md).
+To run the app from the source code, learn how the project is organized, and send a change, read the [contributing guide](CONTRIBUTING.md). The look and the behavior of the interface are in the [design document](DESIGN.md).
 
 ## Help
 

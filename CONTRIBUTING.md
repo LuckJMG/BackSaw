@@ -4,9 +4,11 @@ Thank you for your interest in BackSaw. This guide explains how to propose a cha
 
 ## Before you write code
 
-BackSaw is an opinionated product, so not every good idea fits in it. If you want to add or change a feature, [open an issue](https://github.com/LuckJMG/BackSaw/issues) first and explain the problem that it solves. For a bug, describe the steps to reproduce it and your operating system.
+BackSaw helps people remember the past, organize the present, and plan the future of the media that they consume. A feature that does not contribute to this has no place in the app, even if it is a good idea.
 
-These decisions are part of the product:
+If you want to add or change a feature, [open an issue](https://github.com/LuckJMG/BackSaw/issues) first and explain the problem that it solves. For a bug, describe the steps to reproduce it and your operating system.
+
+BackSaw is also an opinionated product, and these decisions are part of it:
 
 - Ratings have seven fixed steps, because with more of them the names start to mean the same.
 - Entries are the same for every kind of thing, so there are no fields only for games or only for books.

@@ -4,9 +4,11 @@
 
 # BackSaw
 
-You have forty games, a pile of books, and one free evening. BackSaw helps you decide what to start, because it puts first what promises the most for the time that it takes. It also remembers everything that you tried, even what you would prefer to forget.
+You have forty games, a pile of books, and one free evening. BackSaw helps you decide what to start, because it puts first what promises the most for the time that it takes. It also remembers everything that you finished or dropped, even what you would prefer to forget.
 
-It is a desktop app for games, books, movies, or anything else that piles up. It needs no account and no connection, since your data stays on your device.
+The idea is to take care of the past, the present, and the future of what you play, read, or watch, so you can remember what you tried, organize what you are doing now, and plan what comes next.
+
+BackSaw is a desktop app for games, books, movies, or anything else that piles up. It needs no account and no connection, since your data stays on your device.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/up-next-dark.png">

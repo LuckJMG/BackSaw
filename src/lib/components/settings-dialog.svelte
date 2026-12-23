@@ -20,6 +20,7 @@ import { errorText } from "#lib/errors.ts";
 import { refocus } from "#lib/focus.ts";
 import { loadMotion, MOTIONS, saveMotion } from "#lib/motion.ts";
 import { applyTheme, loadTheme, THEMES } from "#lib/theme.ts";
+import { version } from "../../../package.json";
 
 type Props = {
 	open?: boolean;
@@ -191,6 +192,7 @@ async function replaceAll(problem: string, load: () => Promise<Backlog[]>) {
 			<p role="alert" class="col-span-full text-danger select-text wrap-anywhere">{error}</p>
 		{/if}
 	</div>
+	<p class="text-xs text-muted select-text">BackSaw {version}</p>
 </Modal>
 
 <ConfirmDialog

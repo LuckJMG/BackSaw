@@ -1,8 +1,9 @@
 [package]
 name = "backsaw"
-version = "0.1.0"
+version = "1.0.0-rc.1"
 description = "Local-first backlog tracker with a priority score"
 authors = ["LuckJMG"]
+license = "MIT"
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

@@ -7,12 +7,12 @@ import InterestLabel from "#lib/components/interest-label.svelte";
 import Menu from "#lib/components/menu.svelte";
 import StatusIcon from "#lib/components/status-icon.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
-import { formatDate, futureRelease, today } from "#lib/dates.ts";
+import { futureRelease, today } from "#lib/dates.ts";
 import { type DbEntry, ENTRY_STATUSES, type EntryStatus } from "#lib/db.ts";
 import { refocus } from "#lib/focus.ts";
 import { duration } from "#lib/motion.ts";
 import { Order } from "#lib/order.ts";
-import { byPriority, hasPriority } from "#lib/priority.ts";
+import { byPriority, whyUnranked } from "#lib/priority.ts";
 import { formatDuration, formatScore, scoreDigits } from "#lib/score.ts";
 import {
 	besideGone,
@@ -43,22 +43,20 @@ const pending = $derived(
 	),
 );
 const now = today();
-const unreleased = $derived(
-	pending
+const ranked = $derived(pending.filter((e) => !whyUnranked(e, now)));
+// First the ones that the user can complete now, and then the releases by date.
+const unranked = $derived([
+	...pending.filter((e) => whyUnranked(e, now) && !futureRelease(e, now)),
+	...pending
 		.filter((e) => futureRelease(e, now))
 		.toSorted((a, b) => (a.released ?? "").localeCompare(b.released ?? "")),
-);
-const available = $derived(pending.filter((e) => !futureRelease(e, now)));
-const ranked = $derived(available.filter(hasPriority));
-// Without a position, because the app has nothing to rank them by.
-const incomplete = $derived(available.filter((e) => !hasPriority(e)));
+]);
 const items = $derived([
 	...group("In progress", active),
 	...group("Up next", ranked),
-	...group("Missing score or duration", incomplete),
-	...group("Not released yet", unreleased),
+	...group("Not ranked yet", unranked),
 ]);
-const shown = $derived([...active, ...available, ...unreleased]);
+const shown = $derived([...active, ...ranked, ...unranked]);
 const ids = $derived(shown.map((entry) => entry.id));
 const digits = $derived(scoreDigits(shown.map((entry) => entry.score)));
 let focusedId = $state<number | null>(null);
@@ -151,8 +149,8 @@ function setStatus(id: number, status: EntryStatus) {
 					</Menu>
 				{/if}
 			</div>
-			{#if futureRelease(entry, now)}
-				<span class="whitespace-nowrap text-muted tabular-nums">{formatDate(entry.released ?? "")}</span>
+			{#if entry.status === "pending"}
+				<span class="whitespace-nowrap text-muted tabular-nums">{whyUnranked(entry, now)}</span>
 			{/if}
 			{@render scoreColumn(formatScore(entry.score, digits))}
 			<span class="min-w-20 text-right whitespace-nowrap text-muted tabular-nums">{formatDuration(entry.duration, unit)}</span>

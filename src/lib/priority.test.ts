@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { byPriority } from "./priority";
+import { byPriority, whyUnranked } from "./priority";
 import { entry } from "./test-entry";
 
 test("the best score per unit of duration goes first", () => {
@@ -27,4 +27,15 @@ test("an entry without a score or a duration goes last", () => {
 		entry({ id: 3, score: 1, duration: 100 }),
 	]);
 	expect(out.map((e) => e.id)).toEqual([3, 1, 2]);
+});
+
+test("says why an entry has no position", () => {
+	const why = (over: Parameters<typeof entry>[0]) =>
+		whyUnranked(entry(over), "2026-12-23");
+	expect(why({})).toBeNull();
+	expect(why({ released: "2026" })).toBeNull();
+	expect(why({ score: null })).toBe("No score");
+	expect(why({ duration: null })).toBe("No duration");
+	expect(why({ score: null, duration: null })).toBe("No score or duration");
+	expect(why({ score: null, released: "2027-03" })).toBe("Mar 2027");
 });

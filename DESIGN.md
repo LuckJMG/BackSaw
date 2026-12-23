@@ -173,7 +173,7 @@ Tabs next to the name of the backlog switch between its views. The ranking and t
 
 ### Up next
 
-This view shows what to do now. Active entries come first, with their symbol and no position. Pending entries follow in order of priority, with their position before the title. The pending entries without a score or a duration go after them, in a group with no positions, because the app must not invent a priority. The entries that are not released go last, by date, and each row shows it. When the date comes, the entry moves to its place with no message.
+This view shows what to do now. Active entries come first, with their symbol and no position. Pending entries follow in order of priority, with their position before the title. The pending entries that cannot have a position go last, in the group "Not ranked yet", because the app must not invent a priority. Each row says what is missing, such as "No duration", or the release date. The ones that the user can complete now go first, and the releases follow by date. When the date comes, the entry moves to its place with no message.
 
 Each row shows the score, the duration, and the interest, because they decide the order. The titles of the columns of numbers go once, above the first group.
 

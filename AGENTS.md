@@ -33,10 +33,10 @@ Build one feature at a time, and add only the structure that the feature needs. 
 ## Domain terms
 
 - `score`: how good the entry is expected to be, before the user tries it. It feeds the priority.
-- `score` and `duration` can be empty. A pending entry without both of them has no priority, and Up next shows it in its own group. Never invent the missing value, also not in statistics.
+- `score` and `duration` can be empty. A pending entry without both of them has no priority, and goes in the group "Not ranked yet" of Up next. Never invent the missing value, also not in statistics.
 - `rating`: the opinion of the user afterwards. It does not feed the priority.
 - `finished`: the user reached the end. `completed`: the user did everything in it (100%).
-- `released`: the date when an entry comes out, also in the future, with the same partial forms as the other dates. A pending entry with a future one goes in its own group of Up next. The app sends no notification.
+- `released`: the date when an entry comes out, also in the future, with the same partial forms as the other dates. A pending entry with a future one also goes in "Not ranked yet". The app sends no notification.
 - `added`, `started`, `ended`: dates that the app sets when the status changes, and that the user can correct. Each one can be empty, a year, a year and a month, or a full date. Never invent the missing part, also not in statistics.
 - run: one time that the user goes through an entry. The status and the dates of the entry belong to the current run, and `earlier` holds the runs before it, with the newest one last. The review and the rating belong to the entry. An earlier run keeps the rating that the entry had.
 - `after`: the entry that the user wants to end before this one, such as the first season of a series. It is a personal order, not the official one. The pending entry waits, and is not in Up next, until the other one is finished or completed. In an export, it is a position in the list of entries, from 0.

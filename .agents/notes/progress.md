@@ -166,3 +166,4 @@
 - Decision (user, 2026-12-23): entries that are not released are the next feature, with a release date and their own group at the end of Up next.
 - Implemented (2026-12-23), both. No calendar and no notifications, because that is a different product.
 - Agent choices: a release date without a day counts from the first day of its month or year, a dropped entry keeps the next one out of Up next, and "Start" works on an entry that waits.
+- Decision (user, 2026-12-23): the entries without a score or a duration and the ones that are not released share one group, "Not ranked yet", and each row says why. This replaces the two groups. Reason: they felt like the same thing, and a release without values jumped from one group to the other.

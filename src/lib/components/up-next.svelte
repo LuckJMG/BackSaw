@@ -11,6 +11,7 @@ import { type DbEntry, ENTRY_STATUSES, type EntryStatus } from "#lib/db.ts";
 import { refocus } from "#lib/focus.ts";
 import { duration } from "#lib/motion.ts";
 import { byPriority } from "#lib/priority.ts";
+import { formatScore, scoreDigits } from "#lib/score.ts";
 import {
 	besideGone,
 	focusedEntry,
@@ -41,6 +42,9 @@ const items = $derived([
 	...group("Up next", pending),
 ]);
 const ids = $derived([...active, ...pending].map((entry) => entry.id));
+const digits = $derived(
+	scoreDigits([...active, ...pending].map((entry) => entry.score)),
+);
 let focusedId = $state<number | null>(null);
 const stopId = $derived(tabStop(ids, selectedId, focusedId));
 // The row that changes its group passes over the others.
@@ -77,6 +81,11 @@ function setStatus(id: number, status: EntryStatus) {
 	}}
 />
 
+<!-- Next to the open entry, which shows the score, this column folds. -->
+{#snippet scoreColumn(text: string)}
+	<span class="fold w-12 shrink-0 text-right text-muted tabular-nums @xl:unfold @xl:px-0"><span>{text}</span></span>
+{/snippet}
+
 {#snippet row(entry: DbEntry, position: number | null)}
 	<EntryRow {entry} selected={entry.id === selectedId} isTabStop={entry.id === stopId} {onSelect}>
 		{#snippet lead()}
@@ -92,8 +101,8 @@ function setStatus(id: number, status: EntryStatus) {
 				{/if}
 			</span>
 		{/snippet}
-		<!-- A click on the duration goes to the row below it. -->
-		<div class="pointer-events-none relative flex min-w-20 shrink-0 items-center justify-end self-stretch bg-inherit">
+		<!-- A click on these values goes to the row below them. -->
+		<div class="pointer-events-none relative flex shrink-0 items-center self-stretch bg-inherit">
 			<!-- It covers the end of the title, so that no space stays empty without the pointer. -->
 			<div
 				data-actions
@@ -126,7 +135,8 @@ function setStatus(id: number, status: EntryStatus) {
 					</Menu>
 				{/if}
 			</div>
-			<span class="whitespace-nowrap text-muted tabular-nums">{entry.duration} {unit}</span>
+			{@render scoreColumn(formatScore(entry.score, digits))}
+			<span class="min-w-20 text-right whitespace-nowrap text-muted tabular-nums">{entry.duration} {unit}</span>
 		</div>
 		<span class="w-14">
 			{#if entry.interest !== "neutral"}
@@ -152,7 +162,17 @@ function setStatus(id: number, status: EntryStatus) {
 					: ["group", !item.last && "border-b border-line", item.key === movedId && "relative z-10"]}
 			>
 				{#if "title" in item}
-					<h2 class="text-xs font-medium text-muted">{item.title}</h2>
+					<div class="flex gap-3 text-xs font-medium text-muted">
+						<h2 class="flex-1">{item.title}</h2>
+						<!-- The titles of the columns go once, above the first group. -->
+						{#if item === items[0]}
+							<div class="flex" aria-hidden="true">
+								{@render scoreColumn("Score")}
+								<span class="min-w-20 text-right">Duration</span>
+							</div>
+							<span class="w-14" aria-hidden="true"></span>
+						{/if}
+					</div>
 				{:else}
 					{@render row(item.entry, item.position)}
 				{/if}

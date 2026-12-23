@@ -25,7 +25,7 @@ import {
 import { refocus } from "#lib/focus.ts";
 import { duration } from "#lib/motion.ts";
 import { endedRuns, shownStatus } from "#lib/runs.ts";
-import { formatScore } from "#lib/score.ts";
+import { formatScore, scoreDigits } from "#lib/score.ts";
 import { searchTitles } from "#lib/search.ts";
 import {
 	focusedEntry,
@@ -135,13 +135,7 @@ const rows = $derived(
 		sort,
 	),
 );
-// The same decimals in each row, so that the points align.
-const scoreDigits = $derived(
-	Math.min(
-		2,
-		Math.max(...entries.map((e) => `${e.score}`.split(".")[1]?.length ?? 0)),
-	),
-);
+const digits = $derived(scoreDigits(entries.map((e) => e.score)));
 // A character needs about 0.5 rem, and `unfold` leaves 6 rem for the text of a column.
 const durationLength = $derived(
 	Math.max(...entries.map((e) => `${e.duration} ${unit ?? ""}`.length)),
@@ -379,7 +373,7 @@ function setFilters(next: Filters) {
 						{:else if column.key === "status"}
 							<StatusLabel status={shownStatus(entry)} />
 						{:else if column.key === "score"}
-							<span class="text-muted tabular-nums">{formatScore(entry.score, scoreDigits)}</span>
+							<span class="text-muted tabular-nums">{formatScore(entry.score, digits)}</span>
 						{:else if column.key === "duration"}
 							<span class="text-muted tabular-nums">{entry.duration} {unit}</span>
 						{:else if column.key === "interest"}

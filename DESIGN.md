@@ -175,7 +175,9 @@ Tabs next to the name of the backlog switch between its views. The ranking and t
 
 This view shows what to do now. Active entries come first, with their symbol and no position. Pending entries follow in order of priority, with their position before the title.
 
-The order is fixed. The rows do not drag, because a drag would suggest that the user can change it. A row under the pointer shows a button before the duration, which is "Start" in a pending entry and a menu of statuses in an active one. The row then moves to its new group.
+Each row shows the score, the duration, and the interest, because they decide the order. The titles of the columns of numbers go once, above the first group.
+
+The order is fixed. The rows do not drag, because a drag would suggest that the user can change it. A row under the pointer shows a button before the score, which is "Start" in a pending entry and a menu of statuses in an active one. The row then moves to its new group.
 
 ### History
 
@@ -202,7 +204,7 @@ A selected entry opens in a panel at the right of the list, for a look and for q
 - The buttons of the panel stay in the same place when it expands or collapses. The delete button is at the end of the entry, away from the buttons that only change the view.
 - When the panel opens or closes, the list changes its width at the same pace, and the columns that do not fit fold at the same time. When the panel expands, it slides over the list with a border and a shadow, so that its edge is clear.
 - The list keeps 384 px next to the panel. If there is no space for both, the panel covers the end of the list and has a shadow.
-- A narrow list hides what the open entry already shows. In All, it hides the score, the duration, the interest, and the dates, and in History, the status.
+- A narrow list hides what the open entry already shows. In Up next, it hides the score. In All, it hides the score, the duration, the interest, and the dates, and in History, the status.
 
 ### Fields
 

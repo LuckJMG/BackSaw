@@ -13,6 +13,12 @@ export function checkScore(value: () => number | null) {
 	};
 }
 
+// The same decimals for a whole list, so that the points align.
+export function scoreDigits(scores: number[]): number {
+	const decimals = scores.map((s) => String(s).split(".")[1]?.length ?? 0);
+	return Math.min(2, Math.max(0, ...decimals));
+}
+
 // A small score that would show as zero keeps all its decimals.
 export function formatScore(score: number, digits: number): string {
 	const text = score.toFixed(digits);

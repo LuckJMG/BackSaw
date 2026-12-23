@@ -178,3 +178,10 @@
 - Decision (user, 2026-12-23): the rows of Up next say "Don't have it" and not "To get", so that they match the checkbox. All shows no mark, because its order does not depend on it and the mark cut the titles.
 - Decision (user, 2026-12-23): a pending entry hides the review, unless it has a written one. This replaces the decision to show the template there. An active or a dropped entry shows it.
 - Agent choice: any status other than pending clears the mark.
+
+## Recommendation
+
+- Decision (user, 2026-12-23): an entry can say who or what recommended it, with the name "Recommended by". Rejected names: Source, Heard about it from, Why it's here.
+- Decision (user, 2026-12-23): a link is hidden behind the name, such as the name of the channel of a video.
+- Decision (user, 2026-12-23): the first version has only the field. Suggestions of names, a filter, and statistics by name wait until the user knows if they fill the field often.
+- Agent choice: one text and not two fields, because a second one would be almost always empty. The name can be read from the text later.

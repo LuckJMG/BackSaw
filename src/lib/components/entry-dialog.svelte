@@ -15,6 +15,7 @@ const EMPTY = {
 	after: null as number | null,
 	released: null as string | null,
 	missing: false,
+	recommender: "",
 };
 
 // The drafts of the backlogs that are not open. They last until the app closes.
@@ -143,6 +144,7 @@ async function submit() {
 			ended: isEnded(form.status) ? form.ended : null,
 			earlier: [],
 			missing: form.status === "pending" && form.missing,
+			recommender: form.recommender.trim() || null,
 		});
 		onAdded(entry);
 		if (bulk) {
@@ -242,7 +244,17 @@ async function submit() {
 		{#if form.status !== "pending" || form.review !== null}
 			<ReviewEditor class="min-h-24" value={form.review ?? backlog.template ?? ""} onInput={(text) => (form.review = text)} />
 		{/if}
-		<FoldSection label="Order and release date" storageKey="orderFields" bind:open={orderOpen}>
+		<FoldSection label="Recommendation, order, and release date" storageKey="orderFields" bind:open={orderOpen}>
+			<label class="col-span-full flex flex-col gap-2 font-medium">
+				Recommended by
+				<input
+					class="field font-normal"
+					name="recommender"
+					placeholder="A name, a link, or both"
+					autocomplete="off"
+					bind:value={form.recommender}
+				/>
+			</label>
 			<div class="col-span-full">
 				<EntryPicker
 					label="After"

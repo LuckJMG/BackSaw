@@ -78,6 +78,8 @@ export type EntryInput = {
 	released: string | null;
 	// The user does not have it yet. The rows of Up next say "Don't have it".
 	missing: boolean;
+	// Who or what recommended it: a name, a link, or both. See recommender.ts.
+	recommender: string | null;
 };
 
 export type DbEntry = EntryInput & { id: number };

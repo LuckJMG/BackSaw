@@ -2,9 +2,9 @@
 import { history, historyKeymap, standardKeymap } from "@codemirror/commands";
 import { Annotation } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
-import { openUrl } from "@tauri-apps/plugin-opener";
 import { onMount } from "svelte";
 import type { ClassValue } from "svelte/elements";
+import { openLink } from "#lib/links.ts";
 import { addressAtCursor, reviewPreview, toggleFormat } from "#lib/markdown.ts";
 
 type Props = {
@@ -31,14 +31,9 @@ let view: EditorView | undefined;
 let linkKeyHeld = $state(false);
 let linkError = $state<string | null>(null);
 
-async function openLink(address: string) {
+async function open(address: string) {
 	linkError = null;
-	try {
-		await openUrl(address);
-	} catch (e) {
-		console.error(e);
-		linkError = "The link did not open, make sure that its address is correct.";
-	}
+	linkError = await openLink(address);
 }
 
 const isLinkKey = (e: KeyboardEvent) => e.key === "Control" || e.key === "Meta";
@@ -74,7 +69,7 @@ onMount(() => {
 					key: "Mod-Enter",
 					run: ({ state }) => {
 						const address = addressAtCursor(state);
-						if (address) openLink(address);
+						if (address) open(address);
 						return address !== null;
 					},
 				},
@@ -105,7 +100,7 @@ onMount(() => {
 					if (e.button !== 0 || !(e.ctrlKey || e.metaKey) || !link)
 						return false;
 					e.preventDefault();
-					openLink(link.dataset.address ?? "");
+					open(link.dataset.address ?? "");
 					return true;
 				},
 			}),

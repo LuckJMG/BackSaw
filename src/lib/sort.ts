@@ -8,7 +8,7 @@ import { shownStatus } from "./runs";
 
 export type SortKey = Exclude<
 	keyof DbEntry,
-	"id" | "review" | "earlier" | "after" | "released" | "missing"
+	"id" | "review" | "earlier" | "after" | "released" | "missing" | "recommender"
 >;
 export type Sort = { key: SortKey; desc: boolean };
 

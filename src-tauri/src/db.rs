@@ -95,6 +95,8 @@ pub struct EntryInput {
     // The user does not have it yet. An export from before this field has no such entries.
     #[serde(default)]
     pub missing: bool,
+    // Who or what recommended it: a name, a link, or both.
+    pub recommender: Option<String>,
 }
 
 impl EntryInput {
@@ -203,13 +205,14 @@ CREATE TABLE IF NOT EXISTS entries (
     earlier TEXT NOT NULL DEFAULT '[]',
     after INTEGER REFERENCES entries(id) ON DELETE SET NULL,
     released TEXT,
-    missing INTEGER NOT NULL DEFAULT 0
+    missing INTEGER NOT NULL DEFAULT 0,
+    recommender TEXT
 )";
 
 const SELECT_BACKLOGS: &str =
     "SELECT id, name, unit, icon, template FROM backlogs ORDER BY position, id";
-const SELECT_ENTRIES: &str = "SELECT id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released, missing FROM entries WHERE backlog_id = ?1 ORDER BY id";
-const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released, missing) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)";
+const SELECT_ENTRIES: &str = "SELECT id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released, missing, recommender FROM entries WHERE backlog_id = ?1 ORDER BY id";
+const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released, missing, recommender) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)";
 
 fn unknown_option_err(field: &str, value: &str, options: &[&str]) -> String {
     format!(
@@ -291,7 +294,8 @@ fn insert(conn: &Connection, backlog_id: i64, input: EntryInput) -> Result<Entry
             runs_to_json(&input.earlier)?,
             input.after,
             input.released,
-            input.missing
+            input.missing,
+            input.recommender
         ],
     )
     .map_err(sql_err)?;
@@ -415,6 +419,7 @@ fn list(conn: &Connection, backlog_id: i64) -> Result<Vec<Entry>, String> {
                     after: r.get(12)?,
                     released: r.get(13)?,
                     missing: r.get(14)?,
+                    recommender: r.get(15)?,
                 },
             })
         })
@@ -426,7 +431,7 @@ fn update(conn: &Connection, id: i64, input: EntryInput) -> Result<Entry, String
     input.verify()?;
     let rows = conn
         .execute(
-            "UPDATE entries SET title = ?2, rating = ?3, status = ?4, score = ?5, duration = ?6, interest = ?7, review = ?8, added = ?9, started = ?10, ended = ?11, earlier = ?12, after = ?13, released = ?14, missing = ?15 WHERE id = ?1",
+            "UPDATE entries SET title = ?2, rating = ?3, status = ?4, score = ?5, duration = ?6, interest = ?7, review = ?8, added = ?9, started = ?10, ended = ?11, earlier = ?12, after = ?13, released = ?14, missing = ?15, recommender = ?16 WHERE id = ?1",
             params![
                 id,
                 input.title,
@@ -442,7 +447,8 @@ fn update(conn: &Connection, id: i64, input: EntryInput) -> Result<Entry, String
                 runs_to_json(&input.earlier)?,
                 input.after,
                 input.released,
-                input.missing
+                input.missing,
+                input.recommender
             ],
         )
         .map_err(sql_err)?;
@@ -700,6 +706,7 @@ mod tests {
             after: None,
             released: Some("2027-03".to_string()),
             missing: true,
+            recommender: Some("Ana".to_string()),
         }
     }
 
@@ -818,6 +825,7 @@ mod tests {
         assert_eq!(listed[0].input.rating, Some(7));
         assert_eq!(listed[0].input.released.as_deref(), Some("2027-03"));
         assert!(listed[0].input.missing);
+        assert_eq!(listed[0].input.recommender.as_deref(), Some("Ana"));
         assert_eq!(listed[0].input.earlier[0].ended.as_deref(), Some("2019"));
         assert!(list(&c, books).unwrap().is_empty());
     }

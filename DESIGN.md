@@ -214,11 +214,11 @@ The panel first shows what helps at the current moment of the entry. The rest is
 
 | Entry | In sight | In the section |
 |---|---|---|
-| Pending | Status with a "Start" button, score, duration, interest, "I have it", review if it has one | Entry before it, added and release dates, "Add next", "Add earlier run" |
-| Active | Rating, status, score, duration, dates of the run, interest, review | Entry before it, added and release dates, "Add next", "Add earlier run" |
-| Ended | Rating, status, dates of the run, "Add next", "Start again", "Add earlier run", review | Entry before it, score, duration, added date |
+| Pending | Status with a "Start" button, score, duration, interest, "I have it", review if it has one | Recommendation, entry before it, added and release dates, "Add next", "Add earlier run" |
+| Active | Rating, status, score, duration, dates of the run, interest, review | Recommendation, entry before it, added and release dates, "Add next", "Add earlier run" |
+| Ended | Rating, status, dates of the run, "Add next", "Start again", "Add earlier run", review | Recommendation, entry before it, score, duration, added date |
 
-- The label of the section names what it holds, because a word such as "More" hides it.
+- The label of the section names the main fields that it holds, because a word such as "More" hides them. It fits in one line of the panel.
 - The earlier runs that exist are always in sight.
 - The app remembers if the section is open, apart for ended entries and for the others.
 - The section does not close while a field in it has a value that is not valid.
@@ -228,6 +228,14 @@ The panel first shows what helps at the current moment of the entry. The rest is
 "I have it" is a checkbox for a pending entry. It is on by default, so the user clears it only for the exceptions, and the rows of those entries say "Don't have it" in Up next. The label is what the user would say, so it needs no explanation next to it. Any other status turns it on again, because the user has what they started, and Undo brings the old value back.
 
 The name does not mention a purchase, because an entry can also come from a library, a friend, or a subscription.
+
+### Recommended by
+
+One optional text says who or what recommended the entry: a name, a link, or both. It reminds the user why the entry is in the backlog.
+
+- With a value, the panel says "Recommended by" and the name below the title, in every status. A long name ends with an ellipsis.
+- A link never shows its address there. The name is the link, or the name of the site if the user wrote only the address. The app does not look for the title of the page, because it does not connect to the internet for this.
+- The lists do not show it, because it does not decide the order.
 
 ### Order
 
@@ -278,7 +286,7 @@ A new entry uses a dialog, because it has only short values. Only the title is r
 
 The interest goes after the score and the duration, as in the panel and in the lists. The status decides which fields the dialog shows. The rating and the review appear if the entry is not pending, and the end date appears if it ended. The interest goes away if it ended, because it decides nothing then. "I have it" appears only if it is pending.
 
-A closed section holds the entry that goes before the new one and the release date, and the app remembers if it is open. "Add next" opens it. With "Add several", each entry then goes after the last one.
+A closed section holds the recommendation, the entry that goes before the new one, and the release date, and the app remembers if it is open. "Add next" opens it. With "Add several", each entry then goes after the last one. The recommendation stays for the next one too, because several entries can come from one list.
 
 If the user closes the dialog of an entry or of a backlog without saving, the dialog keeps the text as a draft until the app closes. Each backlog has its own drafts. A dialog that opens with a draft shows a "Discard draft" button, which brings back the first values.
 
@@ -312,7 +320,7 @@ In a dialog or a form, the error goes next to the action, in `danger`. Anywhere 
 |---|---|
 | A change does not save | Keeps the change on the screen, with a "Try again" button. If the user closes the window, it stays open the first time to show the error, and closes the second time. |
 | A field has a value that is not valid | Shows the reason in the field. If the panel closes, a message says which field did not save. |
-| A link does not open | Shows the error below the review. |
+| A link does not open | Shows the error below the review, or below the recommendation. |
 | The backlogs do not load | Shows the error in the whole window, with the path of the data file and a "Try again" button. |
 | The entries of a backlog do not load | Shows the error in the place of the list, with a "Try again" button. |
 | An import has an error | Names the entry with the problem, and says that nothing changed. |

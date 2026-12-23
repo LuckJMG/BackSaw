@@ -28,7 +28,9 @@ import {
 	RATING_VALUES,
 } from "#lib/db.ts";
 import { refocus } from "#lib/focus.ts";
+import { openLink } from "#lib/links.ts";
 import { Order } from "#lib/order.ts";
+import { parseRecommender } from "#lib/recommender.ts";
 import { cancelRun, startAgain } from "#lib/runs.ts";
 import { checkScore } from "#lib/score.ts";
 import { isComposing, isDialogOpen, shortcut } from "#lib/shortcuts.ts";
@@ -88,6 +90,10 @@ const showsReview = $derived(
 const order = $derived(new Order(entries));
 const waitsFor = $derived(order.waitsFor(entry));
 const release = $derived(futureRelease(entry, today()));
+const recommender = $derived(
+	entry.recommender ? parseRecommender(entry.recommender) : null,
+);
+let linkError = $state<string | null>(null);
 
 let openRun = $state<number | null>(null);
 let root: HTMLElement;
@@ -210,6 +216,23 @@ function onkeydown(e: KeyboardEvent) {
 	</div>
 {/snippet}
 
+{#snippet recommendation()}
+	<label class="col-span-full flex flex-col gap-2 font-medium">
+		Recommended by
+		<input
+			class="field font-normal"
+			name="recommender"
+			placeholder="A name, a link, or both"
+			autocomplete="off"
+			value={entry.recommender}
+			onchange={(e) => {
+				linkError = null;
+				saveField(e, (input) => ({ recommender: input.value.trim() || null }));
+			}}
+		/>
+	</label>
+{/snippet}
+
 {#snippet next()}
 	{#each order.nextOf(entry.id) as { id, title } (id)}
 		<button type="button" class="btn btn-outline min-w-0 shrink px-2" title="Next: {title}" onclick={() => onOpen(id)}>
@@ -280,7 +303,7 @@ function onkeydown(e: KeyboardEvent) {
 			autocomplete="off"
 			onchange={(e) => saveField(e, (input) => ({ title: input.value.trim() }))}
 		/>
-		{#if waitsFor || release}
+		{#if waitsFor || release || recommender}
 			<div class="-mt-3 text-muted">
 				{#if waitsFor}
 					<p>
@@ -290,6 +313,30 @@ function onkeydown(e: KeyboardEvent) {
 				{/if}
 				{#if release}
 					<p>Not released until {formatDate(release)}</p>
+				{/if}
+				{#if recommender}
+					{const { name, address } = $derived(recommender)}
+					<p class="flex gap-1" title={name}>
+						<span class="shrink-0">Recommended by</span>
+						{#if address}
+							<button
+								type="button"
+								class="truncate underline hover:text-text"
+								title={address}
+								onclick={async () => {
+									linkError = null;
+									linkError = await openLink(address);
+								}}
+							>
+								{name}
+							</button>
+						{:else}
+							<span class="truncate">{name}</span>
+						{/if}
+					</p>
+					{#if linkError}
+						<p role="alert" class="text-danger">{linkError}</p>
+					{/if}
 				{/if}
 			</div>
 		{/if}
@@ -401,13 +448,15 @@ function onkeydown(e: KeyboardEvent) {
 		{/if}
 		<!-- What does not help at this moment of the entry waits here. -->
 		{#if isEnded(entry.status)}
-			<FoldSection label="Order, score, duration, and added date" storageKey="endedFields">
+			<FoldSection label="Recommendation, order, score, and dates" storageKey="endedFields">
+				{@render recommendation()}
 				{@render after()}
 				{@render scoreAndDuration()}
 				{@render addedDate()}
 			</FoldSection>
 		{:else}
-			<FoldSection label="Order, dates, and earlier runs" storageKey="pendingFields">
+			<FoldSection label="Recommendation, order, dates, and runs" storageKey="pendingFields">
+				{@render recommendation()}
 				{@render after()}
 				{@render addedDate()}
 				<DateField label="Release date" value={entry.released} onChange={(released) => save({ released })} />

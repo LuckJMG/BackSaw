@@ -32,7 +32,7 @@ Each backlog has three views:
 - History shows what you finished, completed, or dropped, with your rating and the first sentence of your review.
 - All shows every entry, with search, filters, and changes to several entries at once.
 
-The ratings go from Blasphemy to Masterpiece. An entry also holds a review in Markdown, its dates, and the earlier times that you went through it, so you can see how your opinion changed with each replay.
+The ratings go from Blasphemy to Masterpiece. An entry also holds a review in Markdown, who recommended it, its dates, and the earlier times that you went through it, so you can see how your opinion changed with each replay.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/entry-dark.png">

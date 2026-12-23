@@ -51,6 +51,7 @@ const FIELD_NAMES: Record<string, string> = {
 	after: "order",
 	released: "release date",
 	missing: '"I have it"',
+	recommender: "recommendation",
 };
 
 // After the view closes, the props can already hold the next backlog.

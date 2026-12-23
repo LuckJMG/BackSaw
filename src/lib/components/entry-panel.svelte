@@ -1,6 +1,7 @@
 <script lang="ts">
 import MaximizeIcon from "@lucide/svelte/icons/maximize-2";
 import MinimizeIcon from "@lucide/svelte/icons/minimize-2";
+import PlayIcon from "@lucide/svelte/icons/play";
 import PlusIcon from "@lucide/svelte/icons/plus";
 import RepeatIcon from "@lucide/svelte/icons/repeat";
 import Trash2Icon from "@lucide/svelte/icons/trash-2";
@@ -8,6 +9,7 @@ import XIcon from "@lucide/svelte/icons/x";
 import { onDestroy, onMount, untrack } from "svelte";
 import DateField from "#lib/components/date-field.svelte";
 import EarlierRuns from "#lib/components/earlier-runs.svelte";
+import FoldSection from "#lib/components/fold-section.svelte";
 import InterestLabel from "#lib/components/interest-label.svelte";
 import OptionGroup from "#lib/components/option-group.svelte";
 import RatingBar from "#lib/components/rating-bar.svelte";
@@ -68,7 +70,8 @@ const hasRating = $derived(
 
 let openRun = $state<number | null>(null);
 let root: HTMLElement;
-let runButtons: HTMLElement;
+let statusField: HTMLElement;
+let runButtons = $state<HTMLElement>();
 // An import can bring a value that is not valid here, and the user did not lose that one.
 const edited = new Set<HTMLInputElement>();
 
@@ -115,6 +118,10 @@ function saveReview() {
 }
 onDestroy(saveReview);
 
+// For a button that goes away after its own click.
+const focusAction = () =>
+	refocus(() => (runButtons ?? statusField).querySelector("button"));
+
 function onkeydown(e: KeyboardEvent) {
 	// Escape also cancels a text composition.
 	if (isComposing(e)) return;
@@ -135,6 +142,54 @@ function onkeydown(e: KeyboardEvent) {
 </script>
 
 <svelte:window {onkeydown} />
+
+{#snippet scoreAndDuration()}
+	<label class="flex flex-col gap-2 font-medium">
+		Score
+		<input
+			class="field font-normal"
+			name="score"
+			type="number"
+			step="any"
+			{@attach checkScore(() => entry.score)}
+			required
+			value={entry.score}
+			onchange={(e) => saveField(e, (input) => ({ score: input.valueAsNumber }))}
+		/>
+	</label>
+	<label class="flex flex-col gap-2 font-medium">
+		Duration{unit ? ` (${unit})` : ""}
+		<input
+			class="field font-normal"
+			name="duration"
+			type="number"
+			min="1"
+			required
+			value={entry.duration}
+			onchange={(e) => saveField(e, (input) => ({ duration: input.valueAsNumber }))}
+		/>
+	</label>
+{/snippet}
+
+{#snippet addedDate()}
+	<DateField label="Added" value={entry.added} onChange={(added) => save({ added })} />
+{/snippet}
+
+{#snippet addEarlierRun()}
+	<button
+		type="button"
+		class="btn btn-outline px-2"
+		onclick={() => {
+			// The last run is the one that "Cancel run" brings back.
+			openRun = 0;
+			const run = { status: "finished", started: null, ended: null, rating: null } as const;
+			save({ earlier: [run, ...entry.earlier] });
+		}}
+	>
+		<PlusIcon />
+		Add earlier run
+	</button>
+{/snippet}
 
 <div
 	bind:this={root}
@@ -184,42 +239,37 @@ function onkeydown(e: KeyboardEvent) {
 			<RatingBar value={entry.rating} onChange={(rating) => save({ rating })} />
 		{/if}
 		<div class="grid grid-cols-2 gap-4">
-			<Select
-				label="Status"
-				value={entry.status}
-				options={ENTRY_STATUSES}
-				onChange={(status) => save({ status })}
-			>
-				{#snippet render(status)}
-					<StatusLabel {status} />
-				{/snippet}
-			</Select>
-			<DateField label="Added" value={entry.added} onChange={(added) => save({ added })} />
-			<label class="flex flex-col gap-2 font-medium">
-				Score
-				<input
-					class="field font-normal"
-					name="score"
-					type="number"
-					step="any"
-					{@attach checkScore(() => entry.score)}
-					required
-					value={entry.score}
-					onchange={(e) => saveField(e, (input) => ({ score: input.valueAsNumber }))}
-				/>
-			</label>
-			<label class="flex flex-col gap-2 font-medium">
-				Duration{unit ? ` (${unit})` : ""}
-				<input
-					class="field font-normal"
-					name="duration"
-					type="number"
-					min="1"
-					required
-					value={entry.duration}
-					onchange={(e) => saveField(e, (input) => ({ duration: input.valueAsNumber }))}
-				/>
-			</label>
+			<div bind:this={statusField}>
+				<Select
+					label="Status"
+					value={entry.status}
+					options={ENTRY_STATUSES}
+					onChange={(status) => save({ status })}
+				>
+					{#snippet render(status)}
+						<StatusLabel {status} />
+					{/snippet}
+				</Select>
+			</div>
+			<!-- The next field starts a new row. -->
+			<div class="flex flex-col justify-end">
+				{#if entry.status === "pending"}
+					<button
+						type="button"
+						class="btn btn-outline"
+						onclick={() => {
+							save({ status: "active" });
+							focusAction();
+						}}
+					>
+						<PlayIcon />
+						Start
+					</button>
+				{/if}
+			</div>
+			{#if !isEnded(entry.status)}
+				{@render scoreAndDuration()}
+			{/if}
 			{#if entry.status !== "pending"}
 				<DateField label="Started" value={entry.started} onChange={(started) => save({ started })} />
 				<!-- An active entry has no end yet, and the disabled field keeps the row complete. -->
@@ -251,51 +301,55 @@ function onkeydown(e: KeyboardEvent) {
 				onChange={(earlier) => {
 					save({ earlier });
 					// Without earlier runs, the whole section goes away.
-					if (earlier.length === 0) refocus(() => runButtons?.lastElementChild);
+					if (earlier.length === 0) focusAction();
 				}}
 			/>
 		{/if}
 		<!-- "Start again" and "Cancel run" take the place of each other. -->
-		<div bind:this={runButtons} class="grid grid-cols-2 gap-4">
-			{#if isEnded(entry.status)}
-				<button
-					type="button"
-					class="btn btn-outline px-2"
-					onclick={() => {
-						save(startAgain(entry, today()));
-						refocus(() => runButtons?.firstElementChild);
-					}}
-				>
-					<RepeatIcon />
-					Start again
-				</button>
-			{:else if entry.earlier.length > 0}
-				<button
-					type="button"
-					class="btn btn-outline px-2"
-					onclick={() => {
-						openRun = null;
-						save(cancelRun(entry) ?? {});
-						refocus(() => runButtons?.firstElementChild);
-					}}
-				>
-					Cancel run
-				</button>
-			{/if}
-			<button
-				type="button"
-				class="btn btn-outline px-2"
-				onclick={() => {
-					// The last run is the one that "Cancel run" brings back.
-					openRun = 0;
-					const run = { status: "finished", started: null, ended: null, rating: null } as const;
-					save({ earlier: [run, ...entry.earlier] });
-				}}
-			>
-				<PlusIcon />
-				Add earlier run
-			</button>
-		</div>
+		{#if isEnded(entry.status) || entry.earlier.length > 0}
+			<div bind:this={runButtons} class="grid grid-cols-2 gap-4">
+				{#if isEnded(entry.status)}
+					<button
+						type="button"
+						class="btn btn-outline px-2"
+						onclick={() => {
+							save(startAgain(entry, today()));
+							focusAction();
+						}}
+					>
+						<RepeatIcon />
+						Start again
+					</button>
+					{@render addEarlierRun()}
+				{:else}
+					<button
+						type="button"
+						class="btn btn-outline px-2"
+						onclick={() => {
+							openRun = null;
+							save(cancelRun(entry) ?? {});
+							focusAction();
+						}}
+					>
+						Cancel run
+					</button>
+				{/if}
+			</div>
+		{/if}
+		<!-- What does not help at this moment of the entry waits here. -->
+		{#if isEnded(entry.status)}
+			<FoldSection label="Score, duration, and added date" storageKey="endedFields">
+				{@render scoreAndDuration()}
+				{@render addedDate()}
+			</FoldSection>
+		{:else}
+			<FoldSection label="Added date and earlier runs" storageKey="pendingFields">
+				{@render addedDate()}
+				<div class="flex flex-col justify-end">
+					{@render addEarlierRun()}
+				</div>
+			</FoldSection>
+		{/if}
 		<ReviewEditor
 			class={expanded ? "min-h-96 p-4 text-base/relaxed" : "min-h-48"}
 			value={entry.review ?? template ?? ""}

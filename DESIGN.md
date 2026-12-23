@@ -204,19 +204,34 @@ A selected entry opens in a panel at the right of the list, for a look and for q
 - The list keeps 384 px next to the panel. If there is no space for both, the panel covers the end of the list and has a shadow.
 - A narrow list hides what the open entry already shows. In All, it hides the score, the duration, the interest, and the dates, and in History, the status.
 
+### Fields
+
+The panel first shows what helps at the current moment of the entry. The rest is one step away, in a section above the review that opens with a click. It is above it, because a long review would push it out of sight.
+
+| Entry | In sight | In the section |
+|---|---|---|
+| Pending | Status with a "Start" button, score, duration, interest, review | Added date, "Add earlier run" |
+| Active | Rating, status, score, duration, dates of the run, interest, review | Added date, "Add earlier run" |
+| Ended | Rating, status, dates of the run, "Start again", "Add earlier run", review | Score, duration, added date |
+
+- The label of the section names what it holds, because a word such as "More" hides it.
+- The earlier runs that exist are always in sight.
+- The app remembers if the section is open, apart for ended entries and for the others.
+- The section does not close while a field in it has a value that is not valid.
+
 ### Saving
 
 Each edit saves on its own, and a message with an Undo button appears for 8 seconds. A review saves after a pause of 0.8 seconds, and at least every 5 seconds while the user types. If the user closes the window, the app saves the last changes first.
 
 ### Dates
 
-Started and Ended go side by side, because they belong together, and Added goes apart. While an entry is active, Ended is disabled and says "In progress".
+Started and Ended go side by side, because they belong together. While an entry is active, Ended is disabled and says "In progress".
 
 A date field accepts text, and its button opens a calendar that goes from the years to the months and the days. Each step saves the date, so the user can stop at the year or at the month.
 
 ### Runs
 
-A replay stays in the same entry, with one review that the user updates. "Start again" starts a new run, and "Cancel run" goes back to the last one. With only one run, the panel does not mention runs.
+A replay stays in the same entry, with one review that the user updates. "Start again" starts a new run, and "Cancel run" goes back to the last one. An entry that did not end mentions the runs only in its section, unless it has an earlier one.
 
 The earlier runs go below the fields of the current one. Each row has the status, the dates, and the rating of that time, and a click opens its fields.
 

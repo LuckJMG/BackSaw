@@ -1,0 +1,50 @@
+<script lang="ts">
+import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
+import type { Snippet } from "svelte";
+import { slide } from "svelte/transition";
+import { duration } from "#lib/motion.ts";
+
+type Props = {
+	// It says what the section holds.
+	label: string;
+	// Where the app remembers if the section is open.
+	storageKey: string;
+	children: Snippet;
+};
+
+let { label, storageKey, children }: Props = $props();
+
+const id = $props.id();
+// svelte-ignore state_referenced_locally (the key of a section does not change)
+let open = $state(localStorage.getItem(storageKey) === "open");
+let content = $state<HTMLElement>();
+
+function toggle() {
+	// A closed section would lose a value that is not saved, so it stays open and shows the reason.
+	const invalid = content?.querySelector<HTMLInputElement>("input:invalid");
+	if (invalid) {
+		invalid.reportValidity();
+		return;
+	}
+	open = !open;
+	localStorage.setItem(storageKey, open ? "open" : "closed");
+}
+</script>
+
+<section>
+	<button
+		type="button"
+		class="btn btn-ghost -ml-3"
+		aria-expanded={open}
+		aria-controls={open ? id : undefined}
+		onclick={toggle}
+	>
+		<ChevronRightIcon class={["transition-transform", open && "rotate-90"]} />
+		{label}
+	</button>
+	{#if open}
+		<div {id} bind:this={content} class="grid grid-cols-2 gap-4 pt-2" transition:slide={{ duration: duration(150) }}>
+			{@render children()}
+		</div>
+	{/if}
+</section>

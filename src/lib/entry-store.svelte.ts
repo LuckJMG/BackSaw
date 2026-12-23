@@ -89,7 +89,7 @@ export class EntryStore {
 		if (this.closed) this.#onLost(reason);
 		// The list keeps the change, so that the user does not lose the text.
 		this.error = {
-			text: `The change was not saved. ${reason}`,
+			text: `Not saved: ${reason}`,
 			canRetry: true,
 		};
 		this.undo = null;

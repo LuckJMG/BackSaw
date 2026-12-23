@@ -145,17 +145,9 @@ async function warnInvalid(id: number, fields: string[]) {
 	await tick();
 	// A deleted entry has nothing to save.
 	if (!entries?.some((e) => e.id === id)) return;
-	if (store.closed)
-		onLost(
-			backlogId,
-			`The value of the ${fields.join(" and the ")} is not valid.`,
-		);
-	else
-		store.invalid = fields
-			.map(
-				(name) => `The ${name} was not saved, because its value is not valid.`,
-			)
-			.join(" ");
+	const reason = `The value of the ${fields.join(" and the ")} is not valid.`;
+	if (store.closed) onLost(backlogId, reason);
+	else store.invalid = `Not saved: ${reason}`;
 }
 
 function askToDelete(ids: number[]) {
@@ -380,7 +372,7 @@ function onkeydown(e: KeyboardEvent) {
 		try {
 			await deleteEntries(ids);
 		} catch (e) {
-			store.error = { text: `Nothing was deleted. ${errorText(e)}`, canRetry: false };
+			store.error = { text: `Not deleted: ${errorText(e)}`, canRetry: false };
 			return;
 		}
 		const beside = besideGone(shownIds(), ids);

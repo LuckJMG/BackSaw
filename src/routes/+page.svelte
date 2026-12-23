@@ -58,7 +58,7 @@ async function saveOrder() {
 	try {
 		await reorderBacklogs((backlogs ?? []).map((b) => b.id));
 	} catch (e) {
-		error = `The order was not saved. ${errorText(e)}`;
+		error = `Order not saved: ${errorText(e)}`;
 		// The list must show the order that the database has.
 		backlogs = await listBacklogs();
 	}
@@ -162,7 +162,7 @@ function toggleSidebar() {
 				onLost={(id, reason) => {
 					// After a delete or an import, the change has no backlog any more.
 					const lost = backlogs?.find((b) => b.id === id);
-					if (lost) error = `The last change in "${lost.name}" was not saved. ${reason}`;
+					if (lost) error = `Last change in "${lost.name}" not saved: ${reason}`;
 				}}
 			/>
 		{/key}

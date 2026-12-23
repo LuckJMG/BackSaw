@@ -41,7 +41,7 @@ $effect(() => {
 
 function noFileWindow(e: unknown): never {
 	console.error(e);
-	throw "The window to choose a file did not open. Try again. If it does not work, close BackSaw and open it again.";
+	throw "The file window did not open, so try again or restart BackSaw.";
 }
 
 async function exportJson() {
@@ -57,7 +57,7 @@ async function exportJson() {
 		await exportBacklogs(path);
 		exported = path.split(/[\\/]/).at(-1) ?? path;
 	} catch (e) {
-		error = `The export was not saved. ${errorText(e)}`;
+		error = `Not exported: ${errorText(e)}`;
 	} finally {
 		busy = false;
 		// The button was disabled during the export.
@@ -86,13 +86,13 @@ async function runImport() {
 	try {
 		const text = await readTextFile(pendingImportPath).catch((e) => {
 			console.error(e);
-			throw "BackSaw cannot read the file. Make sure that it exists and that you can open it, or choose a different file.";
+			throw "BackSaw cannot open the file, so choose a different one.";
 		});
 		const result = await importBacklogs(text);
 		onReplaced?.(result);
 		open = false;
 	} catch (e) {
-		error = `Nothing was imported, and your backlogs did not change. ${errorText(e)}`;
+		error = `Not imported: ${errorText(e)}`;
 	} finally {
 		busy = false;
 	}

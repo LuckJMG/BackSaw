@@ -42,7 +42,7 @@ pub struct BacklogInput {
 impl BacklogInput {
     fn verify(&self) -> Result<(), String> {
         if self.name.trim().is_empty() {
-            return Err("The name is empty. Write a name.".to_string());
+            return Err("Write a name.".to_string());
         }
         Ok(())
     }
@@ -91,14 +91,12 @@ pub struct EntryInput {
 impl EntryInput {
     fn verify(&self) -> Result<(), String> {
         if self.title.trim().is_empty() {
-            return Err("The title is empty. Write a title.".to_string());
+            return Err("Write a title.".to_string());
         }
         let ratings = self.earlier.iter().map(|run| run.rating);
         for r in ratings.chain([self.rating]).flatten() {
             if !(1..=7).contains(&r) {
-                return Err(format!(
-                    "The rating {r} does not exist. Use a number from 1 to 7."
-                ));
+                return Err(format!("The rating {r} must be a number from 1 to 7."));
             }
         }
         if !STATUSES.contains(&self.status.as_str()) {
@@ -130,7 +128,7 @@ impl EntryInput {
         {
             if !is_date(date) {
                 return Err(format!(
-                    "The date \"{date}\" is not valid. Use 2024, 2024-03, or 2024-03-15."
+                    "The date \"{date}\" must exist and look like 2024, 2024-03, or 2024-03-15."
                 ));
             }
         }
@@ -203,7 +201,7 @@ const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, sc
 
 fn unknown_option_err(field: &str, value: &str, options: &[&str]) -> String {
     format!(
-        "The {field} \"{value}\" does not exist. Use one of these: {}.",
+        "The {field} \"{value}\" must be one of these: {}.",
         options.join(", ")
     )
 }
@@ -212,8 +210,7 @@ fn unknown_option_err(field: &str, value: &str, options: &[&str]) -> String {
 // The same text is in `errors.ts`.
 fn unexpected(e: impl Display) -> String {
     eprintln!("Unexpected error: {e}");
-    "Something unexpected happened. Try again. If it does not work, close BackSaw and open it again."
-        .to_string()
+    "Something went wrong, so try again or restart BackSaw.".to_string()
 }
 
 // The user reads this text, so it says what happened and what to do.
@@ -221,19 +218,20 @@ fn sql_err(e: rusqlite::Error) -> String {
     if let rusqlite::Error::SqliteFailure(f, _) = &e {
         // The current tables accept every empty value that the app sends.
         if f.extended_code.get() == rusqlite::ffi::SQLITE_CONSTRAINT_NOTNULL {
-            return "Your data is from an older version of BackSaw, which needs a value in every field. Fill in the empty fields and try again.".to_string();
+            return "Your data is from an older version of BackSaw, so fill in every empty field."
+                .to_string();
         }
     }
     match e.sqlite_error_code() {
-        Some(ErrorCode::DiskFull) => "The disk is full. Free some space and try again.".to_string(),
+        Some(ErrorCode::DiskFull) => "The disk is full, so free some space and try again.".to_string(),
         Some(ErrorCode::DatabaseBusy | ErrorCode::DatabaseLocked) => {
-            "A different program uses the data file. Close it and try again.".to_string()
+            "A different program uses your data, so close it and try again.".to_string()
         }
         Some(ErrorCode::ReadOnly | ErrorCode::CannotOpen | ErrorCode::PermissionDenied) => {
-            "BackSaw cannot open or change its data file. Make sure that you can change that file and its folder, and try again.".to_string()
+            "BackSaw needs permission to change its data file and the folder of that file.".to_string()
         }
         Some(ErrorCode::DatabaseCorrupt | ErrorCode::NotADatabase) => {
-            "The data file is damaged. Move it to a different folder and try again. BackSaw then starts empty, and you can import your last export.".to_string()
+            "Your data file is damaged, so move it to a different folder and import your last export.".to_string()
         }
         _ => unexpected(e),
     }
@@ -254,7 +252,7 @@ fn name_err(e: rusqlite::Error, name: &str) -> String {
         rusqlite::Error::SqliteFailure(f, _)
             if f.extended_code.get() == rusqlite::ffi::SQLITE_CONSTRAINT_UNIQUE =>
         {
-            format!("A backlog with the name \"{name}\" already exists. Use a different name.")
+            format!("You already have a backlog with the name \"{name}\".")
         }
         e => sql_err(e),
     }
@@ -292,7 +290,7 @@ fn init(conn: &Connection) -> Result<(), String> {
     for select in [SELECT_BACKLOGS, SELECT_ENTRIES] {
         if let Err(e) = conn.prepare(select) {
             return Err(match e {
-                rusqlite::Error::SqlInputError { .. } => "The data file is from a different version of BackSaw. Open it with that version and export your data. Then move the file to a different folder, try again, and import the export.".to_string(),
+                rusqlite::Error::SqlInputError { .. } => "Your data is from a different version of BackSaw, so move this file to a different folder to start again.".to_string(),
                 e => sql_err(e),
             });
         }
@@ -302,11 +300,11 @@ fn init(conn: &Connection) -> Result<(), String> {
 
 fn open_file(file: &Path) -> Result<Connection, String> {
     if let Some(dir) = file.parent() {
-        std::fs::create_dir_all(dir)
-            .map_err(|e| {
-                eprintln!("The data folder failed: {e}");
-                "BackSaw cannot create the folder for its data. Make sure that the disk has space and that you can change files there, and try again.".to_string()
-            })?;
+        std::fs::create_dir_all(dir).map_err(|e| {
+            eprintln!("The data folder failed: {e}");
+            "BackSaw cannot create its data folder, so make sure that the disk has space."
+                .to_string()
+        })?;
     }
     let conn = Connection::open(file).map_err(sql_err)?;
     conn.busy_timeout(BUSY_TIMEOUT).map_err(sql_err)?;
@@ -452,7 +450,7 @@ fn remove_entries(conn: &mut Connection, ids: &[i64]) -> Result<(), String> {
 fn import(conn: &mut Connection, json: &str) -> Result<Vec<Backlog>, String> {
     let payload: FileEnvelope = serde_json::from_str(json).map_err(|e| {
         eprintln!("The import failed: {e}");
-        "BackSaw cannot read this file. It is damaged, from a different version, or not a BackSaw export. Choose a different file.".to_string()
+        "BackSaw cannot read this file, so choose a different one.".to_string()
     })?;
     let tx = conn.transaction().map_err(sql_err)?;
     // The cascade deletes the entries.
@@ -463,7 +461,7 @@ fn import(conn: &mut Connection, json: &str) -> Result<Vec<Backlog>, String> {
         for input in entries {
             input.verify().map_err(|e| {
                 let (title, name) = (&input.title, &backlog.input.name);
-                format!("The entry \"{title}\" of \"{name}\" has an error. {e}")
+                format!("\"{title}\" in \"{name}\": {e}")
             })?;
             insert(&tx, backlog.id, input)?;
         }
@@ -496,7 +494,7 @@ fn write_export(file: &Path, json: &str) -> Result<(), String> {
         .and_then(|()| std::fs::rename(&temporary, &target))
         .map_err(|_| {
             let _ = std::fs::remove_file(&temporary);
-            "Make sure that you can change files in that folder and that the disk has space, or choose a different folder.".to_string()
+            "BackSaw cannot save the file there, so choose a different folder.".to_string()
         })
 }
 
@@ -773,11 +771,11 @@ mod tests {
         let books = add_backlog_named(&c, "Books");
         assert_eq!(
             insert_backlog(&c, named("  ")).err().unwrap(),
-            "The name is empty. Write a name."
+            "Write a name."
         );
         assert_eq!(
             insert_backlog(&c, named("games")).err().unwrap(),
-            "A backlog with the name \"games\" already exists. Use a different name."
+            "You already have a backlog with the name \"games\"."
         );
         assert!(change_backlog(&c, books, named("GAMES")).is_err());
     }
@@ -855,7 +853,7 @@ mod tests {
         let bad_second = r#"{"backlogs":[{"name":"A","unit":null,"entries":[]},{"name":"a","unit":null,"entries":[]}]}"#;
         assert_eq!(
             import(&mut c, bad_second).err().unwrap(),
-            "A backlog with the name \"a\" already exists. Use a different name."
+            "You already have a backlog with the name \"a\"."
         );
         assert_eq!(export(&c).unwrap(), before);
         assert_eq!(list(&c, games).unwrap().len(), 1);
@@ -891,11 +889,11 @@ mod tests {
         let bad = export(&c).unwrap().replace("8.7", "0");
         assert_eq!(
             import(&mut c, &bad).err().unwrap(),
-            "The entry \"Hades\" of \"Games\" has an error. The score must be more than 0."
+            "\"Hades\" in \"Games\": The score must be more than 0."
         );
         let missing = import(&mut c, r#"{"games":[]}"#).err().unwrap();
         assert!(
-            missing.starts_with("BackSaw cannot read this file."),
+            missing.starts_with("BackSaw cannot read this file"),
             "{missing}"
         );
     }
@@ -924,7 +922,7 @@ mod tests {
         assert!(open_file(&file)
             .err()
             .unwrap()
-            .contains("A different program uses the data file"));
+            .contains("A different program uses your data"));
 
         add_backlog_named(&first, "Games");
         assert!(open_file(&file).is_err());
@@ -955,7 +953,7 @@ mod tests {
         let e = c.execute("INSERT INTO t VALUES (NULL)", []).unwrap_err();
         assert!(sql_err(e).contains("older version"));
         let e = c.execute("INSERT INTO missing VALUES (1)", []).unwrap_err();
-        assert!(sql_err(e).starts_with("Something unexpected"));
+        assert!(sql_err(e).starts_with("Something went wrong"));
     }
 
     #[test]

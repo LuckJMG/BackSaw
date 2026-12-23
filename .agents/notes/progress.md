@@ -156,3 +156,4 @@
 ## Errors
 
 - Decision (user, 2026-12-23): the user never reads technical text. An error is clear and short, for a person who is not technical, and gives a solution if there is one. This replaces the earlier rule that showed the text of the system for an unknown cause.
+- Decision (user, 2026-12-23): an error fits in one sentence.

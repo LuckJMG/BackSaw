@@ -131,7 +131,7 @@ async function runImport() {
 			Keyboard shortcuts
 		</button>
 		<button type="button" class="btn btn-outline" disabled={busy} onclick={pickImportFile}>
-			<UploadIcon />
+			<DownloadIcon />
 			Import
 		</button>
 		<button
@@ -141,7 +141,7 @@ async function runImport() {
 			disabled={busy}
 			onclick={exportJson}
 		>
-			<DownloadIcon />
+			<UploadIcon />
 			Export
 		</button>
 		<!-- It is always there, because a screen reader reads only a change inside it. -->

@@ -29,7 +29,7 @@ import { errorText } from "#lib/errors.ts";
 import { NO_FILTERS } from "#lib/filters.ts";
 import { refocus, returnFocus } from "#lib/focus.ts";
 import { duration, finishTransitions, messageMotion } from "#lib/motion.ts";
-import { orderNews } from "#lib/order.ts";
+import { Order, orderNews } from "#lib/order.ts";
 import { loadWidth } from "#lib/panels.ts";
 import { besideGone, shownIds, tabStopTitle, titleOf } from "#lib/selection.ts";
 import { MOD, shortcut } from "#lib/shortcuts.ts";
@@ -85,7 +85,7 @@ let deleteOpen = $state(false);
 let deleteEntryOpen = $state(false);
 let entriesToDelete = $state.raw<DbEntry[]>([]);
 let loadError = $state<string | null>(null);
-// The title of the entry that the user added last.
+// The message about the entry that the user added last.
 let added = $state<string | null>(null);
 let addedTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -364,7 +364,7 @@ function onkeydown(e: KeyboardEvent) {
 <div class="fixed bottom-4 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-2" role="status">
 	{#if added !== null && !store.error && !store.invalid}
 		<p transition:fly={messageMotion()} class="rounded-md bg-text px-4 py-2.5 text-on-solid shadow-lg wrap-anywhere">
-			Added "{added}"
+			{added}
 		</p>
 	{/if}
 	{#if store.undo && !store.error && !store.invalid}
@@ -405,9 +405,12 @@ function onkeydown(e: KeyboardEvent) {
 	onClosed={() => focusRow(selectedId)}
 	onAdded={(entry) => {
 		store.entries = [...(entries ?? []), entry];
-		const inView = view === "All" || (view === "Ranking" && isEnded(entry.status));
+		const blocker = new Order(store.entries).waitsFor(entry);
+		// Up next does not show an entry that waits, so the view stays.
+		const inView =
+			blocker || view === "All" || (view === "Ranking" && isEnded(entry.status));
 		if (!inView) view = isEnded(entry.status) ? "History" : "Up next";
-		added = entry.title;
+		added = `Added "${entry.title}"${blocker ? `. It waits for "${blocker.title}".` : ""}`;
 		clearTimeout(addedTimer);
 		addedTimer = setTimeout(() => (added = null), ADDED_MS);
 	}}

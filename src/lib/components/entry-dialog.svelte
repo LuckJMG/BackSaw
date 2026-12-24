@@ -272,6 +272,7 @@ async function submit() {
 			<div class="col-span-full">
 				<EntryPicker
 					label="After"
+					title={form.title}
 					value={entries.find((e) => e.id === form.after) ?? null}
 					options={entries}
 					onChange={(after) => (form.after = after)}

@@ -297,7 +297,7 @@ The user classifies the entries of a backlog with their own words, such as a gen
 
 "After" is the entry that the user wants to end before this one. The user decides it for each pair, so a series can have parts in order and loose parts.
 
-- The field is a search with the rules of the search in All. Its list does not show the entries that would make a circle.
+- The field is a search with the rules of the search in All. Its list does not show the entries that would make a circle. The titles that start with the same words go first, with the part before this one at the top, as in House T3 for House T4. The others go by title. The app only suggests and never fills the field, because an entry that waits leaves Up next.
 - A pending entry that waits says "Waits for" and a link to the other entry below its title. It keeps its "Start" button, because the order is a suggestion.
 - "Add next" opens the dialog of a new entry that goes after this one, with the same score, duration, interest, and tags, and with the next number in the title. If a next entry exists, a button with its title takes this place and opens it.
 - If the user deletes an entry, the one after it follows the one before it.

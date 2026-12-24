@@ -4,6 +4,10 @@ This file lists the changes of each version of BackSaw that matter to the people
 
 ## Unreleased
 
+### Changed
+
+- The list of "After" starts with the entries of the same series, with the part before this one at the top.
+
 ### Fixed
 
 - A click on an icon selects it again in the dialog of a backlog.

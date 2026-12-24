@@ -3,6 +3,7 @@ import XIcon from "@lucide/svelte/icons/x";
 import Popover from "#lib/components/popover.svelte";
 import StatusIcon from "#lib/components/status-icon.svelte";
 import type { DbEntry } from "#lib/db.ts";
+import { likelyFirst } from "#lib/order.ts";
 import { shownStatus } from "#lib/runs.ts";
 import { searchTitles } from "#lib/search.ts";
 import { isComposing } from "#lib/shortcuts.ts";
@@ -10,12 +11,14 @@ import { sortEntries } from "#lib/sort.ts";
 
 type Props = {
 	label: string;
+	// The title of the entry that gets the value. The titles like it go first.
+	title: string;
 	value: DbEntry | null;
 	options: DbEntry[];
 	onChange: (id: number | null) => void;
 };
 
-let { label, value, options, onChange }: Props = $props();
+let { label, title, value, options, onChange }: Props = $props();
 
 const id = $props.id();
 let open = $state(false);
@@ -26,10 +29,13 @@ let input: HTMLInputElement;
 
 const found = $derived(
 	open
-		? sortEntries(searchTitles(options, query ?? ""), {
-				key: "title",
-				desc: false,
-			})
+		? likelyFirst(
+				sortEntries(searchTitles(options, query ?? ""), {
+					key: "title",
+					desc: false,
+				}),
+				title,
+			)
 		: [],
 );
 

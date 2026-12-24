@@ -1,5 +1,6 @@
 import type { DbEntry } from "./db";
 import { endedRuns } from "./runs";
+import { plain } from "./search";
 
 // A dropped entry does not count, because the user did not reach its end.
 function isDone(entry: DbEntry): boolean {
@@ -103,4 +104,46 @@ export function nextTitle(title: string): string {
 	return title.replace(/\d+$/, (n) =>
 		String(Number(n) + 1).padStart(n.length, "0"),
 	);
+}
+
+// A shorter start, such as "The", says nothing about the series.
+const MIN_START_LENGTH = 4;
+// After every earlier part.
+const NO_GAP = Number.MAX_SAFE_INTEGER;
+
+// "t3" is part 3 of "t". A title that ends before its number is part 1.
+function partOf(word: string | undefined): { name?: string; part: number } {
+	const match = word?.match(/^(\p{L}*)(\d+)$/u);
+	if (match) return { name: match[1], part: Number(match[2]) };
+	return { part: word === undefined ? 1 : Number.NaN };
+}
+
+// How many words two titles share at the start, and how many parts the other one is before.
+function likeness(words: string[], other: string[]) {
+	let shared = 0;
+	while (shared < words.length && words[shared] === other[shared]) shared++;
+	const isWhole = shared === words.length || shared === other.length;
+	const { length } = words.slice(0, shared).join("");
+	if (length === 0 || (length < MIN_START_LENGTH && !isWhole))
+		return { shared: 0, gap: NO_GAP };
+	const own = partOf(words[shared]);
+	const before = partOf(other[shared]);
+	const sameName = (own.name ?? before.name) === (before.name ?? own.name);
+	const gap = own.part - before.part;
+	return { shared, gap: sameName && gap > 0 ? gap : NO_GAP };
+}
+
+// The entries of the same series go first, with the part before this one at the top. The others keep their order.
+export function likelyFirst<T extends { title: string }>(
+	entries: T[],
+	title: string,
+): T[] {
+	const words = plain(title).split(" ");
+	return entries
+		.map((entry) => ({
+			entry,
+			...likeness(words, plain(entry.title).split(" ")),
+		}))
+		.toSorted((a, b) => b.shared - a.shared || a.gap - b.gap)
+		.map(({ entry }) => entry);
 }

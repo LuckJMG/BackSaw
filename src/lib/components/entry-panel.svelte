@@ -220,6 +220,7 @@ function onkeydown(e: KeyboardEvent) {
 	<div class="col-span-full">
 		<EntryPicker
 			label="After"
+			title={entry.title}
 			value={entries.find((e) => e.id === entry.after) ?? null}
 			options={order.candidates(entry.id)}
 			onChange={(after) => save({ after })}

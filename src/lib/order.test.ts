@@ -1,6 +1,12 @@
 import { expect, test } from "bun:test";
 import type { DbEntry } from "./db";
-import { nextTitle, Order, orderNews, withoutEntries } from "./order";
+import {
+	likelyFirst,
+	nextTitle,
+	Order,
+	orderNews,
+	withoutEntries,
+} from "./order";
 import { entry } from "./test-entry";
 
 // Three seasons in order, and a film that goes after the first one.
@@ -105,4 +111,44 @@ test("the next title has the next number", () => {
 	expect(nextTitle("House T1")).toBe("House T2");
 	expect(nextTitle("Season 09")).toBe("Season 10");
 	expect(nextTitle("God of War")).toBe("God of War");
+});
+
+test("the entries of the same series go first", () => {
+	const order = (title: string, others: string[]) =>
+		likelyFirst(
+			others.map((title) => ({ title })),
+			title,
+		).map((e) => e.title);
+	expect(
+		order("House T10", [
+			"Akira",
+			"House of Cards",
+			"House T11",
+			"House T2",
+			"House T9",
+		]),
+	).toEqual(["House T9", "House T2", "House of Cards", "House T11", "Akira"]);
+	expect(
+		order("Severance T3", ["Arcane", "Severance", "Severance T2"]),
+	).toEqual(["Severance T2", "Severance", "Arcane"]);
+	expect(order("Hollow Knight: Silksong", ["Hades", "Hollow Knight"])).toEqual([
+		"Hollow Knight",
+		"Hades",
+	]);
+	expect(order("God of War 3", ["Akira", "God of War 2"])).toEqual([
+		"God of War 2",
+		"Akira",
+	]);
+	expect(order("Up 2", ["Akira", "Up"])).toEqual(["Up", "Akira"]);
+});
+
+test("titles that are not alike keep their order", () => {
+	const others = ["Arcane", "The Stanley Parable", "The Witcher 3", "!!!"];
+	for (const title of ["The Wire", "Cats", "", "???"])
+		expect(
+			likelyFirst(
+				others.map((title) => ({ title })),
+				title,
+			).map((e) => e.title),
+		).toEqual(others);
 });

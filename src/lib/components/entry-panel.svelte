@@ -518,11 +518,11 @@ function onkeydown(e: KeyboardEvent) {
 		{/if}
 		<button
 			type="button"
-			class="btn btn-ghost -ml-3 self-start text-danger hover:text-danger"
+			class="btn btn-ghost -ml-3 self-start"
 			title="Delete entry (Delete)"
 			onclick={onDelete}
 		>
-			<Trash2Icon />
+			<Trash2Icon class="text-danger" />
 			Delete entry
 		</button>
 	</div>

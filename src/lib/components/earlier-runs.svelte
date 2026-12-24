@@ -81,7 +81,7 @@ function period({ started, ended }: Run): string {
 						</div>
 						<button
 							type="button"
-							class="btn btn-ghost -ml-3 self-start text-danger hover:text-danger"
+							class="btn btn-ghost -ml-3 self-start"
 							onclick={() => {
 								// The next run moves to this position.
 								const beside = Math.min(i, runs.length - 2);
@@ -90,7 +90,7 @@ function period({ started, ended }: Run): string {
 								refocus(() => list?.children[beside]?.querySelector("button"));
 							}}
 						>
-							<Trash2Icon />
+							<Trash2Icon class="text-danger" />
 							Delete run
 						</button>
 					</div>

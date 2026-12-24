@@ -234,8 +234,8 @@ async function submit() {
 		{/if}
 		<div class="flex justify-end gap-2">
 			{#if onDelete}
-				<button type="button" class="btn btn-ghost mr-auto -ml-3 text-danger" onclick={onDelete}>
-					<Trash2Icon />
+				<button type="button" class="btn btn-ghost mr-auto -ml-3" onclick={onDelete}>
+					<Trash2Icon class="text-danger" />
 					Delete backlog
 				</button>
 			{/if}

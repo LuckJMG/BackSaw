@@ -261,13 +261,6 @@ fn unexpected(e: impl Display) -> String {
 
 // The user reads this text, so it says what happened and what to do.
 fn sql_err(e: rusqlite::Error) -> String {
-    if let rusqlite::Error::SqliteFailure(f, _) = &e {
-        // The current tables accept every empty value that the app sends.
-        if f.extended_code.get() == rusqlite::ffi::SQLITE_CONSTRAINT_NOTNULL {
-            return "Your data is from an older version of BackSaw, fill in every empty field."
-                .to_string();
-        }
-    }
     match e.sqlite_error_code() {
         Some(ErrorCode::DiskFull) => "The disk is full, free some space and try again.".to_string(),
         Some(ErrorCode::DatabaseBusy | ErrorCode::DatabaseLocked) => {
@@ -1197,12 +1190,8 @@ mod tests {
     }
 
     #[test]
-    fn a_table_of_an_older_version_explains_the_empty_value() {
+    fn an_unknown_sql_error_shows_no_technical_text() {
         let c = Connection::open_in_memory().unwrap();
-        c.execute_batch("CREATE TABLE t (score REAL NOT NULL)")
-            .unwrap();
-        let e = c.execute("INSERT INTO t VALUES (NULL)", []).unwrap_err();
-        assert!(sql_err(e).contains("older version"));
         let e = c.execute("INSERT INTO missing VALUES (1)", []).unwrap_err();
         assert!(sql_err(e).starts_with("Something went wrong"));
     }

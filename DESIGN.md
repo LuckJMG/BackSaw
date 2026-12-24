@@ -378,4 +378,4 @@ In a dialog or a form, the error goes next to the action, in `danger`. Anywhere 
 
 After an export that works, Settings stays open and says the name of the file. After an import or its undo, it stays open and says how many backlogs came in.
 
-An import replaces everything, so the app keeps a copy of what it replaces. The button "Undo last import" in Settings appears when there is a copy, and brings it back after a question. It also keeps what it replaces, so a second one brings the import back.
+An import replaces everything, so the app keeps a copy of what it replaces. After an import, Settings says what came in, with "Undo" next to it. This line stays until the user uses it or closes the app, because the user must leave Settings to look at the new backlogs. "Undo" asks first, because it also takes away the changes since the import, and the app offers no way back from it.

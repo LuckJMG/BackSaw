@@ -62,7 +62,7 @@ There is no version for macOS yet. To build the app from the source code, read t
 
 Your data stays in one file on your device, and a new version of BackSaw updates it when you open the app. BackSaw does not look for new versions, because it does not connect to the internet, so visit the [releases page](https://github.com/LuckJMG/BackSaw/releases) from time to time. To see your version, open Settings.
 
-To make a copy of your backlogs or move them to a different computer, use Export in Settings, which saves all of them in one JSON file. Import reads that file and replaces all the backlogs that you have in the app. If you import the wrong file, "Undo last import" in Settings brings your backlogs back.
+To make a copy of your backlogs or move them to a different computer, use Export in Settings, which saves all of them in one JSON file. Import reads that file and replaces all the backlogs that you have in the app. If you import the wrong file, "Undo" in Settings brings your backlogs back until you close the app.
 
 ## Contributing
 

@@ -147,8 +147,6 @@ export const deleteEntries = (ids: number[]) =>
 export const importBacklogs = (json: string) =>
 	call<Backlog[]>("import_backlogs", { json });
 
-export const canUndoImport = () => call<boolean>("can_undo_import");
-
 export const undoImport = () => call<Backlog[]>("undo_import");
 
 export const exportBacklogs = (path: string) =>

@@ -697,7 +697,7 @@ fn write_export(file: &Path, json: &str) -> Result<(), String> {
     })
 }
 
-// It is an import too, so it keeps what it replaces, and a second one brings that back.
+// It is an import too, so it keeps what it replaces.
 fn undo_last_import(conn: &mut Connection) -> Result<Vec<Backlog>, String> {
     let gone = "The copy from before the last import does not exist any more.";
     let copy = import_copy(conn).ok_or(gone)?;
@@ -797,11 +797,6 @@ pub fn delete_entries(db: State<'_, Db>, ids: Vec<i64>) -> Result<(), UserError>
 #[tauri::command]
 pub fn import_backlogs(db: State<'_, Db>, json: String) -> Result<Vec<Backlog>, UserError> {
     Ok(import(&mut *db.lock()?, &json)?)
-}
-
-#[tauri::command]
-pub fn can_undo_import(db: State<'_, Db>) -> Result<bool, UserError> {
-    Ok(import_copy(&*db.lock()?).is_some_and(|copy| copy.exists()))
 }
 
 #[tauri::command]

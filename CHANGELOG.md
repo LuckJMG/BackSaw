@@ -19,5 +19,5 @@ This is a test of the first version, for Linux and Windows.
 - All, with search, filters, and changes to several entries at once.
 - Reviews in Markdown, a rating from Blasphemy to Masterpiece, and the earlier times that you went through an entry.
 - A button that searches for a title in your browser, on a site that you choose for each backlog.
-- Export and import of all your backlogs in one file, with a way to undo the last import.
+- Export and import of all your backlogs in one file, with a way to undo an import until you close the app.
 - Light and dark themes, and keyboard shortcuts for the common actions.

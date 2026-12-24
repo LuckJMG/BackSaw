@@ -3,6 +3,7 @@ import DownloadIcon from "@lucide/svelte/icons/download";
 import MonitorIcon from "@lucide/svelte/icons/monitor";
 import MoonIcon from "@lucide/svelte/icons/moon";
 import SunIcon from "@lucide/svelte/icons/sun";
+import UndoIcon from "@lucide/svelte/icons/undo-2";
 import UploadIcon from "@lucide/svelte/icons/upload";
 import { open as openFileDialog, save } from "@tauri-apps/plugin-dialog";
 import { readTextFile } from "@tauri-apps/plugin-fs";
@@ -11,7 +12,6 @@ import Modal from "#lib/components/modal.svelte";
 import OptionGroup from "#lib/components/option-group.svelte";
 import {
 	type Backlog,
-	canUndoImport,
 	exportBacklogs,
 	importBacklogs,
 	undoImport,
@@ -34,12 +34,15 @@ let theme = $state(loadTheme());
 let motion = $state(loadMotion());
 let busy = $state(false);
 let error = $state<string | null>(null);
-// What the last export or import did.
+// What the last export or undo did.
 let done = $state<string | null>(null);
+// What the last import did. It stays with its Undo until the user uses it or closes the app, because
+// the user must leave Settings to look at the new backlogs.
+let imported = $state<string | null>(null);
+let importButton: HTMLButtonElement;
 let exportButton: HTMLButtonElement;
 let importConfirmOpen = $state(false);
 let pendingImportPath = $state<string | null>(null);
-let canUndo = $state(false);
 let undoConfirmOpen = $state(false);
 const id = $props.id();
 let shortcutsNext = false;
@@ -48,11 +51,6 @@ $effect(() => {
 	if (!open) return;
 	error = null;
 	done = null;
-	canUndoImport().then(
-		(can) => (canUndo = can),
-		// The rest of Settings works without this button.
-		() => (canUndo = false),
-	);
 });
 
 function noFileWindow(e: unknown): never {
@@ -99,35 +97,41 @@ async function pickImportFile() {
 async function runImport() {
 	const path = pendingImportPath;
 	if (!path) return;
-	await replaceAll("Imported", async () => {
+	await replaceAll("Not imported", async () => {
 		const text = await readTextFile(path).catch((e) => {
 			console.error(e);
 			throw "BackSaw cannot open the file, choose a different one.";
 		});
-		return importBacklogs(text);
+		const backlogs = await importBacklogs(text);
+		imported = `Imported ${countOf(backlogs)}.`;
+		return backlogs;
 	});
 }
 
-async function replaceAll(
-	verb: "Imported" | "Restored",
-	load: () => Promise<Backlog[]>,
-) {
-	const button = document.activeElement;
+async function runUndo() {
+	await replaceAll("Not undone", async () => {
+		const backlogs = await undoImport();
+		imported = null;
+		done = `Restored ${countOf(backlogs)}.`;
+		return backlogs;
+	});
+}
+
+const countOf = ({ length }: Backlog[]) =>
+	`${length} ${length === 1 ? "backlog" : "backlogs"}`;
+
+async function replaceAll(problem: string, load: () => Promise<Backlog[]>) {
 	error = null;
 	done = null;
 	busy = true;
 	try {
-		const backlogs = await load();
-		onReplaced?.(backlogs);
-		const { length } = backlogs;
-		done = `${verb} ${length} ${length === 1 ? "backlog" : "backlogs"}.`;
-		canUndo = true;
+		onReplaced?.(await load());
 	} catch (e) {
-		error = `${verb === "Imported" ? "Not imported" : "Not undone"}: ${errorText(e)}`;
+		error = `${problem}: ${errorText(e)}`;
 	} finally {
 		busy = false;
-		// The button was disabled during the import.
-		refocus(() => button);
+		// The used button was disabled, and "Undo" goes away.
+		refocus(() => importButton);
 	}
 }
 </script>
@@ -170,7 +174,13 @@ async function replaceAll(
 		Keyboard shortcuts
 	</button>
 	<div class="grid grid-cols-2 gap-2">
-		<button type="button" class="btn btn-outline" disabled={busy} onclick={pickImportFile}>
+		<button
+			bind:this={importButton}
+			type="button"
+			class="btn btn-outline"
+			disabled={busy}
+			onclick={pickImportFile}
+		>
 			<DownloadIcon />
 			Import
 		</button>
@@ -184,20 +194,26 @@ async function replaceAll(
 			<UploadIcon />
 			Export
 		</button>
-		{#if canUndo}
-			<button
-				type="button"
-				class="btn btn-ghost col-span-full"
-				disabled={busy}
-				onclick={() => (undoConfirmOpen = true)}
-			>
-				Undo last import
-			</button>
-		{/if}
 		<!-- It is always there, because a screen reader reads only a change inside it. -->
-		<p role="status" class={done ? "col-span-full text-muted wrap-anywhere" : "sr-only"}>
-			{done}
-		</p>
+		<div role="status" class={imported || done ? "col-span-full text-muted" : "sr-only"}>
+			{#if imported}
+				<div class="flex items-center justify-between">
+					{imported}
+					<button
+						type="button"
+						class="btn btn-ghost -mr-3"
+						disabled={busy}
+						onclick={() => (undoConfirmOpen = true)}
+					>
+						<UndoIcon />
+						Undo
+					</button>
+				</div>
+			{/if}
+			{#if done}
+				<p class="py-1.5 wrap-anywhere">{done}</p>
+			{/if}
+		</div>
 		{#if error}
 			<p role="alert" class="col-span-full text-danger select-text wrap-anywhere">{error}</p>
 		{/if}
@@ -213,16 +229,16 @@ async function replaceAll(
 >
 	The contents of
 	<span class="italic font-medium">{pendingImportPath ?? "the selected file"}</span>
-	will replace all your backlogs and their entries. To get them back, use "Undo last import" in
-	Settings.
+	will replace all your backlogs and their entries. To get them back, use "Undo" in Settings before
+	you close BackSaw.
 </ConfirmDialog>
 
 <ConfirmDialog
 	bind:open={undoConfirmOpen}
-	onConfirm={() => replaceAll("Restored", undoImport)}
-	title="Undo the last import?"
+	onConfirm={runUndo}
+	title="Undo the import?"
 	confirmLabel="Undo import"
 >
-	The backlogs that you had before the last import will replace the ones that you have now, with all
-	the changes since then. To get these back, undo it again.
+	The backlogs that you had before the import will come back. The ones that you have now, with all the
+	changes since then, will be lost. <span class="font-bold">This cannot be undone.</span>
 </ConfirmDialog>

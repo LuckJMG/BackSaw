@@ -164,7 +164,7 @@ The user can drag the inner edge of the sidebar and of the entry panel to change
 
 The sidebar lists the backlogs. Its toggle is 24 px above them, because it controls the sidebar and is not part of the list.
 
-When it closes, the sidebar becomes a narrow strip with the toggle, the symbol of each backlog, and Settings. Everything keeps its place, and a click on a symbol opens its backlog. The names and "New backlog" fade out before the edge gets to them, and come back when there is space, so that the edge does not cut the text. The sidebar moves with the same time and the same curve as an entry panel that opens or closes. The user selects that symbol from a fixed set, which leaves out the symbols of the statuses. Without one, the symbol is the first letter of the name.
+When it closes, the sidebar becomes a narrow strip with the toggle, the symbol of each backlog, and Settings. Everything keeps its place, and a click on a symbol opens its backlog. The names and "New backlog" fade out before the edge gets to them, and come back when there is space, so that the edge does not cut the text. The sidebar moves with the same time and the same curve as an entry panel that opens or closes. The user selects that symbol from a fixed set, which leaves out the symbols of the statuses. The set opens from a button next to the name, because most users select it only once. Without one, the symbol is the first letter of the name.
 
 To change the order of the backlogs, the user drags them or presses Alt with an arrow key.
 
@@ -291,6 +291,7 @@ The user classifies the entries of a backlog with their own words, such as a gen
 - Enter adds what the user wrote, and so does leaving the field. The field suggests the tags of the backlog, and "Create" shows that a tag is new. Forms that differ only in capitals, accents, spaces, or hyphens are one tag, which keeps its first form.
 - The lists do not show the tags, because they would take the space of the title.
 - A tag exists while an entry has it.
+- The dialog of the backlog has a closed section with its tags, to rename or remove them. It says how many entries each one has, because a change reaches all of them. A tag that takes the name of a different one joins it, and the dialog says it before the save. A removed tag stays in its place with a "Keep" button until the save, and the message after it has Undo.
 
 ### Order
 

@@ -3,6 +3,8 @@ import type { Snippet } from "svelte";
 
 type Props = {
 	label: string;
+	// Only a screen reader gets the label.
+	labelHidden?: boolean;
 	value: T;
 	options: readonly T[];
 	render: Snippet<[T]>;
@@ -14,6 +16,7 @@ type Props = {
 
 let {
 	label,
+	labelHidden = false,
 	value = $bindable(),
 	options,
 	render,
@@ -25,7 +28,7 @@ const name = $props.id();
 </script>
 
 <fieldset>
-	<legend class="mb-2 font-medium">{label}</legend>
+	<legend class={labelHidden ? "sr-only" : "mb-2 font-medium"}>{label}</legend>
 	<div
 		class={[
 			layout === "track" && "flex gap-0.5 rounded-md bg-selected p-0.5",

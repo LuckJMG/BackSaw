@@ -34,7 +34,7 @@ import { loadWidth, PANEL_MOTION, PANELS } from "#lib/panels.ts";
 import { besideGone, shownIds, tabStopTitle, titleOf } from "#lib/selection.ts";
 import { MOD, shortcut } from "#lib/shortcuts.ts";
 import type { Sort } from "#lib/sort.ts";
-import { tagNames } from "#lib/tags.ts";
+import { changeTags, tagNames } from "#lib/tags.ts";
 
 type Props = {
 	backlog: Backlog;
@@ -543,7 +543,9 @@ function onkeydown(e: KeyboardEvent) {
 <BacklogDialog
 	bind:open={editOpen}
 	{backlog}
+	entries={entries ?? []}
 	onSubmitted={onChanged}
+	onTags={(changes) => store.saveTags(changeTags(entries ?? [], changes))}
 	onDelete={() => {
 		editOpen = false;
 		deleteOpen = true;

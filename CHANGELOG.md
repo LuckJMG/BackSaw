@@ -10,6 +10,7 @@ This file lists the changes of each version of BackSaw that matter to the people
 
 ### Changed
 
+- The dialog of a backlog is shorter: the icons open from a button, and the tags have their own section.
 - An export has the tags, so version 1.0.0 cannot import it.
 
 ## 1.0.0 - 2026-12-24

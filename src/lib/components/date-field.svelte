@@ -49,7 +49,7 @@ function change() {
 			<input
 				bind:this={input}
 				{id}
-				name="{label.toLowerCase().replace(/ date$/, '')} date"
+				name="{label.toLowerCase()} date"
 				class="field pr-8 font-normal tabular-nums"
 				{placeholder}
 				{disabled}

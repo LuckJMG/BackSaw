@@ -18,6 +18,7 @@ import {
 	POSSESSIONS,
 	type Possession,
 } from "#lib/filters.ts";
+import { moveBetweenButtons } from "#lib/focus.ts";
 import { recommenderKey } from "#lib/recommender.ts";
 
 type Props = {
@@ -80,22 +81,6 @@ async function showAllNames(button: HTMLElement) {
 // The option of each group that Tab reaches: the last one with the focus.
 const stops = $state<Record<string, number>>({});
 
-// The arrows, Home, and End move the focus inside a group.
-function moveFocus(e: KeyboardEvent & { currentTarget: HTMLElement }) {
-	if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-	const buttons = [...e.currentTarget.querySelectorAll("button")];
-	const current = buttons.indexOf(e.target as HTMLButtonElement);
-	const next = {
-		ArrowLeft: current - 1,
-		ArrowRight: current + 1,
-		Home: 0,
-		End: buttons.length - 1,
-	}[e.key];
-	if (next === undefined) return;
-	e.preventDefault();
-	buttons[next]?.focus();
-}
-
 // Each click goes to the next state: include, exclude, then no filter.
 function next<T>({ include, exclude }: Choice<T>, item: T): Choice<T> {
 	const without = (list: T[]) => list.filter((x) => x !== item);
@@ -132,7 +117,7 @@ function next<T>({ include, exclude }: Choice<T>, item: T): Choice<T> {
 {#snippet choices<T>({ label, options, choice, render, onChoose, more }: ChoicesProps<T>)}
 	{const stop = $derived(Math.min(stops[label] ?? 0, options.length - 1))}
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions (keys come from the buttons) -->
-	<div class="flex gap-2" role="group" aria-label={label} onkeydown={moveFocus}>
+	<div class="flex gap-2" role="group" aria-label={label} onkeydown={moveBetweenButtons}>
 		<span class="w-32 shrink-0 py-1.5 text-muted" aria-hidden="true">{label}</span>
 		<div class="flex flex-wrap gap-1">
 			{#each options as option, i (option)}

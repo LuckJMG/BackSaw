@@ -20,6 +20,24 @@ export async function refocus(find: () => Element | null | undefined) {
 		(find() as HTMLElement | null)?.focus({ preventScroll: true });
 }
 
+// The arrows, Home, and End move the focus between the buttons of a group.
+export function moveBetweenButtons(
+	e: KeyboardEvent & { currentTarget: HTMLElement },
+) {
+	if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+	const buttons = [...e.currentTarget.querySelectorAll("button")];
+	const current = buttons.indexOf(e.target as HTMLButtonElement);
+	const next = {
+		ArrowLeft: current - 1,
+		ArrowRight: current + 1,
+		Home: 0,
+		End: buttons.length - 1,
+	}[e.key];
+	if (next === undefined) return;
+	e.preventDefault();
+	buttons[next]?.focus();
+}
+
 // For a message that goes away with an `out` transition. If it holds the focus, the focus
 // goes back to the place that it came from, or to the list if that place is gone.
 export function returnFocus(message: HTMLElement) {

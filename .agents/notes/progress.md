@@ -216,6 +216,11 @@
 - Rejected: filters for the release date, "Repeats", "After", and the place in the ranking, because they do not help to find an entry. This replaces "all fields can filter the list".
 - Consequence: a recommendation that is only a link has no name, so no option finds it.
 
+## New entry by view
+- Decision (user, 2026-12-24): "Add entry" starts as "Finished" in History and Ranking. Only the first status depends on the view, and the status decides the fields. Rejected: a different form for each view, because the button would be less predictable.
+- Decision (user, 2026-12-24): the score and the duration of an entry that ended go to the closed section, as in the panel. "Add several" clears them after each one.
+- Decision (user, 2026-12-24): "Not placed yet" starts with the last entries that ended or that the user added.
+
 ## Personal ranking
 - Decisions (user, 2026-12-23): the ranking can contradict the rating, dropped entries are in it, and an entry needs no rating. Reason: it is a separate system, and a user can drop something because it is very bad.
 - Decisions (user, 2026-12-23): "Not placed yet" goes above the ranking and goes away when it is empty. The question is "Is A better than B?", about the entry to place. The binary search goes to the end.

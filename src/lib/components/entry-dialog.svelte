@@ -64,6 +64,8 @@ type Props = {
 	entries: DbEntry[];
 	// The dialog opens for the entry that goes after this one.
 	before: DbEntry | null;
+	// The first status of a new entry, which the user can change.
+	status: EntryStatus;
 	onAdded: (entry: DbEntry) => void;
 	onClosed: () => void;
 };
@@ -73,6 +75,7 @@ let {
 	open = $bindable(false),
 	entries,
 	before,
+	status,
 	onAdded,
 	onClosed,
 }: Props = $props();
@@ -96,8 +99,8 @@ let titleInput: HTMLInputElement;
 const isDraft = () => JSON.stringify(form) !== JSON.stringify(start);
 
 function reset() {
-	form = waitingDraft ?? { ...EMPTY };
-	start = { ...EMPTY };
+	start = { ...EMPTY, status };
+	form = waitingDraft ?? { ...start };
 	hasOldDraft = waitingDraft !== null;
 	waitingDraft = null;
 	orderOpen = form.after !== null || isOrderOpen();
@@ -163,6 +166,11 @@ async function submit() {
 			// The entries of a series go one after the other.
 			form.title = form.after === null ? "" : nextTitle(entry.title);
 			if (form.after !== null) form.after = entry.id;
+			// A closed section holds them, so the next entry would get them out of sight.
+			if (isEnded(form.status)) {
+				form.score = null;
+				form.duration = null;
+			}
 			form.rating = null;
 			form.review = null;
 			form.ended = null;
@@ -180,6 +188,31 @@ async function submit() {
 	}
 }
 </script>
+
+{#snippet numbers()}
+	<label class="flex flex-col gap-2 font-medium">
+		Score
+		<input
+			class="field font-normal"
+			name="score"
+			type="number"
+			step="any"
+			{@attach checkPositive("score", () => form.score)}
+			bind:value={form.score}
+		/>
+	</label>
+	<label class="flex flex-col gap-2 font-medium">
+		Duration{backlog.unit ? ` (${backlog.unit})` : ""}
+		<input
+			class="field font-normal"
+			name="duration"
+			type="number"
+			step="any"
+			{@attach checkPositive("duration", () => form.duration)}
+			bind:value={form.duration}
+		/>
+	</label>
+{/snippet}
 
 <Modal bind:open wide {onClosed} aria-labelledby="{id}-heading">
 	<h2 id="{id}-heading" class="text-lg leading-none font-semibold">New entry</h2>
@@ -210,34 +243,8 @@ async function submit() {
 				<StatusLabel {status} />
 			{/snippet}
 		</OptionGroup>
-		<div class="grid grid-cols-2 gap-4">
-			<label class="flex flex-col gap-2 font-medium">
-				Score
-				<input
-					class="field font-normal"
-					name="score"
-					type="number"
-					step="any"
-					{@attach checkPositive("score", () => form.score)}
-					bind:value={form.score}
-				/>
-			</label>
-			<label class="flex flex-col gap-2 font-medium">
-				Duration{backlog.unit ? ` (${backlog.unit})` : ""}
-				<input
-					class="field font-normal"
-					name="duration"
-					type="number"
-					step="any"
-					{@attach checkPositive("duration", () => form.duration)}
-					bind:value={form.duration}
-				/>
-			</label>
-			{#if isEnded(form.status)}
-				<DateField label="Ended" value={form.ended} onChange={(ended) => (form.ended = ended)} />
-			{/if}
-		</div>
 		{#if !isEnded(form.status)}
+			<div class="grid grid-cols-2 gap-4">{@render numbers()}</div>
 			<OptionGroup label="Interest" bind:value={form.interest} options={ENTRY_INTERESTS}>
 				{#snippet render(interest)}
 					<InterestLabel {interest} />
@@ -252,13 +259,20 @@ async function submit() {
 				<RatingBar value={form.rating} onChange={(rating) => (form.rating = rating)} />
 			</div>
 		{/if}
+		{#if isEnded(form.status)}
+			<div class="grid grid-cols-2 gap-4">
+				<DateField label="Ended" value={form.ended} onChange={(ended) => (form.ended = ended)} />
+			</div>
+		{/if}
 		<!-- A review that the user wrote stays in sight, because the entry gets it. -->
 		{#if form.status !== "pending" || form.review !== null}
 			<ReviewEditor class="min-h-24" value={form.review ?? backlog.template ?? ""} onInput={(text) => (form.review = text)} />
 		{/if}
 		<FoldSection label={form.status === "active"
 				? "Recommendation, order, and next release"
-				: "Recommendation and order"} storageKey="orderFields" bind:open={orderOpen}>
+				: isEnded(form.status)
+					? "Recommendation, order, and score"
+					: "Recommendation and order"} storageKey="orderFields" bind:open={orderOpen}>
 			<RecommenderField bind:value={form.recommender} />
 			<div class="col-span-full">
 				<EntryPicker
@@ -268,6 +282,9 @@ async function submit() {
 					onChange={(after) => (form.after = after)}
 				/>
 			</div>
+			{#if isEnded(form.status)}
+				{@render numbers()}
+			{/if}
 			{#if form.status === "active"}
 				<ReleaseFields
 					label="Next release"

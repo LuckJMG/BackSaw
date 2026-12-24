@@ -330,9 +330,11 @@ A backlog can have a template for its reviews. The dialog shows it only when the
 
 A new entry uses a dialog, because it has only short values. Only the title is required, so that the user can write down an idea at once and look for the score and the duration later. After the dialog adds it, a message with its title appears for 4 seconds. The app then goes to the view that shows the entry. If the entry waits for a different one, it is not in Up next, so the view stays and the message names the entry that it waits for. With "Add several", the dialog stays open after each entry.
 
-The interest goes after the score and the duration, as in the panel and in the lists. The status decides which fields the dialog shows. The rating and the review appear if the entry is not pending, and the end date appears if it ended. The interest goes away if it ended, because it decides nothing then. "I have it" appears only if it is pending.
+A new entry starts as "Finished" in History and Ranking, and as "Pending" in Up next and All, because each view is about the past or the future. "Add next" always starts as "Pending", and a draft keeps its own status.
 
-A closed section holds the recommendation, the entry that goes before the new one, and the next release if the new one is active, and the app remembers if it is open. "Add next" opens it. With "Add several", each entry then goes after the last one. The recommendation stays for the next one too, because several entries can come from one list.
+The interest goes after the score and the duration, as in the panel and in the lists. The status decides which fields the dialog shows. The rating and the review appear if the entry is not pending, and the end date appears if it ended. If it ended, the interest goes away, and the score and the duration go to the closed section, because they decide nothing then. "I have it" appears only if it is pending.
+
+A closed section holds the recommendation, the entry that goes before the new one, and the next release if the new one is active, and the app remembers if it is open. "Add next" opens it. With "Add several", each entry then goes after the last one. The recommendation stays for the next one too, because several entries can come from one list. The score and the duration also stay, but not after an entry that ended, because the closed section would hide them.
 
 If the user closes the dialog of an entry or of a backlog without saving, the dialog keeps the text as a draft until the app closes. Each backlog has its own drafts. A dialog that opens with a draft shows a "Discard draft" button, which brings back the first values.
 

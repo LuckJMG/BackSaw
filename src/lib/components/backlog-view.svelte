@@ -406,6 +406,7 @@ function onkeydown(e: KeyboardEvent) {
 	{backlog}
 	entries={entries ?? []}
 	before={addAfter}
+	status={view === "History" || view === "Ranking" ? "finished" : "pending"}
 	onClosed={() => focusRow(selectedId)}
 	onAdded={(entry) => {
 		store.entries = [...(entries ?? []), entry];

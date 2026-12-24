@@ -453,7 +453,7 @@ function onkeydown(e: KeyboardEvent) {
 	{:else}
 		{entriesToDelete.length} entries
 	{/if}
-	will permanently be removed. <span class="font-bold">This cannot be undone.</span>
+	will be permanently removed. <span class="font-bold">This cannot be undone.</span>
 </ConfirmDialog>
 <BacklogDialog
 	bind:open={editOpen}

@@ -99,9 +99,7 @@ export type EntryInput = {
 
 export type DbEntry = EntryInput & { id: number };
 
-export async function initDb() {
-	await call("init_db");
-}
+export const initDb = () => call<void>("init_db");
 
 export type BacklogInput = {
 	name: string;
@@ -116,66 +114,42 @@ export type BacklogInput = {
 
 export type Backlog = BacklogInput & { id: number };
 
-export async function listBacklogs(): Promise<Backlog[]> {
-	return call<Backlog[]>("list_backlogs");
-}
+export const listBacklogs = () => call<Backlog[]>("list_backlogs");
 
-export async function addBacklog(input: BacklogInput): Promise<Backlog> {
-	return call<Backlog>("add_backlog", { input });
-}
+export const addBacklog = (input: BacklogInput) =>
+	call<Backlog>("add_backlog", { input });
 
-export async function updateBacklog(
-	id: number,
-	input: BacklogInput,
-): Promise<Backlog> {
-	return call<Backlog>("update_backlog", { id, input });
-}
+export const updateBacklog = (id: number, input: BacklogInput) =>
+	call<Backlog>("update_backlog", { id, input });
 
-export async function reorderBacklogs(ids: number[]): Promise<void> {
-	await call("reorder_backlogs", { ids });
-}
+export const reorderBacklogs = (ids: number[]) =>
+	call<void>("reorder_backlogs", { ids });
 
-export async function deleteBacklog(id: number): Promise<void> {
-	await call("delete_backlog", { id });
-}
+export const deleteBacklog = (id: number) =>
+	call<void>("delete_backlog", { id });
 
-export async function listEntries(backlogId: number): Promise<DbEntry[]> {
-	return call<DbEntry[]>("list_entries", { backlogId });
-}
+export const listEntries = (backlogId: number) =>
+	call<DbEntry[]>("list_entries", { backlogId });
 
 // The texts of all the backlogs, because one person can recommend in several.
-export async function listRecommenders(): Promise<string[]> {
-	return call<string[]>("list_recommenders");
-}
+export const listRecommenders = () => call<string[]>("list_recommenders");
 
-export async function addEntry(
-	backlogId: number,
-	input: EntryInput,
-): Promise<DbEntry> {
-	return call<DbEntry>("add_entry", { backlogId, input });
-}
+export const addEntry = (backlogId: number, input: EntryInput) =>
+	call<DbEntry>("add_entry", { backlogId, input });
 
 // All of them change, or none.
-export async function updateEntries(entries: DbEntry[]): Promise<void> {
-	await call("update_entries", { entries });
-}
+export const updateEntries = (entries: DbEntry[]) =>
+	call<void>("update_entries", { entries });
 
-export async function deleteEntries(ids: number[]): Promise<void> {
-	await call("delete_entries", { ids });
-}
+export const deleteEntries = (ids: number[]) =>
+	call<void>("delete_entries", { ids });
 
-export async function importBacklogs(json: string): Promise<Backlog[]> {
-	return call<Backlog[]>("import_backlogs", { json });
-}
+export const importBacklogs = (json: string) =>
+	call<Backlog[]>("import_backlogs", { json });
 
-export async function canUndoImport(): Promise<boolean> {
-	return call<boolean>("can_undo_import");
-}
+export const canUndoImport = () => call<boolean>("can_undo_import");
 
-export async function undoImport(): Promise<Backlog[]> {
-	return call<Backlog[]>("undo_import");
-}
+export const undoImport = () => call<Backlog[]>("undo_import");
 
-export async function exportBacklogs(path: string): Promise<void> {
-	await call("export_backlogs", { path });
-}
+export const exportBacklogs = (path: string) =>
+	call<void>("export_backlogs", { path });

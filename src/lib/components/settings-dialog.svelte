@@ -92,7 +92,7 @@ async function pickImportFile() {
 		pendingImportPath = picked;
 		importConfirmOpen = true;
 	} catch (e) {
-		error = errorText(e);
+		error = `Not imported: ${errorText(e)}`;
 	}
 }
 

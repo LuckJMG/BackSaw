@@ -1,7 +1,7 @@
 [package]
 name = "backsaw"
 version = "1.0.0-rc.1"
-description = "Local-first backlog tracker with a priority score"
+description = "Local-first backlog tracker that orders what to start next"
 authors = ["LuckJMG"]
 license = "MIT"
 edition = "2021"

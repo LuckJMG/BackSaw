@@ -239,7 +239,10 @@ CREATE TABLE IF NOT EXISTS entries (
     missing INTEGER NOT NULL DEFAULT 0,
     recommender TEXT,
     rank INTEGER
-)"];
+);
+-- A delete looks for the entries of a backlog and for the ones after an entry.
+CREATE INDEX IF NOT EXISTS entries_backlog ON entries(backlog_id);
+CREATE INDEX IF NOT EXISTS entries_after ON entries(after)"];
 
 const SELECT_BACKLOGS: &str =
     "SELECT id, name, unit, icon, template, site FROM backlogs ORDER BY position, id";

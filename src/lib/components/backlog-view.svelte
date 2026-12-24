@@ -59,6 +59,10 @@ const FIELD_NAMES: Record<string, string> = {
 	missing: '"I have it"',
 	recommender: "recommendation",
 	rank: "ranking",
+	// The names of the date fields, which the error of an invalid date also shows.
+	added: "added date",
+	started: "started date",
+	ended: "ended date",
 };
 
 // After the view closes, the props can already hold the next backlog.

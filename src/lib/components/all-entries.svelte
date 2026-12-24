@@ -366,6 +366,7 @@ function setFilters(next: Filters) {
 		{#each pageRows as entry (entry.id)}
 			<!-- The title button gives keyboard access to the same action. -->
 			<tr
+				data-selected={entry.id === selectedId || undefined}
 				class={[
 					"group h-10 cursor-pointer",
 					entry.id === selectedId ? "bg-selected" : "hover:bg-hover",

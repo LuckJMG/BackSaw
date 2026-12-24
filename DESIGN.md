@@ -60,7 +60,7 @@ Lists show nothing for a neutral interest. They also hide the interest of an end
 
 ### Rating
 
-In a list, a rating is a filled chip with its word. The chips of both ends are solid, so that the best and the worst entries stand out.
+In a list, a rating is a filled chip with its word. The chips of both ends are solid, so that the best and the worst entries stand out. In a selected row, the pale chips get a line of 1 px in `border`, because their fill is almost the same as the background.
 
 | Rating | Light fill | Light text | Dark fill | Dark text |
 |---|---|---|---|---|

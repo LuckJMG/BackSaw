@@ -43,6 +43,7 @@ const extract = $derived(review && firstSentence(review));
 
 <!-- The button covers the whole row. -->
 <div
+	data-selected={selected || undefined}
 	class={[
 		"relative flex items-center gap-3 px-2",
 		// An ended entry can have a review, and all rows of a list have the same height.

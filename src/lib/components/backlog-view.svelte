@@ -17,13 +17,7 @@ import Ranking from "#lib/components/ranking.svelte";
 import RankingDialog from "#lib/components/ranking-dialog.svelte";
 import ResizeHandle from "#lib/components/resize-handle.svelte";
 import UpNext from "#lib/components/up-next.svelte";
-import {
-	type Backlog,
-	type DbEntry,
-	deleteEntries,
-	isEnded,
-	listEntries,
-} from "#lib/db.ts";
+import { type Backlog, type DbEntry, deleteEntries, isEnded } from "#lib/db.ts";
 import { EntryStore } from "#lib/entry-store.svelte.ts";
 import { errorText } from "#lib/errors.ts";
 import { NO_FILTERS } from "#lib/filters.ts";
@@ -39,7 +33,7 @@ type Props = {
 	backlog: Backlog;
 	onChanged: (backlog: Backlog) => void;
 	onDeleted: () => void;
-	// Runs if a change was not saved and this view is not there any more to show it.
+	// Runs if a field lost its value and this view is not there any more to show it.
 	onLost: (backlogId: number, reason: string) => void;
 };
 
@@ -67,7 +61,7 @@ const FIELD_NAMES: Record<string, string> = {
 
 // After the view closes, the props can already hold the next backlog.
 const backlogId = untrack(() => backlog.id);
-const store = new EntryStore((reason) => onLost(backlogId, reason));
+const store = new EntryStore();
 const entries = $derived(store.entries);
 
 let view = $state<(typeof VIEWS)[number]>("Up next");
@@ -132,7 +126,7 @@ $effect(() => {
 
 async function load() {
 	try {
-		store.entries = await listEntries(backlogId);
+		await store.load(backlogId);
 		loadError = null;
 	} catch (e) {
 		loadError = errorText(e);
@@ -470,5 +464,8 @@ function onkeydown(e: KeyboardEvent) {
 	bind:open={deleteOpen}
 	{backlog}
 	entryCount={entries?.length ?? null}
-	{onDeleted}
+	onDeleted={() => {
+		store.discard();
+		onDeleted();
+	}}
 />

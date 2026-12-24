@@ -13,6 +13,22 @@ function setup() {
 	return { stored, state, queue };
 }
 
+test("an item stays available until a write works or it is forgotten", async () => {
+	const { state, queue } = setup();
+	state.broken = true;
+	queue.add([
+		{ id: 1, text: "a" },
+		{ id: 2, text: "b" },
+	]);
+	await queue.flush();
+	expect(queue.unsavedOf(1)).toEqual({ id: 1, text: "a" });
+	queue.forget([1]);
+	expect(queue.unsavedOf(1)).toBeUndefined();
+	state.broken = false;
+	await queue.flush();
+	expect(queue.unsavedOf(2)).toBeUndefined();
+});
+
 test("a later write also sends the latest version of what failed", async () => {
 	const { stored, state, queue } = setup();
 	state.broken = true;

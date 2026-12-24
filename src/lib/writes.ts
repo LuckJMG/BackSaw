@@ -36,8 +36,15 @@ export function writeQueue<T extends { id: number }>(
 		add(items: T[]) {
 			for (const item of items) unsaved.set(item.id, item);
 		},
+		// The version that is not saved yet, if there is one.
+		unsavedOf(id: number): T | undefined {
+			return unsaved.get(id);
+		},
 		forget(ids: number[]) {
 			for (const id of ids) unsaved.delete(id);
+		},
+		forgetAll() {
+			unsaved.clear();
 		},
 		// Gives the reason if something was not saved. It never throws.
 		flush(): Promise<string | null> {

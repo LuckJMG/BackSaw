@@ -1,12 +1,24 @@
 import type { CloseRequestedEvent } from "@tauri-apps/api/window";
 import { datesAfter, today } from "./dates.ts";
-import { type DbEntry, type EntryInput, isEnded, updateEntries } from "./db.ts";
+import {
+	type DbEntry,
+	type EntryInput,
+	isEnded,
+	listEntries,
+	updateEntries,
+} from "./db.ts";
 import { withoutEntries } from "./order.ts";
 import { writeQueue } from "./writes.ts";
 
 const UNDO_MS = 8000;
 // The longest time that a closed window waits for the last save.
 const CLOSE_WAIT_MS = 2000;
+
+// One for all the backlogs, so that a change that did not save survives a visit to a different one.
+const queue = writeQueue(updateEntries);
+
+// For an import, which replaces every entry.
+export const forgetUnsaved = () => queue.forgetAll();
 
 // The entries of one open backlog. It saves each change and keeps the last one to undo it.
 export class EntryStore {
@@ -19,14 +31,14 @@ export class EntryStore {
 	undo = $state<{ previous: DbEntry[]; field: string } | null>(null);
 	closed = false;
 
-	#queue = writeQueue(updateEntries);
 	#undoTimer: ReturnType<typeof setTimeout> | undefined;
 	#closeWarned = false;
-	#onLost: (reason: string) => void;
 
-	// `onLost` runs if a change was not saved and the view is not there any more to show it.
-	constructor(onLost: (reason: string) => void) {
-		this.#onLost = onLost;
+	// A change of an earlier visit goes first, and stays in sight if it fails again.
+	async load(backlogId: number) {
+		await this.flush();
+		const stored = await listEntries(backlogId);
+		this.entries = stored.map((e) => queue.unsavedOf(e.id) ?? e);
 	}
 
 	save(ids: number[], change: Partial<EntryInput>) {
@@ -99,28 +111,27 @@ export class EntryStore {
 		const before = new Set(this.entries);
 		this.entries = withoutEntries(this.entries ?? [], ids);
 		this.undo = null;
-		this.#queue.forget(ids);
+		queue.forget(ids);
 		// A change that is not saved yet can still go after a deleted entry.
-		this.#queue.add(this.entries.filter((e) => !before.has(e)));
+		queue.add(this.entries.filter((e) => !before.has(e)));
 		this.flush();
 	}
 
 	#write(changed: DbEntry[]) {
 		const byId = new Map(changed.map((e) => [e.id, e]));
 		this.entries = (this.entries ?? []).map((e) => byId.get(e.id) ?? e);
-		this.#queue.add(changed);
+		queue.add(changed);
 		this.flush();
 	}
 
 	// Sends every change that is not saved yet. Gives false if one of them failed.
 	async flush(): Promise<boolean> {
-		const reason = await this.#queue.flush();
+		const reason = await queue.flush();
 		if (reason === null) {
 			this.error = null;
 			this.#closeWarned = false;
 			return true;
 		}
-		if (this.closed) this.#onLost(reason);
 		// The list keeps the change, so that the user does not lose the text.
 		this.error = {
 			text: `Not saved: ${reason}`,
@@ -143,6 +154,12 @@ export class EntryStore {
 		if (saved || this.#closeWarned) return;
 		this.#closeWarned = true;
 		e.preventDefault();
+	}
+
+	// Before the backlog goes away with all its entries.
+	discard() {
+		queue.forget((this.entries ?? []).map((e) => e.id));
+		this.entries = null;
 	}
 
 	close() {

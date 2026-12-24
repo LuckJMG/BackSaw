@@ -16,6 +16,7 @@ import {
 	listBacklogs,
 	reorderBacklogs,
 } from "#lib/db.ts";
+import { forgetUnsaved } from "#lib/entry-store.svelte.ts";
 import { errorText } from "#lib/errors.ts";
 import { loadWidth } from "#lib/panels.ts";
 import { shortcut } from "#lib/shortcuts.ts";
@@ -192,7 +193,10 @@ function toggleSidebar() {
 />
 <SettingsDialog
 	bind:open={settingsOpen}
-	onReplaced={(b) => (backlogs = b)}
+	onReplaced={(b) => {
+		forgetUnsaved();
+		backlogs = b;
+	}}
 	onShortcuts={() => (shortcutsOpen = true)}
 />
 <ShortcutsDialog bind:open={shortcutsOpen} />

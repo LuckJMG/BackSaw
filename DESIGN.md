@@ -367,7 +367,7 @@ In a dialog or a form, the error goes next to the action, in `danger`. Anywhere 
 
 | What fails | What the app does |
 |---|---|
-| A change does not save | Keeps the change on the screen, with a "Try again" button. If the user closes the window, it stays open the first time to show the error, and closes the second time. |
+| A change does not save | Keeps the change on the screen, with a "Try again" button. In a different backlog, the app tries again and shows the same message. If the user closes the window, it stays open the first time to show the error, and closes the second time. |
 | A field has a value that is not valid | Shows the reason in the field. If the panel closes, a message says which field did not save. |
 | A link does not open | Shows the error below the recommendation, or below the title for a search. |
 | The backlogs do not load | Shows the error in the whole window, with the path of the data file and a "Try again" button. |

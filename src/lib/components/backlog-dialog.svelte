@@ -217,7 +217,7 @@ async function submit() {
 			<div class="flex flex-col gap-2 text-sm">
 				<ReviewEditor
 					label="Review template"
-					class="max-h-64 min-h-24 overflow-y-auto"
+					class="max-h-24 min-h-24 overflow-y-auto"
 					value={form.template}
 					onInput={(text) => (form.template = text)}
 				/>

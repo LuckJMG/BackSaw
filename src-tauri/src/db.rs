@@ -248,6 +248,7 @@ const SELECT_BACKLOGS: &str =
     "SELECT id, name, unit, icon, template, site FROM backlogs ORDER BY position, id";
 const SELECT_ENTRIES: &str = "SELECT id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released, missing, recommender, rank, repeats FROM entries WHERE backlog_id = ?1 ORDER BY id";
 const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released, missing, recommender, rank, repeats) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18)";
+const UPDATE: &str = "UPDATE entries SET title = ?2, rating = ?3, status = ?4, score = ?5, duration = ?6, interest = ?7, review = ?8, added = ?9, started = ?10, ended = ?11, earlier = ?12, after = ?13, released = ?14, missing = ?15, recommender = ?16, rank = ?17, repeats = ?18 WHERE id = ?1";
 
 fn unknown_option_err(field: &str, value: &str, options: &[&str]) -> String {
     format!(
@@ -303,12 +304,18 @@ fn name_err(e: rusqlite::Error, name: &str) -> String {
     }
 }
 
-fn insert(conn: &Connection, backlog_id: i64, input: EntryInput) -> Result<Entry, String> {
+// Runs INSERT or UPDATE, which take the same fields in the same order. The key is ?1.
+fn write_entry(
+    conn: &Connection,
+    sql: &str,
+    key: i64,
+    input: &EntryInput,
+) -> Result<usize, String> {
     input.verify()?;
     conn.execute(
-        INSERT,
+        sql,
         params![
-            backlog_id,
+            key,
             input.title,
             input.rating,
             input.status,
@@ -328,7 +335,11 @@ fn insert(conn: &Connection, backlog_id: i64, input: EntryInput) -> Result<Entry
             input.repeats,
         ],
     )
-    .map_err(sql_err)?;
+    .map_err(sql_err)
+}
+
+fn insert(conn: &Connection, backlog_id: i64, input: EntryInput) -> Result<Entry, String> {
+    write_entry(conn, INSERT, backlog_id, &input)?;
     Ok(Entry {
         id: conn.last_insert_rowid(),
         input,
@@ -474,25 +485,25 @@ fn list(conn: &Connection, backlog_id: i64) -> Result<Vec<Entry>, String> {
     let rows = stmt
         .query_map([backlog_id], |r| {
             Ok(Entry {
-                id: r.get(0)?,
+                id: r.get("id")?,
                 input: EntryInput {
-                    title: r.get(1)?,
-                    rating: r.get(2)?,
-                    status: r.get(3)?,
-                    score: r.get(4)?,
-                    duration: r.get(5)?,
-                    interest: r.get(6)?,
-                    review: r.get(7)?,
-                    added: r.get(8)?,
-                    started: r.get(9)?,
-                    ended: r.get(10)?,
-                    earlier: runs_from_json(&r.get::<_, String>(11)?)?,
-                    after: r.get(12)?,
-                    released: r.get(13)?,
-                    missing: r.get(14)?,
-                    recommender: r.get(15)?,
-                    rank: r.get(16)?,
-                    repeats: r.get(17)?,
+                    title: r.get("title")?,
+                    rating: r.get("rating")?,
+                    status: r.get("status")?,
+                    score: r.get("score")?,
+                    duration: r.get("duration")?,
+                    interest: r.get("interest")?,
+                    review: r.get("review")?,
+                    added: r.get("added")?,
+                    started: r.get("started")?,
+                    ended: r.get("ended")?,
+                    earlier: runs_from_json(&r.get::<_, String>("earlier")?)?,
+                    after: r.get("after")?,
+                    released: r.get("released")?,
+                    missing: r.get("missing")?,
+                    recommender: r.get("recommender")?,
+                    rank: r.get("rank")?,
+                    repeats: r.get("repeats")?,
                 },
             })
         })
@@ -507,33 +518,7 @@ fn recommenders(conn: &Connection) -> Result<Vec<String>, String> {
 }
 
 fn update(conn: &Connection, id: i64, input: EntryInput) -> Result<Entry, String> {
-    input.verify()?;
-    let rows = conn
-        .execute(
-            "UPDATE entries SET title = ?2, rating = ?3, status = ?4, score = ?5, duration = ?6, interest = ?7, review = ?8, added = ?9, started = ?10, ended = ?11, earlier = ?12, after = ?13, released = ?14, missing = ?15, recommender = ?16, rank = ?17, repeats = ?18 WHERE id = ?1",
-            params![
-                id,
-                input.title,
-                input.rating,
-                input.status,
-                input.score,
-                input.duration,
-                input.interest,
-                input.review,
-                input.added,
-                input.started,
-                input.ended,
-                runs_to_json(&input.earlier)?,
-                input.after,
-                input.released,
-                input.missing,
-                input.recommender,
-                input.rank,
-                input.repeats,
-            ],
-        )
-        .map_err(sql_err)?;
-    if rows == 0 {
+    if write_entry(conn, UPDATE, id, &input)? == 0 {
         return Err("This entry does not exist any more.".to_string());
     }
     Ok(Entry { id, input })

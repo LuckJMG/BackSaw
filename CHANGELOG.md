@@ -9,7 +9,11 @@ This is a test of the first version, for Linux and Windows.
 ### Added
 
 - Backlogs for any kind of media, each with its own icon, duration unit, and review template.
-- Up next, which orders the pending entries by score, duration, and interest.
+- Up next, which orders the pending entries by score, duration, interest, and "I have it".
+- "I have it", which you clear for an entry that you do not have. It ranks lower, and can wait for its release date.
+- An order between entries, so that a second season waits for the first one.
+- Releases that repeat each week, two weeks, or month for what you follow. Up next says "New today" on that day.
+- The name or the link of who recommended an entry.
 - History, which groups what you finished, completed, or dropped by year.
 - Ranking, which orders what you tried from best to worst with a few questions.
 - All, with search, filters, and changes to several entries at once.

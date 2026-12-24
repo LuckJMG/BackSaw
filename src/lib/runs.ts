@@ -46,14 +46,18 @@ export function startAgain(entry: DbEntry, now: string): CurrentRun {
 }
 
 // The opposite of startAgain: the last earlier run is the current one again.
-export function cancelRun(entry: DbEntry): CurrentRun | null {
+export function cancelRun(
+	entry: DbEntry,
+): (CurrentRun & Pick<DbEntry, "rating">) | null {
 	const last = entry.earlier.at(-1);
 	if (!last) return null;
-	const { status, started, ended } = last;
+	const { status, started, ended, rating } = last;
 	return {
 		earlier: entry.earlier.slice(0, -1),
 		status,
 		started,
 		ended,
+		// A run that the user added by hand can have none, which must not erase one.
+		rating: rating ?? entry.rating,
 	};
 }

@@ -27,12 +27,15 @@ test("a new run keeps the old one with its rating", () => {
 		started: NOW,
 		ended: null,
 	});
-	expect(cancelRun({ ...first, ...change })).toEqual({
+	expect(cancelRun({ ...first, ...change, rating: 3 })).toEqual({
 		earlier: [],
 		status: "finished",
 		started: "2019",
 		ended: "2019-05",
+		rating: 5,
 	});
+	const unrated = entry({ status: "active", rating: 3, earlier: [run({})] });
+	expect(cancelRun(unrated)?.rating).toBe(3);
 });
 
 test("canceling brings back the run before it, also without dates", () => {

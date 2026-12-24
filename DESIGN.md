@@ -304,7 +304,7 @@ A release date with only a year or a month counts from its first day. An entry t
 
 ### Runs
 
-A replay stays in the same entry, with one review that the user updates. "Start again" starts a new run, and "Cancel run" goes back to the last one. An entry that did not end mentions the runs only in its section, unless it has an earlier one.
+A replay stays in the same entry, with one review that the user updates. "Start again" starts a new run, and "Cancel run" goes back to the last one, also to its rating. An entry that did not end mentions the runs only in its section, unless it has an earlier one.
 
 The earlier runs go below the fields of the current one. Each row has the status, the dates, and the rating of that time, and a click opens its fields.
 

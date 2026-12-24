@@ -15,7 +15,7 @@ type Props = {
 	entries: DbEntry[];
 	// Runs each time that an entry gets its place, so that a closed dialog loses only the last one.
 	onRank: (ids: number[]) => void;
-	// Runs with the last entry that got its place, or with the one of the open question.
+	// Runs with the last entry that got its place, or with the one of the open question. Also without any question.
 	onClosed: (id: number) => void;
 };
 
@@ -48,7 +48,11 @@ export function start(ids: number[]) {
 	const first = placement.start(ranking);
 	// The first entry of a ranking has nothing to compare with.
 	if (first.ranking !== ranking) onRank(first.ranking);
-	if (placement.isFinished(first)) return;
+	if (placement.isFinished(first)) {
+		// The used button goes away, and no dialog opens to give the focus back.
+		onClosed(ids[0]);
+		return;
+	}
 	steps = [first];
 	open = true;
 }

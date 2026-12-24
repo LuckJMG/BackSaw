@@ -67,6 +67,13 @@ const items = $derived([
 const shown = $derived([...active, ...ranked, ...unranked]);
 const ids = $derived(shown.map((entry) => entry.id));
 const digits = $derived(scoreDigits(shown.map((entry) => entry.score)));
+// A character needs about 0.5 rem, and the padding keeps the score apart.
+const durationWidth = $derived(
+	Math.max(
+		5,
+		...shown.map((e) => formatDuration(e.duration, unit).length / 2 + 0.5),
+	),
+);
 let focusedId = $state<number | null>(null);
 const stopId = $derived(tabStop(ids, selectedId, focusedId));
 // The row that changes its group passes over the others.
@@ -167,7 +174,7 @@ function setStatus(id: number, status: EntryStatus) {
 				</span>
 			{/if}
 			{@render scoreColumn(formatScore(entry.score, digits))}
-			<span class="min-w-20 text-right whitespace-nowrap text-muted tabular-nums">{formatDuration(entry.duration, unit)}</span>
+			<span class="pl-2 text-right whitespace-nowrap text-muted tabular-nums" style:min-width="{durationWidth}rem">{formatDuration(entry.duration, unit)}</span>
 		</div>
 		<span class="w-14">
 			{#if entry.interest !== "neutral"}
@@ -199,7 +206,7 @@ function setStatus(id: number, status: EntryStatus) {
 						{#if item === items[0]}
 							<div class="flex" aria-hidden="true">
 								{@render scoreColumn("Score")}
-								<span class="min-w-20 text-right">Duration</span>
+								<span class="pl-2 text-right" style:min-width="{durationWidth}rem">Duration</span>
 							</div>
 							<span class="w-14" aria-hidden="true"></span>
 						{/if}

@@ -256,7 +256,7 @@ async function submit() {
 			<HaveItField entry={form} onChange={(change) => Object.assign(form, change)} />
 		{:else}
 			<div>
-				<p class="font-medium" aria-hidden="true">Rating</p>
+				<p class="mb-1 font-medium" aria-hidden="true">Rating</p>
 				<RatingBar value={form.rating} onChange={(rating) => (form.rating = rating)} />
 			</div>
 		{/if}

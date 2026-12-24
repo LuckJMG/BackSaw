@@ -151,7 +151,7 @@ async function submit() {
 		}}
 	>
 		<div class="flex flex-col gap-2">
-			<label for="{id}-name" class="text-sm leading-none font-medium select-none">Name</label>
+			<label for="{id}-name" class="font-medium select-none">Name</label>
 			<input
 				id="{id}-name"
 				class="field"
@@ -195,7 +195,7 @@ async function submit() {
 			{/if}
 		</div>
 		<div class="flex flex-col gap-2">
-			<label for="{id}-unit" class="text-sm leading-none font-medium select-none">
+			<label for="{id}-unit" class="font-medium select-none">
 				Duration unit <span class="font-normal text-muted">(optional)</span>
 			</label>
 			<input

@@ -1,4 +1,4 @@
-use rusqlite::{params, Connection, ErrorCode};
+use rusqlite::{params, Connection, ErrorCode, Transaction};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fmt::Display;
@@ -599,38 +599,48 @@ fn import(conn: &mut Connection, json: &str) -> Result<Vec<Backlog>, String> {
     let tx = conn.transaction().map_err(sql_err)?;
     // The cascade deletes the entries.
     tx.execute("DELETE FROM backlogs", []).map_err(sql_err)?;
-    let mut inserted = Vec::new();
-    for FileBacklog { backlog, entries } in payload.backlogs {
-        let backlog = insert_backlog(&tx, backlog)?;
-        let afters: Vec<Option<i64>> = entries.iter().map(|e| e.after).collect();
-        let mut ids = Vec::new();
-        for (i, mut input) in entries.into_iter().enumerate() {
-            input
-                .verify()
-                .and_then(|()| verify_order(&afters, i))
-                .map_err(|e| {
-                    let (title, name) = (&input.title, &backlog.input.name);
-                    format!("\"{title}\" in \"{name}\": {e}")
-                })?;
-            // The entry before it can come later in the file, so it has no id yet.
-            input.after = None;
-            ids.push(insert(&tx, backlog.id, input)?.id);
-        }
-        for (id, after) in ids.iter().zip(&afters) {
-            if let Some(position) = after {
-                tx.execute(
-                    "UPDATE entries SET after = ?2 WHERE id = ?1",
-                    params![id, ids[*position as usize]],
-                )
-                .map_err(sql_err)?;
-            }
-        }
-        inserted.push(backlog);
+    let inserted = payload
+        .backlogs
+        .into_iter()
+        .map(|file| insert_file_backlog(&tx, file))
+        .collect::<Result<Vec<_>, _>>()?;
+    match import_copy(&tx) {
+        Some(copy) => commit_with_copy(tx, &copy, &before)?,
+        None => tx.commit().map_err(sql_err)?,
     }
-    let Some(copy) = import_copy(&tx) else {
-        tx.commit().map_err(sql_err)?;
-        return Ok(inserted);
-    };
+    Ok(inserted)
+}
+
+fn insert_file_backlog(conn: &Connection, file: FileBacklog) -> Result<Backlog, String> {
+    let backlog = insert_backlog(conn, file.backlog)?;
+    let afters: Vec<Option<i64>> = file.entries.iter().map(|e| e.after).collect();
+    let mut ids = Vec::new();
+    for (i, mut input) in file.entries.into_iter().enumerate() {
+        input
+            .verify()
+            .and_then(|()| verify_order(&afters, i))
+            .map_err(|e| {
+                let (title, name) = (&input.title, &backlog.input.name);
+                format!("\"{title}\" in \"{name}\": {e}")
+            })?;
+        // The entry before it can come later in the file, so it has no id yet.
+        input.after = None;
+        ids.push(insert(conn, backlog.id, input)?.id);
+    }
+    for (id, after) in ids.iter().zip(&afters) {
+        if let Some(position) = after {
+            conn.execute(
+                "UPDATE entries SET after = ?2 WHERE id = ?1",
+                params![id, ids[*position as usize]],
+            )
+            .map_err(sql_err)?;
+        }
+    }
+    Ok(backlog)
+}
+
+// Commits an import and keeps `before` in the file `copy`. If one of them fails, neither changes.
+fn commit_with_copy(tx: Transaction, copy: &Path, before: &str) -> Result<(), String> {
     let copy_err = |e: std::io::Error| {
         eprintln!("The copy failed: {e}");
         "BackSaw cannot keep a copy of your backlogs, free some space and try again.".to_string()
@@ -639,19 +649,19 @@ fn import(conn: &mut Connection, json: &str) -> Result<Vec<Backlog>, String> {
     let last = copy.with_extension("old");
     let had_copy = copy.exists();
     if had_copy {
-        std::fs::rename(&copy, &last).map_err(copy_err)?;
+        std::fs::rename(copy, &last).map_err(copy_err)?;
     }
-    let result = write_file(&copy, &before)
+    let result = write_file(copy, before)
         .map_err(copy_err)
         .and_then(|()| tx.commit().map_err(sql_err));
     // The import is done or its error is known, so a problem with these files changes nothing.
     let _ = match (&result, had_copy) {
         (Ok(()), true) => std::fs::remove_file(&last),
         (Ok(()), false) => Ok(()),
-        (Err(_), true) => std::fs::rename(&last, &copy),
-        (Err(_), false) => std::fs::remove_file(&copy),
+        (Err(_), true) => std::fs::rename(&last, copy),
+        (Err(_), false) => std::fs::remove_file(copy),
     };
-    result.map(|()| inserted)
+    result
 }
 
 fn export(conn: &Connection) -> Result<String, String> {

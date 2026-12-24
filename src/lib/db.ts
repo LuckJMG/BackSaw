@@ -135,6 +135,11 @@ export async function listEntries(backlogId: number): Promise<DbEntry[]> {
 	return call<DbEntry[]>("list_entries", { backlogId });
 }
 
+// The texts of all the backlogs, because one person can recommend in several.
+export async function listRecommenders(): Promise<string[]> {
+	return call<string[]>("list_recommenders");
+}
+
 export async function addEntry(
 	backlogId: number,
 	input: EntryInput,

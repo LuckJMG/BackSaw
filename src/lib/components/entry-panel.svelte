@@ -15,6 +15,7 @@ import HaveItField from "#lib/components/have-it-field.svelte";
 import InterestLabel from "#lib/components/interest-label.svelte";
 import OptionGroup from "#lib/components/option-group.svelte";
 import RatingBar from "#lib/components/rating-bar.svelte";
+import RecommenderField from "#lib/components/recommender-field.svelte";
 import ReleaseFields from "#lib/components/release-fields.svelte";
 import ReviewEditor from "#lib/components/review-editor.svelte";
 import Select from "#lib/components/select.svelte";
@@ -233,20 +234,13 @@ function onkeydown(e: KeyboardEvent) {
 {/snippet}
 
 {#snippet recommendation()}
-	<label class="col-span-full flex flex-col gap-2 font-medium">
-		Recommended by
-		<input
-			class="field font-normal"
-			name="recommender"
-			placeholder="A name, a link, or both"
-			autocomplete="off"
-			value={entry.recommender}
-			onchange={(e) => {
-				linkError = null;
-				saveField(e, (input) => ({ recommender: input.value.trim() || null }));
-			}}
-		/>
-	</label>
+	<RecommenderField
+		value={entry.recommender ?? ""}
+		onChange={(text) => {
+			linkError = null;
+			save({ recommender: text.trim() || null });
+		}}
+	/>
 {/snippet}
 
 {#snippet next()}

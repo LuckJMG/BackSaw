@@ -186,6 +186,8 @@
 - Decision (user, 2026-12-23): an entry can say who or what recommended it, with the name "Recommended by". Rejected names: Source, Heard about it from, Why it's here.
 - Decision (user, 2026-12-23): a link is hidden behind the name, such as the name of the channel of a video.
 - Decision (user, 2026-12-23): the first version has only the field. Suggestions of names, a filter, and statistics by name wait until the user knows if they fill the field often.
+- Decision (user, 2026-12-24): the field suggests the names that the user already wrote, so that they do not have to remember the exact form. The filter still waits.
+- Agent choices: the names come from all the backlogs, and the app never corrects the text by itself.
 - Agent choice: one text and not two fields, because a second one would be almost always empty. The name can be read from the text later.
 
 ## Release date inside "I have it"

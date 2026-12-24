@@ -264,6 +264,9 @@ One optional text says who or what recommended the entry: a name, a link, or bot
 - With a value, the panel says "Recommended by" and the name below the title, in every status. A long name ends with an ellipsis.
 - A link never shows its address there. The name is the link, or the name of the site if the user wrote only the address. The app does not look for the title of the page, because it does not connect to the internet for this.
 - The lists do not show it, because it does not decide the order.
+- The field suggests the names of all the backlogs, so that one person does not get two names. The most used one goes first. Forms that differ only in capitals, accents, or symbols are one suggestion, with the most used form, and the search accepts a typo.
+- The user can always write a new name. No suggestion is current until the user goes to it with an arrow key, so Enter keeps the text. The app does not correct the text, because the user must be able to fix a name.
+- A suggestion replaces only the name. If the text has a link, the link stays.
 
 ### Order
 

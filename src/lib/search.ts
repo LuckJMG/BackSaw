@@ -1,5 +1,5 @@
 // Lowercase words without accents or symbols: "Ōkami: The Game" is "okami the game".
-function plain(text: string): string {
+export function plain(text: string): string {
 	return text
 		.normalize("NFKD")
 		.replace(/[\p{M}'’]/gu, "")

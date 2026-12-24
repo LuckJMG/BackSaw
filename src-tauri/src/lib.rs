@@ -71,6 +71,7 @@ pub fn run() {
             db::reorder_backlogs,
             db::delete_backlog,
             db::list_entries,
+            db::list_recommenders,
             db::add_entry,
             db::update_entries,
             db::delete_entries,

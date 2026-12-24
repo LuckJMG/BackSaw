@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { parseRecommender } from "./recommender";
+import { parseRecommender, recommenderNames, withName } from "./recommender";
 
 const VIDEO = "https://www.youtube.com/watch?v=abc123";
 
@@ -30,4 +30,17 @@ test("a text that only looks like a link stays as it is", () => {
 		name: "https://[",
 		address: null,
 	});
+});
+
+test("suggests each name once, with the most used one first", () => {
+	expect(
+		recommenderNames(["Luis", "Ana", "ana", `Aná: ${VIDEO}`, "Ana", VIDEO]),
+	).toEqual(["Ana", "Luis"]);
+	expect(recommenderNames(["!!!", "???"])).toEqual(["!!!", "???"]);
+});
+
+test("a suggested name keeps the link", () => {
+	expect(withName("an", "Ana")).toBe("Ana");
+	expect(withName(VIDEO, "Dunkey")).toBe(`Dunkey ${VIDEO}`);
+	expect(withName(`dun: ${VIDEO}`, "Dunkey")).toBe(`Dunkey ${VIDEO}`);
 });

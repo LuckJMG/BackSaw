@@ -503,6 +503,12 @@ fn list(conn: &Connection, backlog_id: i64) -> Result<Vec<Entry>, String> {
     rows.collect::<Result<Vec<_>, _>>().map_err(sql_err)
 }
 
+fn recommenders(conn: &Connection) -> Result<Vec<String>, String> {
+    conn.prepare("SELECT recommender FROM entries WHERE recommender IS NOT NULL ORDER BY id")
+        .and_then(|mut stmt| stmt.query_map([], |r| r.get(0))?.collect())
+        .map_err(sql_err)
+}
+
 fn update(conn: &Connection, id: i64, input: EntryInput) -> Result<Entry, String> {
     input.verify()?;
     let rows = conn
@@ -756,6 +762,11 @@ pub fn list_entries(db: State<'_, Db>, backlog_id: i64) -> Result<Vec<Entry>, Us
 }
 
 #[tauri::command]
+pub fn list_recommenders(db: State<'_, Db>) -> Result<Vec<String>, UserError> {
+    Ok(recommenders(&*db.lock()?)?)
+}
+
+#[tauri::command]
 pub fn add_entry(
     db: State<'_, Db>,
     backlog_id: i64,
@@ -982,6 +993,22 @@ mod tests {
         assert_eq!(listed[0].input.rank, Some(2));
         assert_eq!(listed[0].input.earlier[0].ended.as_deref(), Some("2019"));
         assert!(list(&c, books).unwrap().is_empty());
+    }
+
+    #[test]
+    fn recommenders_come_from_all_the_backlogs() {
+        let c = conn();
+        for (backlog, recommender) in [
+            ("Games", Some("Ana")),
+            ("Books", Some("Luis")),
+            ("Movies", None),
+        ] {
+            let id = add_backlog_named(&c, backlog);
+            let mut input = valid();
+            input.recommender = recommender.map(str::to_string);
+            insert(&c, id, input).unwrap();
+        }
+        assert_eq!(recommenders(&c).unwrap(), ["Ana", "Luis"]);
     }
 
     #[test]

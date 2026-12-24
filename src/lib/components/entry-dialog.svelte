@@ -39,6 +39,7 @@ import InterestLabel from "#lib/components/interest-label.svelte";
 import Modal from "#lib/components/modal.svelte";
 import OptionGroup from "#lib/components/option-group.svelte";
 import RatingBar from "#lib/components/rating-bar.svelte";
+import RecommenderField from "#lib/components/recommender-field.svelte";
 import ReleaseFields from "#lib/components/release-fields.svelte";
 import ReviewEditor from "#lib/components/review-editor.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
@@ -261,16 +262,7 @@ async function submit() {
 		<FoldSection label={form.status === "active"
 				? "Recommendation, order, and next release"
 				: "Recommendation and order"} storageKey="orderFields" bind:open={orderOpen}>
-			<label class="col-span-full flex flex-col gap-2 font-medium">
-				Recommended by
-				<input
-					class="field font-normal"
-					name="recommender"
-					placeholder="A name, a link, or both"
-					autocomplete="off"
-					bind:value={form.recommender}
-				/>
-			</label>
+			<RecommenderField bind:value={form.recommender} />
 			<div class="col-span-full">
 				<EntryPicker
 					label="After"

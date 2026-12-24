@@ -99,7 +99,7 @@ A line of a review is 36 em wide at most.
 
 ## Space, corners, and depth
 
-- Space uses the steps 4, 8, 12, 16, 24, 32, and 48 px.
+- Space uses the steps 4, 8, 12, 16, 24, 32, and 48 px. Inside a control, 2, 6, and 10 px are also possible, such as between a symbol and its text.
 - All the rows of a list have the same height. It is 40 px, or 52 px in History, where a row can include a review.
 - Every control, chip, panel, and dialog has corners of 6 px. A part inside a control can use less.
 - Background tones separate the areas, and thin lines separate the entries of a list. There are no other separators.

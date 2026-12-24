@@ -336,7 +336,7 @@ The interest goes after the score and the duration, as in the panel and in the l
 
 A closed section holds the recommendation, the entry that goes before the new one, and the next release if the new one is active, and the app remembers if it is open. "Add next" opens it. With "Add several", each entry then goes after the last one. The recommendation stays for the next one too, because several entries can come from one list. The score and the duration also stay, but not after an entry that ended, because the closed section would hide them.
 
-If the user closes the dialog of an entry or of a backlog without saving, the dialog keeps the text as a draft until the app closes. Each backlog has its own drafts. A dialog that opens with a draft shows a "Discard draft" button, which brings back the first values.
+If the user closes the dialog of an entry or of a backlog without saving, the dialog keeps the text as a draft. The draft of an entry stays also after the app closes, because it can hold a long review, and the draft of a backlog lasts until then. Each backlog has its own drafts. A dialog that opens with a draft shows a "Discard draft" button, which brings back the first values.
 
 ## Menus and options
 

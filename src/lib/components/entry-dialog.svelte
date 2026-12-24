@@ -23,13 +23,10 @@ const EMPTY = {
 	missing: false,
 	recommender: "",
 };
-
-// The drafts of the backlogs that are not open. They last until the app closes.
-const drafts = new Map<number, typeof EMPTY>();
 </script>
 
 <script lang="ts">
-import { onDestroy, untrack } from "svelte";
+import { untrack } from "svelte";
 import Checkbox from "#lib/components/checkbox.svelte";
 import DateField from "#lib/components/date-field.svelte";
 import EntryPicker from "#lib/components/entry-picker.svelte";
@@ -53,6 +50,7 @@ import {
 	ENTRY_STATUSES,
 	isEnded,
 } from "#lib/db.ts";
+import { loadDraft, saveDraft } from "#lib/drafts.ts";
 import { nextTitle } from "#lib/order.ts";
 import { checkPositive } from "#lib/score.ts";
 import { reviewToStore } from "#lib/text.ts";
@@ -83,11 +81,11 @@ let {
 const id = $props.id();
 // After the dialog goes away, the props can already hold the next backlog.
 const backlogId = untrack(() => backlog.id);
-let form = $state(drafts.get(backlogId) ?? { ...EMPTY });
+let form = $state({ ...EMPTY, ...loadDraft<typeof EMPTY>(backlogId) });
 // The form without changes of the user. A form that differs from it is a draft.
-let start = { ...EMPTY };
+let start = $state.raw({ ...EMPTY });
 // A draft that waits while the user adds the next entry of a different one.
-let waitingDraft: typeof EMPTY | null = null;
+let waitingDraft = $state.raw<typeof EMPTY | null>(null);
 const isOrderOpen = () => localStorage.getItem("orderFields") === "open";
 let orderOpen = $state(isOrderOpen());
 let hasOldDraft = $state(false);
@@ -123,11 +121,8 @@ function startNext(entry: DbEntry) {
 	orderOpen = true;
 }
 
-onDestroy(() => {
-	const draft = isDraft() ? $state.snapshot(form) : waitingDraft;
-	if (draft) drafts.set(backlogId, draft);
-	else drafts.delete(backlogId);
-});
+// Each change saves the draft, because the window can close at any moment.
+$effect(() => saveDraft(backlogId, isDraft() ? form : waitingDraft));
 
 $effect(() => {
 	if (!open) return;
@@ -155,6 +150,8 @@ async function submit() {
 			started: form.status === "active" ? today() : null,
 			// The entry can have ended long ago, so only the user knows the date.
 			ended: isEnded(form.status) ? form.ended : null,
+			// The other entry can be gone since the user wrote the draft.
+			after: entries.some((e) => e.id === form.after) ? form.after : null,
 			earlier: [],
 			missing: form.status === "pending" && form.missing,
 			repeats: isEnded(form.status) ? "never" : form.repeats,

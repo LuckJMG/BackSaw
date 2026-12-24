@@ -19,6 +19,7 @@ import RankingDialog from "#lib/components/ranking-dialog.svelte";
 import ResizeHandle from "#lib/components/resize-handle.svelte";
 import UpNext from "#lib/components/up-next.svelte";
 import { type Backlog, type DbEntry, deleteEntries, isEnded } from "#lib/db.ts";
+import { saveDraft } from "#lib/drafts.ts";
 import { EntryStore } from "#lib/entry-store.svelte.ts";
 import { errorText } from "#lib/errors.ts";
 import { NO_FILTERS } from "#lib/filters.ts";
@@ -451,6 +452,7 @@ function onkeydown(e: KeyboardEvent) {
 	entryCount={entries?.length ?? null}
 	onDeleted={() => {
 		store.discard();
+		saveDraft(backlogId, null);
 		onDeleted();
 	}}
 />

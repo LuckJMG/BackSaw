@@ -370,145 +370,148 @@ function onkeydown(e: KeyboardEvent) {
 		{#if showsRating}
 			<RatingBar value={entry.rating} onChange={(rating) => save({ rating })} />
 		{/if}
-		{#if endedRuns(entry).length > 0}
-			<div class="flex h-8 items-center justify-between gap-2">
-				<span class="truncate">
-					{place ? `#${place} of ${placed.length} in the ranking` : "Not in the ranking yet"}
-				</span>
-				<!-- The only entry of the ranking has nothing to compare with. -->
-				{#if !place || placed.length > 1}
-					<button type="button" class="btn btn-outline px-2" onclick={onPlace}>
-						{place ? "Place again" : "Place"}
-					</button>
-				{/if}
-			</div>
-		{/if}
-		<div class="grid grid-cols-2 gap-4">
-			<div bind:this={statusField}>
-				<Select
-					label="Status"
-					value={entry.status}
-					options={ENTRY_STATUSES}
-					onChange={(status) => save({ status })}
-				>
-					{#snippet render(status)}
-						<StatusLabel {status} />
-					{/snippet}
-				</Select>
-			</div>
-			<!-- The next field starts a new row. -->
-			<div class="flex min-w-0 flex-col justify-end gap-2">
-				{#if isEnded(entry.status)}
-					{@render next()}
-				{:else if entry.status === "pending"}
-					<button
-						type="button"
-						class="btn btn-outline"
-						onclick={() => {
-							save({ status: "active" });
-							focusAction();
-						}}
+		<!-- Short values keep the first width of the panel, so that a button stays near its text. -->
+		<div class="flex max-w-76 flex-col gap-4">
+			{#if endedRuns(entry).length > 0}
+				<div class="flex h-8 items-center justify-between gap-2">
+					<span class="truncate">
+						{place ? `#${place} of ${placed.length} in the ranking` : "Not in the ranking yet"}
+					</span>
+					<!-- The only entry of the ranking has nothing to compare with. -->
+					{#if !place || placed.length > 1}
+						<button type="button" class="btn btn-outline px-2" onclick={onPlace}>
+							{place ? "Place again" : "Place"}
+						</button>
+					{/if}
+				</div>
+			{/if}
+			<div class="grid grid-cols-2 gap-4">
+				<div bind:this={statusField}>
+					<Select
+						label="Status"
+						value={entry.status}
+						options={ENTRY_STATUSES}
+						onChange={(status) => save({ status })}
 					>
-						<PlayIcon />
-						Start
-					</button>
+						{#snippet render(status)}
+							<StatusLabel {status} />
+						{/snippet}
+					</Select>
+				</div>
+				<!-- The next field starts a new row. -->
+				<div class="flex min-w-0 flex-col justify-end gap-2">
+					{#if isEnded(entry.status)}
+						{@render next()}
+					{:else if entry.status === "pending"}
+						<button
+							type="button"
+							class="btn btn-outline"
+							onclick={() => {
+								save({ status: "active" });
+								focusAction();
+							}}
+						>
+							<PlayIcon />
+							Start
+						</button>
+					{/if}
+				</div>
+				{#if !isEnded(entry.status)}
+					{@render scoreAndDuration()}
+				{/if}
+				{#if hasStarted(entry)}
+					<DateField label="Started" value={entry.started} onChange={(started) => save({ started })} />
+					<!-- An active entry has no end yet, and the disabled field keeps the row complete. -->
+					<DateField
+						label="Ended"
+						value={entry.ended}
+						disabled={!isEnded(entry.status)}
+						placeholder={isEnded(entry.status) ? undefined : STATUS_LABELS.active}
+						onChange={(ended) => save({ ended })}
+					/>
 				{/if}
 			</div>
 			{#if !isEnded(entry.status)}
-				{@render scoreAndDuration()}
+				<OptionGroup
+					label="Interest"
+					value={entry.interest}
+					options={ENTRY_INTERESTS}
+					onChange={(interest) => save({ interest })}
+				>
+					{#snippet render(interest)}
+						<InterestLabel {interest} />
+					{/snippet}
+				</OptionGroup>
 			{/if}
-			{#if hasStarted(entry)}
-				<DateField label="Started" value={entry.started} onChange={(started) => save({ started })} />
-				<!-- An active entry has no end yet, and the disabled field keeps the row complete. -->
-				<DateField
-					label="Ended"
-					value={entry.ended}
-					disabled={!isEnded(entry.status)}
-					placeholder={isEnded(entry.status) ? undefined : STATUS_LABELS.active}
-					onChange={(ended) => save({ ended })}
+			{#if entry.status === "pending"}
+				<HaveItField {entry} onChange={save} />
+			{/if}
+			{#if entry.earlier.length > 0}
+				<EarlierRuns
+					runs={entry.earlier}
+					bind:open={openRun}
+					onChange={(earlier) => {
+						save({ earlier });
+						// Without earlier runs, the whole section goes away.
+						if (earlier.length === 0) focusAction();
+					}}
 				/>
 			{/if}
-		</div>
-		{#if !isEnded(entry.status)}
-			<OptionGroup
-				label="Interest"
-				value={entry.interest}
-				options={ENTRY_INTERESTS}
-				onChange={(interest) => save({ interest })}
-			>
-				{#snippet render(interest)}
-					<InterestLabel {interest} />
-				{/snippet}
-			</OptionGroup>
-		{/if}
-		{#if entry.status === "pending"}
-			<HaveItField {entry} onChange={save} />
-		{/if}
-		{#if entry.earlier.length > 0}
-			<EarlierRuns
-				runs={entry.earlier}
-				bind:open={openRun}
-				onChange={(earlier) => {
-					save({ earlier });
-					// Without earlier runs, the whole section goes away.
-					if (earlier.length === 0) focusAction();
-				}}
-			/>
-		{/if}
-		<!-- "Start again" and "Cancel run" take the place of each other. -->
-		{#if isEnded(entry.status) || entry.earlier.length > 0}
-			<div bind:this={runButtons} class="grid grid-cols-2 gap-4">
-				{#if isEnded(entry.status)}
-					<button
-						type="button"
-						class="btn btn-outline px-2"
-						onclick={() => {
-							save(startAgain(entry, today()));
-							focusAction();
-						}}
-					>
-						<RepeatIcon />
-						Start again
-					</button>
-					{@render addEarlierRun()}
-				{:else}
-					<button
-						type="button"
-						class="btn btn-outline px-2"
-						onclick={() => {
-							openRun = null;
-							save(cancelRun(entry) ?? {});
-							focusAction();
-						}}
-					>
-						Cancel run
-					</button>
-				{/if}
-			</div>
-		{/if}
-		<!-- What does not help at this moment of the entry waits here. -->
-		{#if isEnded(entry.status)}
-			<FoldSection label="Recommendation, order, score, and dates" storageKey="endedFields">
-				{@render recommendation()}
-				{@render after()}
-				{@render scoreAndDuration()}
-				{@render addedDate()}
-			</FoldSection>
-		{:else}
-			<FoldSection label="Recommendation, order, dates, and runs" storageKey="pendingFields">
-				{@render recommendation()}
-				{@render after()}
-				{#if entry.status === "active"}
-					<!-- A date that passed stays, so that the user can start a rhythm from it. -->
-					<ReleaseFields label="Next release" date={release ?? entry.released} repeats={entry.repeats} onChange={save} />
-				{/if}
-				{@render addedDate()}
-				<div class="flex min-w-0 flex-col justify-end gap-2">
-					{@render next()}
+			<!-- "Start again" and "Cancel run" take the place of each other. -->
+			{#if isEnded(entry.status) || entry.earlier.length > 0}
+				<div bind:this={runButtons} class="grid grid-cols-2 gap-4">
+					{#if isEnded(entry.status)}
+						<button
+							type="button"
+							class="btn btn-outline px-2"
+							onclick={() => {
+								save(startAgain(entry, today()));
+								focusAction();
+							}}
+						>
+							<RepeatIcon />
+							Start again
+						</button>
+						{@render addEarlierRun()}
+					{:else}
+						<button
+							type="button"
+							class="btn btn-outline px-2"
+							onclick={() => {
+								openRun = null;
+								save(cancelRun(entry) ?? {});
+								focusAction();
+							}}
+						>
+							Cancel run
+						</button>
+					{/if}
 				</div>
-				{@render addEarlierRun()}
-			</FoldSection>
-		{/if}
+			{/if}
+			<!-- What does not help at this moment of the entry waits here. -->
+			{#if isEnded(entry.status)}
+				<FoldSection label="Recommendation, order, score, and dates" storageKey="endedFields">
+					{@render recommendation()}
+					{@render after()}
+					{@render scoreAndDuration()}
+					{@render addedDate()}
+				</FoldSection>
+			{:else}
+				<FoldSection label="Recommendation, order, dates, and runs" storageKey="pendingFields">
+					{@render recommendation()}
+					{@render after()}
+					{#if entry.status === "active"}
+						<!-- A date that passed stays, so that the user can start a rhythm from it. -->
+						<ReleaseFields label="Next release" date={release ?? entry.released} repeats={entry.repeats} onChange={save} />
+					{/if}
+					{@render addedDate()}
+					<div class="flex min-w-0 flex-col justify-end gap-2">
+						{@render next()}
+					</div>
+					{@render addEarlierRun()}
+				</FoldSection>
+			{/if}
+		</div>
 		{#if showsReview}
 			<ReviewEditor
 				class={expanded ? "min-h-96 p-4 text-base/relaxed" : "min-h-48"}

@@ -17,9 +17,9 @@ BackSaw is a desktop app for games, books, movies, series, or anything else that
 
 You create a backlog for each kind of thing and choose how to measure its duration, for example in hours or pages. An entry needs only a title, so you can write it down before you forget it. Later you add a duration and a score, which you take from a site that you trust, and BackSaw calculates the priority:
 
-$$\text{priority} = \frac{\text{score}}{\text{duration}} \times \text{interest}$$
+$$\text{priority} = \frac{\text{score}}{\text{duration}} \times \text{interest} \times \text{availability}$$
 
-This is why a great game of 4 hours goes before a great game of 100, which can wait for your next vacation. The interest is your say in the matter, since it raises or lowers the priority by 20%. What you do not have yet also loses 20%, so that what is already on your shelf goes first.
+This is why a great game of 4 hours goes before a great game of 100, which can wait for your next vacation. The interest is your say in the matter, and it is 1.2 if it is high, 1 if it is neutral, and 0.8 if it is low. The availability is 1 if you have the entry and 0.8 if you do not have it yet, so what is already on your shelf usually goes first.
 
 ## Features
 

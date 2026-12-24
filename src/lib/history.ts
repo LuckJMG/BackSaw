@@ -16,7 +16,7 @@ export type HistoryYear = {
 	rows: HistoryRow[];
 };
 
-const yearOf = (run: Run) => run.ended?.slice(0, 4) ?? null;
+const yearOf = (run: Pick<Run, "ended">) => run.ended?.slice(0, 4) ?? null;
 
 function rowsOf(entry: DbEntry): HistoryRow[] {
 	const runs = endedRuns(entry);
@@ -47,10 +47,7 @@ export function historyYears(entries: DbEntry[]): HistoryYear[] {
 			.map((row) => [row.entry, row]),
 	);
 	const sorted = sortEntries([...rows.keys()], { key: "ended", desc: true });
-	const years = Map.groupBy(
-		sorted,
-		(entry) => entry.ended?.slice(0, 4) ?? null,
-	);
+	const years = Map.groupBy(sorted, yearOf);
 	return [...years].map(([year, inYear]) => ({
 		year,
 		rows: inYear.flatMap((entry) => rows.get(entry) ?? []),

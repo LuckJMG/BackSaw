@@ -110,7 +110,8 @@ function next<T>({ include, exclude }: Choice<T>, item: T): Choice<T> {
 {#snippet interest(value: EntryInterest)}<InterestLabel interest={value} />{/snippet}
 {#snippet possession(value: Possession)}{POSSESSION_LABELS[value]}{/snippet}
 {#snippet rating(value: EntryRating | null)}
-	{#if value}<RatingChip rating={value} />{:else}Not rated{/if}
+	<!-- A chip has its own padding, and the smaller margin keeps all of them in one line. -->
+	{#if value}<span class="-mx-1 flex"><RatingChip rating={value} /></span>{:else}Not rated{/if}
 {/snippet}
 
 {#snippet recommender(key: string)}

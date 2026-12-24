@@ -1,4 +1,5 @@
 import type { CloseRequestedEvent } from "@tauri-apps/api/window";
+import type { Change } from "./change-message.ts";
 import { datesAfter, today } from "./dates.ts";
 import {
 	type DbEntry,
@@ -28,7 +29,7 @@ export class EntryStore {
 	// Fields that lost their value. It is apart from `error`, which goes away after a save.
 	invalid = $state<string | null>(null);
 	// The entries before the last change, and the field that changed.
-	undo = $state<{ previous: DbEntry[]; field: string } | null>(null);
+	undo = $state<Change | null>(null);
 	closed = false;
 
 	#undoTimer: ReturnType<typeof setTimeout> | undefined;
@@ -86,7 +87,7 @@ export class EntryStore {
 		this.#write(previous.map((e) => ({ ...e, rank: rankOf(e) })));
 	}
 
-	#offerUndo(undo: { previous: DbEntry[]; field: string }) {
+	#offerUndo(undo: Change) {
 		this.invalid = null;
 		this.undo = undo;
 		clearTimeout(this.#undoTimer);

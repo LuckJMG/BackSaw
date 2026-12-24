@@ -295,7 +295,7 @@ A backlog can have one site where the user looks up the score and the duration. 
 
 ### Saving
 
-Each edit saves on its own, and a message with an Undo button appears for 8 seconds. A review saves after a pause of 0.8 seconds, and at least every 5 seconds while the user types. It has no message, because Ctrl+Z in the text takes back one step and the button would take back everything that the user wrote. If the user closes the window, the app saves the last changes first.
+Each edit saves on its own, and a message with an Undo button appears for 8 seconds. It names the field, or the entry and its new status, because the row can leave the list. It also says if the entry lost its end date. A review saves after a pause of 0.8 seconds, and at least every 5 seconds while the user types. It has no message, because Ctrl+Z in the text takes back one step and the button would take back everything that the user wrote. If the user closes the window, the app saves the last changes first.
 
 ### Dates
 

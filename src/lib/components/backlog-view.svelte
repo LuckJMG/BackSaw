@@ -5,6 +5,7 @@ import UndoIcon from "@lucide/svelte/icons/undo-2";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { onDestroy, onMount, tick, untrack } from "svelte";
 import { fly } from "svelte/transition";
+import { changeMessage } from "#lib/change-message.ts";
 import AllEntries from "#lib/components/all-entries.svelte";
 import BacklogDialog from "#lib/components/backlog-dialog.svelte";
 import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
@@ -44,21 +45,6 @@ const ADDED_MS = 4000;
 // The time and the curve of the list, so that the list, the panel, and its handle move together.
 const PANEL_MOTION =
 	"duration-[calc(200ms*var(--motion))] ease-[cubic-bezier(0.33,1,0.67,1)]";
-// The fields whose name in the code is not the one that the user knows.
-const FIELD_NAMES: Record<string, string> = {
-	earlier: "runs",
-	after: "order",
-	released: "release date",
-	repeats: "release",
-	missing: '"I have it"',
-	recommender: "recommendation",
-	rank: "ranking",
-	// The names of the date fields, which the error of an invalid date also shows.
-	added: "added date",
-	started: "started date",
-	ended: "ended date",
-};
-
 // After the view closes, the props can already hold the next backlog.
 const backlogId = untrack(() => backlog.id);
 const store = new EntryStore();
@@ -367,9 +353,8 @@ function onkeydown(e: KeyboardEvent) {
 	{/if}
 	{#if store.undo && !store.error && !store.invalid}
 		<p {@attach returnFocus} transition:fly={messageMotion()} class="flex items-center gap-2 rounded-md bg-text py-1 pr-1 pl-4 text-on-solid shadow-lg">
-			<span class="first-letter:uppercase">
-				{FIELD_NAMES[store.undo.field] ?? store.undo.field}
-				saved{store.undo.previous.length > 1 && store.undo.field !== "rank" ? ` for ${store.undo.previous.length} entries` : ""}{news ? `. ${news}` : ""}
+			<span class="wrap-anywhere">
+				{changeMessage(store.undo, entries ?? [])}{news ? `. ${news}` : ""}
 			</span>
 			<button type="button" class="btn hover:bg-on-solid/15" title="Undo ({MOD}+Z)" onclick={() => store.revert()}>
 				<UndoIcon />

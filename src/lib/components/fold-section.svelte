@@ -5,7 +5,7 @@ export const isStoredOpen = (storageKey: string) =>
 
 <script lang="ts">
 import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
-import type { Snippet } from "svelte";
+import { type Snippet, tick } from "svelte";
 import { slide } from "svelte/transition";
 import { duration } from "#lib/motion.ts";
 
@@ -31,6 +31,14 @@ let content = $state<HTMLElement>();
 // The end of `alwaysOpen` must not lose a value that is not saved.
 $effect.pre(() => {
 	if (!alwaysOpen && content?.querySelector("input:invalid")) open = true;
+});
+
+// With `alwaysOpen`, the section changes its place, so it must not also slide.
+let changesPlace = $state(false);
+$effect.pre(() => {
+	alwaysOpen;
+	changesPlace = true;
+	tick().then(() => (changesPlace = false));
 });
 
 function toggle() {
@@ -63,7 +71,7 @@ function toggle() {
 			{id}
 			bind:this={content}
 			class={["grid grid-cols-2 gap-4", !alwaysOpen && "pt-2"]}
-			transition:slide={{ duration: duration(150) }}
+			transition:slide={{ duration: changesPlace ? 0 : duration(150) }}
 		>
 			{@render children()}
 		</div>

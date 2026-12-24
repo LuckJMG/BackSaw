@@ -66,6 +66,8 @@ type Props = {
 	// The site that searches the title.
 	site: string | null;
 	expanded: boolean;
+	// The layout for the expanded panel. It stays until the panel finishes the collapse.
+	wide: boolean;
 	onSave: (id: number, change: Partial<EntryInput>) => void;
 	// Runs if the panel goes away while a field has a value that is not valid.
 	onInvalid: (id: number, fields: string[]) => void;
@@ -83,6 +85,7 @@ let {
 	template,
 	site,
 	expanded = $bindable(false),
+	wide,
 	onSave,
 	onInvalid,
 	onOpen,
@@ -260,11 +263,7 @@ function onkeydown(e: KeyboardEvent) {
 
 <div
 	bind:this={root}
-	class={[
-		"flex min-h-full flex-col px-6 py-4 font-serif",
-		// It has almost its last width from the start, so that the columns fit while the panel grows. The rest is for a scrollbar.
-		expanded && "@3xl:absolute @3xl:right-0 @3xl:w-full @3xl:min-w-[calc(100cqw-1.25rem)]",
-	]}
+	class="flex min-h-full flex-col overflow-x-clip px-6 py-4 font-serif"
 	oninput={(e) => {
 		if (e.target instanceof HTMLInputElement) edited.add(e.target);
 	}}
@@ -299,7 +298,7 @@ function onkeydown(e: KeyboardEvent) {
 	<div
 		class={[
 			"flex flex-1 flex-col gap-4",
-			expanded && ["mx-auto w-full", showsReview ? "max-w-2xl @3xl:max-w-5xl" : "max-w-76 @3xl:max-w-164"],
+			wide && ["mx-auto w-full", showsReview ? "max-w-2xl @3xl:max-w-5xl" : "max-w-76 @3xl:max-w-164"],
 		]}
 	>
 		<div class="-mx-2">
@@ -366,7 +365,7 @@ function onkeydown(e: KeyboardEvent) {
 		<div
 			class={[
 				"flex flex-1 flex-col gap-4",
-				expanded &&
+				wide &&
 					"@3xl:grid @3xl:grid-cols-[19rem_minmax(0,1fr)] @3xl:grid-rows-[auto_1fr_auto] @3xl:gap-x-12",
 			]}
 		>
@@ -489,17 +488,17 @@ function onkeydown(e: KeyboardEvent) {
 					</div>
 				{/if}
 			</div>
-			<div class={["max-w-76", expanded && !showsReview && "@3xl:col-start-2"]}>
+			<div class={["max-w-76", wide && !showsReview && "@3xl:col-start-2 @3xl:w-76"]}>
 				<!-- What does not help at this moment of the entry waits here. -->
 				{#if isEnded(entry.status)}
-					<FoldSection label="Recommendation, order, score, and dates" storageKey="endedFields" alwaysOpen={expanded && !showsReview}>
+					<FoldSection label="Recommendation, order, score, and dates" storageKey="endedFields" alwaysOpen={wide && !showsReview}>
 						{@render recommendation()}
 						{@render after()}
 						{@render scoreAndDuration()}
 						{@render addedDate()}
 					</FoldSection>
 				{:else}
-					<FoldSection label="Recommendation, order, dates, and runs" storageKey="pendingFields" alwaysOpen={expanded && !showsReview}>
+					<FoldSection label="Recommendation, order, dates, and runs" storageKey="pendingFields" alwaysOpen={wide && !showsReview}>
 						{@render recommendation()}
 						{@render after()}
 						{#if entry.status === "active"}
@@ -515,9 +514,16 @@ function onkeydown(e: KeyboardEvent) {
 				{/if}
 			</div>
 			{#if showsReview}
-				<div class={["flex flex-col *:flex-1", expanded && "flex-1 @3xl:col-start-2 @3xl:row-span-3 @3xl:row-start-1"]}>
+				<!-- It has almost its last width while the panel moves, so that the text does not wrap again. The rest is for a scrollbar. -->
+				<div
+					class={[
+						"flex flex-col *:flex-1",
+						wide &&
+							"flex-1 @3xl:col-start-2 @3xl:row-span-3 @3xl:row-start-1 @3xl:min-w-[calc(min(100cqw,67rem)-26.25rem)]",
+					]}
+				>
 					<ReviewEditor
-						class={expanded ? "min-h-96 flex-1 p-4 text-base/relaxed" : "min-h-48"}
+						class={wide ? "min-h-96 flex-1 p-4 text-base/relaxed" : "min-h-48"}
 						value={entry.review ?? template ?? ""}
 						onInput={(text) => {
 							typed = true;
@@ -528,7 +534,7 @@ function onkeydown(e: KeyboardEvent) {
 				</div>
 			{/if}
 			<!-- It acts on the whole entry, so it goes at the bottom of the panel, away from the fields. -->
-			<div class={["mt-auto pt-4", expanded && "@3xl:row-start-3"]}>
+			<div class={["mt-auto pt-4", wide && "@3xl:row-start-3"]}>
 				<button
 					type="button"
 					class="btn btn-ghost -ml-3"

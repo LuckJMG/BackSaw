@@ -52,6 +52,8 @@ const entries = $derived(store.entries);
 let view = $state<(typeof VIEWS)[number]>("Up next");
 let selectedId = $state<number | null>(null);
 let expanded = $state(false);
+let wasExpanded = $state(false);
+let panel = $state<HTMLElement>();
 let panelWidth = $state(loadWidth("entry"));
 let dragging = $state(false);
 let addOpen = $state(false);
@@ -85,6 +87,17 @@ const news = $derived.by(() => {
 // The list itself then moves to its new width at the pace of the panel.
 const panelOpen = $derived(selected !== null);
 const isCovered = $derived(expanded && panelOpen);
+// The panel keeps its wide layout until it is small again, so that its content does not jump.
+$effect(() => {
+	if (expanded) {
+		wasExpanded = true;
+		return;
+	}
+	const moves = panel?.getAnimations().map((a) => a.finished) ?? [];
+	Promise.allSettled(moves).then(() => {
+		if (!expanded) wasExpanded = false;
+	});
+});
 let space: HTMLElement;
 let main: HTMLElement;
 let addButton: HTMLButtonElement;
@@ -304,6 +317,7 @@ function onkeydown(e: KeyboardEvent) {
 
 {#if selected}
 	<aside
+		bind:this={panel}
 		aria-label={selected.title}
 		class={[
 			"absolute inset-y-0 right-0 z-10 overflow-y-auto",
@@ -320,6 +334,7 @@ function onkeydown(e: KeyboardEvent) {
 				template={backlog.template}
 				site={backlog.site}
 				bind:expanded
+				wide={expanded || wasExpanded}
 				onSave={(id, change) => store.save([id], change)}
 				onOpen={(id) => {
 					selectedId = id;

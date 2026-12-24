@@ -131,9 +131,22 @@
 	@apply opacity-0 group-hover:opacity-100 group-has-[[data-entry]:focus-visible]:opacity-100 has-focus-visible:opacity-100;
 }
 
+/* The content of a part that closes and opens leaves first and comes back last, so
+   that the edge does not cut the text. */
+@utility leave {
+	@apply invisible opacity-0;
+	transition: calc(50ms * var(--motion));
+	transition-property: opacity, visibility;
+}
+
+@utility arrive {
+	@apply visible opacity-100;
+	transition: calc(150ms * var(--motion)) calc(100ms * var(--motion));
+	transition-property: opacity, visibility;
+}
+
 /* A column or a text that changes its width, because the rest would jump if it
-   disappeared at once. Its content leaves first and comes back last, so that the
-   cut text does not stand out, and it fades, because it would come out of nowhere. */
+   disappeared at once. */
 @utility fold {
 	@apply max-w-0 overflow-hidden px-0;
 	transition: calc(200ms * var(--motion)) cubic-bezier(0.33, 1, 0.67, 1);
@@ -141,9 +154,7 @@
 
 	/* The cell stays visible, because it draws its part of the row. */
 	& > * {
-		@apply invisible opacity-0;
-		transition: calc(50ms * var(--motion));
-		transition-property: opacity, visibility;
+		@apply leave;
 	}
 }
 
@@ -151,9 +162,7 @@
 	@apply max-w-28 px-2;
 
 	& > * {
-		@apply visible opacity-100;
-		transition-duration: calc(150ms * var(--motion));
-		transition-delay: calc(100ms * var(--motion));
+		@apply arrive;
 	}
 }
 

@@ -26,7 +26,7 @@ import { NO_FILTERS } from "#lib/filters.ts";
 import { refocus, returnFocus } from "#lib/focus.ts";
 import { duration, finishTransitions, messageMotion } from "#lib/motion.ts";
 import { Order, orderNews } from "#lib/order.ts";
-import { loadWidth } from "#lib/panels.ts";
+import { loadWidth, PANEL_MOTION } from "#lib/panels.ts";
 import { besideGone, shownIds, tabStopTitle, titleOf } from "#lib/selection.ts";
 import { MOD, shortcut } from "#lib/shortcuts.ts";
 import type { Sort } from "#lib/sort.ts";
@@ -44,8 +44,6 @@ let { backlog, onChanged, onDeleted, onLost }: Props = $props();
 const VIEWS = ["Up next", "History", "Ranking", "All"] as const;
 const ADDED_MS = 4000;
 // The time and the curve of the list, so that the list, the panel, and its handle move together.
-const PANEL_MOTION =
-	"duration-[calc(200ms*var(--motion))] ease-[cubic-bezier(0.33,1,0.67,1)]";
 // After the view closes, the props can already hold the next backlog.
 const backlogId = untrack(() => backlog.id);
 const store = new EntryStore();

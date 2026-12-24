@@ -26,3 +26,7 @@ export function loadWidth(panel: Panel): number {
 export function saveWidth(panel: Panel, width: number) {
 	localStorage.setItem(`${panel}Width`, String(width));
 }
+
+// The sidebar and the entry panel move in the same way.
+export const PANEL_MOTION =
+	"duration-[calc(200ms*var(--motion))] ease-[cubic-bezier(0.33,1,0.67,1)]";

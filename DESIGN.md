@@ -134,7 +134,7 @@ The symbol of a delete button uses `danger`. The solid `danger` button appears o
 
 An animation shows where something comes from or where it goes, so do not add one only for decoration.
 
-- Content stays solid and moves without jumps. Do not fade it over other content, and do not crush text. Only the backdrop of a dialog and the text of a column that folds can fade.
+- Content stays solid and moves without jumps. Do not fade it over other content, and do not crush text. Only the backdrop of a dialog, the text of a column that folds, and the text of the sidebar can fade.
 - A dialog closes with the reverse of its opening. Its border keeps the edge clear while the backdrop fades, and its content stays the same until it is closed.
 - The user selects the speed in Settings, from slow to normal, fast, and off. If the system asks for less motion, the default is off.
 - In CSS, use the default transition time or multiply by `--motion`. In a Svelte transition, use `duration()` from `src/lib/motion.ts`.
@@ -164,7 +164,7 @@ The user can drag the inner edge of the sidebar and of the entry panel to change
 
 The sidebar lists the backlogs. Its toggle is 24 px above them, because it controls the sidebar and is not part of the list.
 
-When it closes, the sidebar becomes a narrow strip with the toggle, the symbol of each backlog, and Settings. Everything keeps its place, and a click on a symbol opens its backlog. The user selects that symbol from a fixed set, which leaves out the symbols of the statuses. Without one, the symbol is the first letter of the name.
+When it closes, the sidebar becomes a narrow strip with the toggle, the symbol of each backlog, and Settings. Everything keeps its place, and a click on a symbol opens its backlog. The names and "New backlog" fade out before the edge gets to them, and come back when there is space, so that the edge does not cut the text. The sidebar and the entry panel move with the same time and the same curve. The user selects that symbol from a fixed set, which leaves out the symbols of the statuses. Without one, the symbol is the first letter of the name.
 
 To change the order of the backlogs, the user drags them or presses Alt with an arrow key.
 

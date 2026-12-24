@@ -19,7 +19,7 @@ import {
 import { clearDrafts } from "#lib/drafts.ts";
 import { forgetUnsaved } from "#lib/entry-store.svelte.ts";
 import { errorText } from "#lib/errors.ts";
-import { loadWidth } from "#lib/panels.ts";
+import { loadWidth, PANEL_MOTION } from "#lib/panels.ts";
 import { shortcut } from "#lib/shortcuts.ts";
 
 let backlogs = $state.raw<Backlog[] | null>(null);
@@ -91,7 +91,7 @@ function toggleSidebar() {
 		aria-label="Backlogs"
 		class={[
 			"flex shrink-0 flex-col gap-2 overflow-hidden bg-app px-2 py-4",
-			!draggingSidebar && "transition-[width]",
+			!draggingSidebar && ["transition-[width]", PANEL_MOTION],
 			sidebarOpen ? "w-(--sidebar)" : "w-12",
 		]}
 		style:--sidebar="min({sidebarWidth}px, 40vw)"
@@ -118,7 +118,7 @@ function toggleSidebar() {
 			}}
 			onMoved={saveOrder}
 		/>
-		<div class={["transition-[visibility]", !sidebarOpen && "invisible"]}>
+		<div class={sidebarOpen ? "arrive" : "leave"}>
 			<button
 				type="button"
 				class="btn btn-ghost w-full justify-start gap-2 overflow-hidden px-2"
@@ -135,7 +135,7 @@ function toggleSidebar() {
 			onclick={() => (settingsOpen = true)}
 		>
 			<SettingsIcon />
-			Settings
+			<span class={sidebarOpen ? "arrive" : "leave"}>Settings</span>
 		</button>
 	</nav>
 	{#if sidebarOpen}

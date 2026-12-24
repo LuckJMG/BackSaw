@@ -262,6 +262,13 @@ function setFilters(next: Filters) {
 			aria-label="Search by title"
 			bind:value={query}
 			oninput={() => (page = 1)}
+			onkeydown={(e) => {
+				if (e.key !== "Escape" || !query || isComposing(e)) return;
+				// The open entry must not take this key too.
+				e.preventDefault();
+				query = "";
+				page = 1;
+			}}
 		/>
 	</div>
 	{#if filterCount > 0}

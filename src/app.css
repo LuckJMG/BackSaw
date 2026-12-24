@@ -126,6 +126,11 @@
 	@apply h-8 w-full min-w-0 rounded-md border border-border bg-surface px-2.5 text-sm placeholder:text-muted disabled:bg-transparent;
 }
 
+/* A control that shows while the pointer or the focus is in its row, which is a `group`. */
+@utility row-control {
+	@apply opacity-0 group-hover:opacity-100 group-has-[[data-entry]:focus-visible]:opacity-100 has-focus-visible:opacity-100;
+}
+
 /* A column or a text that changes its width, because the rest would jump if it
    disappeared at once. Its content leaves first and comes back last, so that the
    cut text does not stand out, and it fades, because it would come out of nowhere. */

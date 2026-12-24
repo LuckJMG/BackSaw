@@ -201,7 +201,7 @@ $effect(() => () => cancelAnimationFrame(scrolling));
 				<!-- It covers the end of the title, so that no space stays empty without the pointer. -->
 				<div
 					data-actions
-					class="absolute inset-y-0 right-full flex items-center bg-inherit px-2 *:pointer-events-auto opacity-0 group-hover:opacity-100 group-has-[[data-entry]:focus-visible]:opacity-100 has-focus-visible:opacity-100"
+					class="absolute inset-y-0 right-full flex items-center bg-inherit px-2 *:pointer-events-auto row-control"
 				>
 					<button
 						type="button"

@@ -2,7 +2,7 @@
 
 This file lists the changes of each version of BackSaw that matter to the people who use it. The versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 1.1.0 - 2026-12-24
 
 ### Added
 
@@ -11,7 +11,11 @@ This file lists the changes of each version of BackSaw that matter to the people
 ### Changed
 
 - The dialog of a backlog is shorter: the icons open from a button, and the tags have their own section.
-- An export has the tags, so version 1.0.0 cannot import it.
+- An export has the tags, so version 1.0.0 cannot import it. Version 1.1.0 still opens your data and your exports from 1.0.0.
+
+### Fixed
+
+- Ctrl+Z takes back your last change also when the focus is in a field.
 
 ## 1.0.0 - 2026-12-24
 

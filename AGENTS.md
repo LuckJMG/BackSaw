@@ -20,7 +20,7 @@ The owner made these decisions. Ask before you change one.
 
 ## State
 
-Version 1.0.0 is for Linux and Windows. macOS waits until someone can test it and sign it. Users have data of version 1.0.0, and every later version must open it.
+The published versions are for Linux and Windows, and `CHANGELOG.md` lists them. macOS waits until someone can test it and sign it. Users have data of every published version, and each new version must open it.
 
 Build one feature at a time, and add only the structure that the feature needs. These features are planned and do not exist in the code:
 

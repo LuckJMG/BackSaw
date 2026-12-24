@@ -1,6 +1,6 @@
 {
 	"name": "backsaw",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"description": "Local-first backlog tracker that orders what to start next",
 	"type": "module",
 	"imports": {

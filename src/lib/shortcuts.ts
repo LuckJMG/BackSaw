@@ -86,6 +86,10 @@ export function keyName(e: Keys, isMac = IS_MAC): string | null {
 	return isMac && e.key === "Backspace" ? "Delete" : e.key;
 }
 
+// With one of these, a key such as an arrow has a different meaning.
+export const hasModifier = (e: KeyboardEvent) =>
+	e.altKey || e.ctrlKey || e.metaKey || e.shiftKey;
+
 // The key belongs to the text composition of an input method, such as a Japanese one.
 // WebKit can report the last key of a composition only as 229.
 export const isComposing = (e: KeyboardEvent) =>

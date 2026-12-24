@@ -10,6 +10,7 @@ import {
 	rankedIds,
 	type Step,
 } from "#lib/ranking.ts";
+import { hasModifier } from "#lib/shortcuts.ts";
 
 type Props = {
 	entries: DbEntry[];
@@ -78,7 +79,7 @@ function back() {
 
 function onkeydown(e: KeyboardEvent) {
 	const isArrow = e.key === "ArrowUp" || e.key === "ArrowDown";
-	if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+	if (hasModifier(e)) return;
 	// A held key must not answer the next question too.
 	if (e.repeat && (isArrow || e.key === "Enter")) e.preventDefault();
 	else if (isArrow) {

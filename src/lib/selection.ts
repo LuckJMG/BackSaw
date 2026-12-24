@@ -1,4 +1,4 @@
-import { isDialogOpen } from "./shortcuts.ts";
+import { hasModifier, isDialogOpen } from "./shortcuts.ts";
 
 // A control that uses the arrows itself. A checkbox does not.
 const USES_ARROWS =
@@ -13,7 +13,7 @@ export function stepTarget<T>(
 ): T | null {
 	const step = { ArrowUp: -1, ArrowDown: 1 }[e.key];
 	if (!step || openId === null || e.defaultPrevented) return null;
-	if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return null;
+	if (hasModifier(e)) return null;
 	if (isDialogOpen()) return null;
 	if ((e.target as Element).closest?.(USES_ARROWS)) return null;
 	e.preventDefault();
@@ -76,7 +76,7 @@ export function moveFocus<T>(
 	openId: T | null,
 ) {
 	if (e.defaultPrevented) return;
-	if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+	if (hasModifier(e)) return;
 	const row = rowOf(e.target);
 	if (!row || (e.target as Element).closest("[data-popover]")) return;
 	const controls = [

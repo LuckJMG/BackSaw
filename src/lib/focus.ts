@@ -1,5 +1,6 @@
 import { tick } from "svelte";
 import { tabStopTitle } from "./selection.ts";
+import { hasModifier } from "./shortcuts.ts";
 
 // The focused element is gone, disabled, or in a panel that slides out.
 function isFocusLost(): boolean {
@@ -24,7 +25,7 @@ export async function refocus(find: () => Element | null | undefined) {
 export function moveBetweenButtons(
 	e: KeyboardEvent & { currentTarget: HTMLElement },
 ) {
-	if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+	if (hasModifier(e)) return;
 	const buttons = [
 		...e.currentTarget.querySelectorAll<HTMLButtonElement>("button:enabled"),
 	];

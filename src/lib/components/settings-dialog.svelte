@@ -34,6 +34,7 @@ let { open = $bindable(false), onReplaced, onShortcuts }: Props = $props();
 let theme = $state(loadTheme());
 let motion = $state(loadMotion());
 let busy = $state(false);
+let choosing = $state(false);
 let error = $state<string | null>(null);
 // What the last export or undo did.
 let done = $state<string | null>(null);
@@ -54,9 +55,17 @@ $effect(() => {
 	done = null;
 });
 
-function noFileWindow(e: unknown): never {
-	console.error(e);
-	throw "The file window did not open, try again or restart BackSaw.";
+// On Linux, the file window does not block the window of the app, so `busy` must lock Settings.
+async function choose(picked: Promise<string | null>) {
+	choosing = true;
+	try {
+		return await picked;
+	} catch (e) {
+		console.error(e);
+		throw "The file window did not open, try again or restart BackSaw.";
+	} finally {
+		choosing = false;
+	}
 }
 
 async function exportJson() {
@@ -64,10 +73,12 @@ async function exportJson() {
 	done = null;
 	busy = true;
 	try {
-		const path = await save({
-			defaultPath: "backsaw.json",
-			filters: [{ name: "JSON", extensions: ["json"] }],
-		}).catch(noFileWindow);
+		const path = await choose(
+			save({
+				defaultPath: "backsaw.json",
+				filters: [{ name: "JSON", extensions: ["json"] }],
+			}),
+		);
 		if (!path) return;
 		await exportBacklogs(path);
 		done = `Exported to ${path.split(/[\\/]/).at(-1) ?? path}.`;
@@ -83,16 +94,20 @@ async function exportJson() {
 async function pickImportFile() {
 	error = null;
 	done = null;
+	busy = true;
 	try {
-		const picked = await openFileDialog({
-			filters: [{ name: "JSON", extensions: ["json"] }],
-		}).catch(noFileWindow);
-		if (!picked) return;
-		pendingImportPath = picked;
-		importConfirmOpen = true;
+		pendingImportPath = await choose(
+			openFileDialog({ filters: [{ name: "JSON", extensions: ["json"] }] }),
+		);
 	} catch (e) {
+		pendingImportPath = null;
 		error = `Not imported: ${errorText(e)}`;
+	} finally {
+		busy = false;
 	}
+	// Before the question opens, because it gives the focus back when it closes.
+	await refocus(() => importButton);
+	importConfirmOpen = pendingImportPath !== null;
 }
 
 async function runImport() {
@@ -139,6 +154,7 @@ async function replaceAll(problem: string, load: () => Promise<Backlog[]>) {
 
 <Modal
 	bind:open
+	locked={busy}
 	aria-labelledby={id}
 	onClosed={() => {
 		if (shortcutsNext) onShortcuts();
@@ -167,6 +183,7 @@ async function replaceAll(problem: string, load: () => Promise<Backlog[]>) {
 		type="button"
 		class="btn btn-outline"
 		title="Keyboard shortcuts (?)"
+		disabled={busy}
 		onclick={() => {
 			shortcutsNext = true;
 			open = false;
@@ -196,7 +213,7 @@ async function replaceAll(problem: string, load: () => Promise<Backlog[]>) {
 			Export
 		</button>
 		<!-- It is always there, because a screen reader reads only a change inside it. -->
-		<div role="status" class={imported || done ? "col-span-full text-muted" : "sr-only"}>
+		<div role="status" class={imported || done || choosing ? "col-span-full text-muted" : "sr-only"}>
 			{#if imported}
 				<div class="flex items-center justify-between">
 					{imported}
@@ -210,6 +227,9 @@ async function replaceAll(problem: string, load: () => Promise<Backlog[]>) {
 						Undo
 					</button>
 				</div>
+			{/if}
+			{#if choosing}
+				<p class="py-1.5">Choose a file or cancel in the file window.</p>
 			{/if}
 			{#if done}
 				<p class="py-1.5 wrap-anywhere">{done}</p>

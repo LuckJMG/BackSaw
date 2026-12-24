@@ -9,6 +9,8 @@ type Props = Omit<HTMLDialogAttributes, "open"> & {
 	// A question that needs an answer: it is small, and only its buttons and Escape close it.
 	alert?: boolean;
 	wide?: boolean;
+	// Nothing closes it and nothing in it works, for example while a window of the system waits.
+	locked?: boolean;
 	// Runs after the closing animation. A change to the content before it is visible.
 	onClosed?: () => void;
 	children: Snippet;
@@ -18,6 +20,7 @@ let {
 	open = $bindable(false),
 	alert = false,
 	wide = false,
+	locked = false,
 	onClosed,
 	children,
 	...restProps
@@ -46,7 +49,7 @@ $effect(() => {
 	bind:this={dialog}
 	{...restProps}
 	role={alert ? "alertdialog" : undefined}
-	inert={!open}
+	inert={!open || locked}
 	class={[
 		"m-auto w-full rounded-md border border-border bg-surface text-text shadow-2xl outline-none backdrop:bg-black/40",
 		open
@@ -62,10 +65,14 @@ $effect(() => {
 	]}
 	oncancel={(e) => {
 		e.preventDefault();
-		open = false;
+		if (!locked) open = false;
 	}}
 	onclose={() => {
 		// The browser can skip `cancel` on a repeated Escape.
+		if (locked) {
+			dialog.showModal();
+			return;
+		}
 		open = false;
 		onClosed?.();
 	}}
@@ -82,6 +89,7 @@ $effect(() => {
 				class="btn btn-ghost absolute top-4 right-4 size-8 px-0"
 				aria-label="Close"
 				title="Close (Esc)"
+				disabled={locked}
 				onclick={() => (open = false)}
 			>
 				<XIcon />

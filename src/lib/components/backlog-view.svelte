@@ -4,6 +4,7 @@ import PlusIcon from "@lucide/svelte/icons/plus";
 import UndoIcon from "@lucide/svelte/icons/undo-2";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { onDestroy, onMount, tick, untrack } from "svelte";
+import { cubicOut } from "svelte/easing";
 import { fly } from "svelte/transition";
 import { changeMessage } from "#lib/change-message.ts";
 import AllEntries from "#lib/components/all-entries.svelte";
@@ -119,6 +120,17 @@ async function settle(moved: HTMLElement, current: Animation[]) {
 	moves = [];
 }
 
+// The graphics thread runs `fly` ahead of the list, so the panel covers the end of the list at the start.
+// A change of `right` stays in the same frame as the margin of the list.
+function slideIn(node: HTMLElement) {
+	const width = node.offsetWidth;
+	return {
+		duration: duration(200),
+		easing: cubicOut,
+		css: (_: number, u: number) => `right: ${-u * width}px`,
+	};
+}
+
 // The same width as `--panel`.
 function smallWidth() {
 	const available = (panel?.offsetWidth ?? 0) - 384;
@@ -144,7 +156,7 @@ $effect(() => {
 	const current = Number.parseFloat(getComputedStyle(main).marginRight);
 	main.animate(
 		[{ marginRight: `${current + change}px` }, { marginRight: "0px" }],
-		// The default curve of `fly`.
+		// The curve of the panel, which is `cubicOut`.
 		{ duration: duration(200), easing: "cubic-bezier(0.33, 1, 0.67, 1)" },
 	);
 });
@@ -351,7 +363,7 @@ function onkeydown(e: KeyboardEvent) {
 			wide ? "w-full border-l border-border shadow-2xl" : "w-(--panel) @max-[46rem]:shadow-2xl",
 			expanded ? "bg-surface" : "bg-app",
 		]}
-		transition:fly={{ x: "100%", opacity: 1, duration: duration(200) }}
+		transition:slideIn
 		onoutroend={() => {
 			moves = [];
 			movedTo = false;

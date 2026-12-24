@@ -27,13 +27,6 @@ export const SHORTCUTS: {
 		actions: [["Move a backlog", `${ALT}+↑ ${ALT}+↓`]],
 	},
 	{
-		title: "Review",
-		actions: [
-			["Bold", `${MOD}+B`],
-			["Italic", `${MOD}+I`],
-		],
-	},
-	{
 		title: "List of entries",
 		actions: [
 			["Go up or down the list", "↑ ↓"],
@@ -56,6 +49,13 @@ export const SHORTCUTS: {
 			["Remove the rating", "0"],
 			["Delete it", "Delete"],
 			["Close it", "Esc"],
+		],
+	},
+	{
+		title: "Review",
+		actions: [
+			["Bold", `${MOD}+B`],
+			["Italic", `${MOD}+I`],
 		],
 	},
 	{

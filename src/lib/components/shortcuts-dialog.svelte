@@ -5,7 +5,7 @@ import { SHORTCUTS } from "#lib/shortcuts.ts";
 let { open = $bindable(false) }: { open: boolean } = $props();
 
 const id = $props.id();
-// Three groups on each side.
+// Three groups on the left and four on the right have almost the same height.
 const COLUMNS = [SHORTCUTS.slice(0, 3), SHORTCUTS.slice(3)];
 </script>
 

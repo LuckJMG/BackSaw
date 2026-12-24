@@ -243,6 +243,11 @@
 - Reason: the user wants no accounts, no keys, and no server, and no set of services gives everything with those limits.
 - Findings (2026-12-23): MangaBaka (manga, manhwa, light novels) and Open Library (books) need no key. TMDB and IGDB need one, and Twitch does not allow an app to expose the secret of IGDB. Cinemeta and the search of Steam work without a key, but no terms allow the use by other apps. No source without a key gives the duration of games. AniList prohibits its use in competing trackers.
 
+## Review of the use (2026-12-24)
+- Decisions (user, 2026-12-24): the draft of an entry stays after the app closes. A review has no Undo message. The message of a status names the entry.
+- Rejected (user, 2026-12-24): a line in Up next that explains the order.
+- Agent choices: a change that did not save goes to the next backlog that the user opens, and Settings stays open after an import.
+
 ## Search site
 - Decision (user, 2026-12-23): a button at the title opens a search of it in the browser, on the site of the backlog. The user copies the score and the duration by hand.
 - Decisions (user, 2026-12-23): one site for each backlog, with no search engine between. A list of presets with their short units, because the setup of a site is hard.

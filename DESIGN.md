@@ -350,6 +350,7 @@ A shortcut is only for an action that the user does often. The tooltip of a butt
 
 - A key without Ctrl does nothing to an entry while the user writes in a field. A single letter is never a shortcut, because it is easy to press by mistake.
 - A list is one stop for Tab. The up and down arrow keys, Home, and End move between its rows, and the left and right arrow keys move between the buttons of a row. The row with the focus shows its buttons, like the one under the pointer.
+- Each group of options in the filters is one stop for Tab, and the left and right arrow keys, Home, and End move inside it.
 - With an open entry, the up and down arrow keys open the entry before or after it, also when the panel covers the list. In a field, they keep their normal use.
 - The keys 1 to 7 rate the open entry and 0 removes the rating, but only if the entry shows its rating.
 - Delete always asks first. If entries are selected in All, it deletes them and not the open one.

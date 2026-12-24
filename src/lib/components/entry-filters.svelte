@@ -77,6 +77,25 @@ async function showAllNames(button: HTMLElement) {
 	group?.querySelectorAll("button")[FEW_NAMES]?.focus();
 }
 
+// The option of each group that Tab reaches: the last one with the focus.
+const stops = $state<Record<string, number>>({});
+
+// The arrows, Home, and End move the focus inside a group.
+function moveFocus(e: KeyboardEvent & { currentTarget: HTMLElement }) {
+	if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+	const buttons = [...e.currentTarget.querySelectorAll("button")];
+	const current = buttons.indexOf(e.target as HTMLButtonElement);
+	const next = {
+		ArrowLeft: current - 1,
+		ArrowRight: current + 1,
+		Home: 0,
+		End: buttons.length - 1,
+	}[e.key];
+	if (next === undefined) return;
+	e.preventDefault();
+	buttons[next]?.focus();
+}
+
 // Each click goes to the next state: include, exclude, then no filter.
 function next<T>({ include, exclude }: Choice<T>, item: T): Choice<T> {
 	const without = (list: T[]) => list.filter((x) => x !== item);
@@ -110,14 +129,18 @@ function next<T>({ include, exclude }: Choice<T>, item: T): Choice<T> {
 {/snippet}
 
 {#snippet choices<T>({ label, options, choice, render, onChoose, more }: ChoicesProps<T>)}
-	<div class="flex gap-2" role="group" aria-label={label}>
+	{const stop = $derived(Math.min(stops[label] ?? 0, options.length - 1))}
+	<!-- svelte-ignore a11y_no_noninteractive_element_interactions (keys come from the buttons) -->
+	<div class="flex gap-2" role="group" aria-label={label} onkeydown={moveFocus}>
 		<span class="w-32 shrink-0 py-1.5 text-muted" aria-hidden="true">{label}</span>
 		<div class="flex flex-wrap gap-1">
-			{#each options as option (option)}
+			{#each options as option, i (option)}
 				{const included = $derived(choice.include.includes(option))}
 				{const excluded = $derived(choice.exclude.includes(option))}
 				<button
 					type="button"
+					tabindex={i === stop ? 0 : -1}
+					onfocus={() => (stops[label] = i)}
 					class={[
 						"relative flex h-8 items-center rounded-md border px-2 hover:bg-hover",
 						included || excluded ? "border-border" : "border-transparent",

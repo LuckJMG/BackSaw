@@ -81,7 +81,7 @@ let {
 const id = $props.id();
 // After the dialog goes away, the props can already hold the next backlog.
 const backlogId = untrack(() => backlog.id);
-let form = $state({ ...EMPTY, ...loadDraft<typeof EMPTY>(backlogId) });
+let form = $state({ ...EMPTY, ...loadDraft<typeof EMPTY>("entry", backlogId) });
 // The form without changes of the user. A form that differs from it is a draft.
 let start = $state.raw({ ...EMPTY });
 // A draft that waits while the user adds the next entry of a different one.
@@ -124,7 +124,7 @@ function startNext(entry: DbEntry) {
 }
 
 // Each change saves the draft, because the window can close at any moment.
-$effect(() => saveDraft(backlogId, isDraft() ? form : waitingDraft));
+$effect(() => saveDraft("entry", backlogId, isDraft() ? form : waitingDraft));
 
 $effect(() => {
 	if (!open) return;

@@ -19,13 +19,11 @@ type Form = {
 	// The address of "other".
 	address: string;
 };
-// The drafts of the backlogs that are not open. They last until the app closes.
-const drafts = new Map<number | undefined, Form>();
 </script>
 
 <script lang="ts">
 import Trash2Icon from "@lucide/svelte/icons/trash-2";
-import { onDestroy, untrack } from "svelte";
+import { untrack } from "svelte";
 import BacklogIcon, {
 	BACKLOG_ICONS,
 } from "#lib/components/backlog-icon.svelte";
@@ -34,6 +32,7 @@ import OptionGroup from "#lib/components/option-group.svelte";
 import ReviewEditor from "#lib/components/review-editor.svelte";
 import Select from "#lib/components/select.svelte";
 import { addBacklog, type Backlog, updateBacklog } from "#lib/db.ts";
+import { loadDraft, saveDraft } from "#lib/drafts.ts";
 import { errorText } from "#lib/errors.ts";
 import { titleSearch } from "#lib/search-site.ts";
 
@@ -73,9 +72,9 @@ const stored = (): Form => ({
 	site: siteOption(backlog?.site),
 	address: siteOption(backlog?.site) === "other" ? (backlog?.site ?? "") : "",
 });
-let form = $state(drafts.get(backlogId) ?? stored());
+let form = $state({ ...stored(), ...loadDraft<Form>("backlog", backlogId) });
 // The form without changes of the user. A form that differs from it is a draft.
-let start = stored();
+let start = $state.raw(stored());
 let hasOldDraft = $state(false);
 let nameInput: HTMLInputElement;
 let error = $state<string | null>(null);
@@ -99,10 +98,8 @@ function pickSite(option: SiteOption) {
 		form.unit = presetUnit = preset.unit;
 }
 
-onDestroy(() => {
-	if (isDraft()) drafts.set(backlogId, $state.snapshot(form));
-	else drafts.delete(backlogId);
-});
+// Each change saves the draft, because the window can close at any moment.
+$effect(() => saveDraft("backlog", backlogId, isDraft() ? form : null));
 
 $effect(() => {
 	if (!open) return;

@@ -244,7 +244,7 @@
 - Findings (2026-12-23): MangaBaka (manga, manhwa, light novels) and Open Library (books) need no key. TMDB and IGDB need one, and Twitch does not allow an app to expose the secret of IGDB. Cinemeta and the search of Steam work without a key, but no terms allow the use by other apps. No source without a key gives the duration of games. AniList prohibits its use in competing trackers.
 
 ## Review of the use (2026-12-24)
-- Decisions (user, 2026-12-24): the draft of an entry stays after the app closes. A review has no Undo message. The message of a status names the entry.
+- Decisions (user, 2026-12-24): the draft of an entry or of a backlog stays after the app closes. A review has no Undo message. The message of a status names the entry.
 - Rejected (user, 2026-12-24): a line in Up next that explains the order.
 - Agent choices: a change that did not save goes to the next backlog that the user opens, and Settings stays open after an import.
 

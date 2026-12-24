@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import type { DbEntry, Run } from "./db";
+import type { Run } from "./db";
 import { asEnded, cancelRun, shownStatus, startAgain } from "./runs";
 import { entry } from "./test-entry";
 

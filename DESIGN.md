@@ -37,12 +37,12 @@ On every background that they use, text has a contrast of at least 4.5:1 and sym
 
 ### Status
 
-A status is a symbol with its name. Only the symbol has the color, and the name uses `text`.
+A status is a symbol with its name. Only the symbol has the color, and the name uses `text`. The code calls the status "In progress" `active`.
 
 | Status | Symbol | Light | Dark |
 |---|---|---|---|
 | Pending | Empty circle | `#b07a00` | `#e0b34a` |
-| Active | Circle with its right half filled | `#1d5fc4` | `#82b3f8` |
+| In progress | Circle with its right half filled | `#1d5fc4` | `#82b3f8` |
 | Finished | Check in a solid circle | `#1c7440` | `#6fcf93` |
 | Completed | Star | `#7539ba` | `#c3a0f3` |
 | Dropped | Cross in a solid circle | `#bd2c26` | `#f28e85` |

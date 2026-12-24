@@ -29,6 +29,7 @@ import {
 	type EntryInput,
 	isEnded,
 	RATING_VALUES,
+	STATUS_LABELS,
 } from "#lib/db.ts";
 import { refocus } from "#lib/focus.ts";
 import { openLink } from "#lib/links.ts";
@@ -422,7 +423,7 @@ function onkeydown(e: KeyboardEvent) {
 					label="Ended"
 					value={entry.ended}
 					disabled={!isEnded(entry.status)}
-					placeholder={isEnded(entry.status) ? undefined : "In progress"}
+					placeholder={isEnded(entry.status) ? undefined : STATUS_LABELS.active}
 					onChange={(ended) => save({ ended })}
 				/>
 			{/if}

@@ -24,6 +24,14 @@ export const ENTRY_STATUSES = [
 
 export type EntryStatus = (typeof ENTRY_STATUSES)[number];
 
+export const STATUS_LABELS: Record<EntryStatus, string> = {
+	pending: "Pending",
+	active: "In progress",
+	dropped: "Dropped",
+	finished: "Finished",
+	completed: "Completed",
+};
+
 export const RUN_STATUSES = ["dropped", "finished", "completed"] as const;
 
 export function isEnded(status: EntryStatus): status is Run["status"] {

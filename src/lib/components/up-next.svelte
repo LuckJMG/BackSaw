@@ -8,7 +8,12 @@ import Menu from "#lib/components/menu.svelte";
 import StatusIcon from "#lib/components/status-icon.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
 import { futureRelease } from "#lib/dates.ts";
-import { type DbEntry, ENTRY_STATUSES, type EntryStatus } from "#lib/db.ts";
+import {
+	type DbEntry,
+	ENTRY_STATUSES,
+	type EntryStatus,
+	STATUS_LABELS,
+} from "#lib/db.ts";
 import { refocus } from "#lib/focus.ts";
 import { duration } from "#lib/motion.ts";
 import { now } from "#lib/now.svelte.ts";
@@ -55,7 +60,7 @@ const unranked = $derived([
 		.toSorted((a, b) => (a.released ?? "").localeCompare(b.released ?? "")),
 ]);
 const items = $derived([
-	...group("In progress", active),
+	...group(STATUS_LABELS.active, active),
 	...group("Up next", ranked),
 	...group("Not ranked yet", unranked),
 ]);

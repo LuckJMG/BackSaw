@@ -56,7 +56,8 @@ $effect(() => {
 			? "max-w-xs sm:max-w-lg"
 			: [
 					"max-w-[calc(100%-2rem)] text-sm",
-					wide ? "sm:max-w-xl" : "sm:max-w-md",
+					// The five statuses of a new entry fit in one line.
+					wide ? "sm:max-w-146" : "sm:max-w-md",
 				],
 	]}
 	oncancel={(e) => {

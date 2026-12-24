@@ -87,7 +87,7 @@ const COLUMNS: {
 		key: "status",
 		label: "Status",
 		class: "px-2 text-left",
-		titleClass: "min-w-24",
+		titleClass: "min-w-25",
 	},
 	{
 		key: "score",

@@ -25,7 +25,9 @@ export function moveBetweenButtons(
 	e: KeyboardEvent & { currentTarget: HTMLElement },
 ) {
 	if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-	const buttons = [...e.currentTarget.querySelectorAll("button")];
+	const buttons = [
+		...e.currentTarget.querySelectorAll<HTMLButtonElement>("button:enabled"),
+	];
 	const current = buttons.indexOf(e.target as HTMLButtonElement);
 	const next = {
 		ArrowLeft: current - 1,

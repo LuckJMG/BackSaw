@@ -171,11 +171,8 @@ async function submit() {
 			lastAdded = entry.title;
 			form.title = "";
 			form.after = null;
-			// A closed section holds them, so the next entry would get them out of sight.
-			if (isEnded(form.status)) {
-				form.score = null;
-				form.duration = null;
-			}
+			form.score = null;
+			form.duration = null;
 			form.rating = null;
 			form.review = null;
 			form.ended = null;

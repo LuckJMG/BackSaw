@@ -8,6 +8,7 @@ This file lists the changes of each version of BackSaw that matter to the people
 
 - A click on an icon selects it again in the dialog of a backlog.
 - "Add several" clears "After" and the title after each entry, so that the next one does not wait for the last one.
+- "Add several" clears the score and the duration after each entry, so that the next one does not get the values of the last one.
 
 ## 1.1.0 - 2026-12-24
 

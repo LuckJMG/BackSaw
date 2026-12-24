@@ -134,8 +134,8 @@ The symbol of a delete button uses `danger`. The solid `danger` button appears o
 
 An animation shows where something comes from or where it goes, so do not add one only for decoration.
 
-- Content stays solid and moves without jumps. Do not fade it over other content, and do not crush text. Only the backdrop of a dialog, the text of a column that folds, the text of the sidebar, and a part of the entry that comes back in a new place when the panel collapses can fade.
-- A dialog closes with the reverse of its opening. Its border keeps the edge clear while the backdrop fades, and its content stays the same until it is closed.
+- Content stays solid and moves without jumps. Do not fade it over other content, and do not crush text. Only a dialog that closes, its backdrop, the text of a column that folds, the text of the sidebar, and a part of the entry that comes back in a new place when the panel collapses can fade.
+- A dialog opens solid while its backdrop fades in, and its border keeps the edge clear. When it closes, it fades out together with the backdrop, so that none of the two stays alone. Its content stays the same until it is closed.
 - The user selects the speed in Settings, from slow to normal, fast, and off. If the system asks for less motion, the default is off.
 - In CSS, use the default transition time or multiply by `--motion`. In a Svelte transition, use `duration()` from `src/lib/motion.ts`.
 

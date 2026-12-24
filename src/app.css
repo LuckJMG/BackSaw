@@ -74,7 +74,7 @@
 	--animate-fade-in: fade-in calc(100ms * var(--motion));
 	--animate-fade-out: fade-out calc(100ms * var(--motion)) forwards;
 
-	/* The content stays solid, so that it never mixes with what is below. */
+	/* A dialog opens solid. It closes together with its backdrop, or it would stay alone for a moment. */
 	@keyframes pop-in {
 		from {
 			scale: 0.95;
@@ -82,6 +82,7 @@
 	}
 	@keyframes pop-out {
 		to {
+			opacity: 0;
 			scale: 0.95;
 		}
 	}

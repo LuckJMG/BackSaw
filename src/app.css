@@ -115,7 +115,7 @@
 }
 
 @utility btn-outline {
-	@apply border border-border hover:bg-hover;
+	@apply border border-border bg-surface hover:bg-hover;
 }
 
 @utility btn-ghost {

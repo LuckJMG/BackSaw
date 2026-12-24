@@ -187,7 +187,7 @@ $effect(() => () => cancelAnimationFrame(scrolling));
 				<button
 					type="button"
 					tabindex="-1"
-					class="btn btn-outline pointer-events-auto mr-3 bg-surface"
+					class="btn btn-outline pointer-events-auto mr-3"
 					aria-label="Place {entry.title}"
 					onclick={() => {
 						movedId = entry.id;
@@ -205,7 +205,7 @@ $effect(() => () => cancelAnimationFrame(scrolling));
 					<button
 						type="button"
 						tabindex="-1"
-						class="btn btn-outline bg-surface"
+						class="btn btn-outline"
 						aria-label="Place {entry.title} again"
 						onclick={() => {
 							movedId = entry.id;

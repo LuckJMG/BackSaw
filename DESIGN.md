@@ -126,7 +126,7 @@ Each kind of value has a side, and the title of a column aligns like its content
 
 An icon represents the action or the value of its text, and never decorates. If no icon fits the meaning, use only text. The icon goes before the text, and both share the same center. To align them, use `flex` with `items-center` on the element that holds both, because an `inline-flex` element sits on the baseline and moves off the center.
 
-A view has one primary button, which is solid in `text`. The other buttons have an outline or no border. Options that change the whole app, such as the theme, share one track, like the tabs of the views.
+A view has one primary button, which is solid in `text`. The other buttons have an outline or no border. An outline button has the background `surface`, so that it does not look like a disabled field on the panel. Options that change the whole app, such as the theme, share one track, like the tabs of the views.
 
 The symbol of a delete button uses `danger`. The solid `danger` button appears only in the step that confirms the delete.
 

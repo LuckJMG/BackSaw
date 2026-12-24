@@ -142,7 +142,7 @@ function setStatus(id: number, status: EntryStatus) {
 					<button
 						type="button"
 						tabindex="-1"
-						class="btn btn-outline bg-surface"
+						class="btn btn-outline"
 						aria-label="Start {entry.title}"
 						onclick={() => setStatus(entry.id, "active")}
 					>
@@ -155,7 +155,7 @@ function setStatus(id: number, status: EntryStatus) {
 						value={entry.status}
 						options={ENTRY_STATUSES}
 						onPick={(status) => setStatus(entry.id, status)}
-						triggerProps={{ tabindex: -1, class: "btn btn-outline bg-surface", "aria-label": `Status of ${entry.title}` }}
+						triggerProps={{ tabindex: -1, class: "btn btn-outline", "aria-label": `Status of ${entry.title}` }}
 					>
 						{#snippet render(status)}
 							<StatusLabel {status} />

@@ -72,7 +72,7 @@ In a list, a rating is a filled chip with its word. The chips of both ends are s
 | 6 Excellent | `#d3e2d8` | `#22703c` | `#2d3d34` | `#7fd09b` |
 | 7 Masterpiece | `#176b36` | `#ffffff` | `#6fd693` | `#18181a` |
 
-In an open entry, the rating is a bar of seven steps followed by the word. The user selects a step to set the rating, and a crossed circle before the steps means "Not rated". The filled steps use the text color of the rating, except in 1 and 7, which use the fill color. The empty steps are `#8c8c93` in light mode and `#6b6b73` in dark mode, which have a contrast of 3:1 with the panel.
+In an open entry, the rating is a bar of seven steps followed by the word. The user selects a step to set the rating, and a crossed circle before the steps means "Not rated". The filled steps use the text color of the rating, except in 1 and 7, which use the fill color. The empty steps are `#d5d5da` in light mode and `#3d3d43` in dark mode.
 
 The interface shows the number of a rating only in the tooltip of its step, because that number is also its key.
 

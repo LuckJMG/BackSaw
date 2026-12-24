@@ -18,7 +18,7 @@
 	--muted: light-dark(#636368, #a1a1a8);
 	--on-solid: light-dark(#ffffff, #18181a);
 	--danger: light-dark(#bd2c26, #f28e85);
-	--step-empty: light-dark(#8c8c93, #6b6b73);
+	--step-empty: light-dark(#d5d5da, #3d3d43);
 	--pending: light-dark(#b07a00, #e0b34a);
 	--active: light-dark(#1d5fc4, #82b3f8);
 	--finished: light-dark(#1c7440, #6fcf93);

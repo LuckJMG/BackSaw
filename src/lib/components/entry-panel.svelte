@@ -349,7 +349,7 @@ function onkeydown(e: KeyboardEvent) {
 			</div>
 		{/if}
 		{#if showsRating}
-			<RatingBar value={entry.rating} onChange={(rating) => save({ rating })} />
+			<RatingBar value={entry.rating} showKeys onChange={(rating) => save({ rating })} />
 		{/if}
 		<!-- Short values keep the first width of the panel, so that a button stays near its text. -->
 		<div class="flex max-w-76 flex-col gap-4">

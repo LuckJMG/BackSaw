@@ -6,6 +6,8 @@ type Props = {
 	open: boolean;
 	trigger: Snippet;
 	children: Snippet;
+	// The content takes the width of the trigger.
+	fill?: boolean;
 	class?: string;
 };
 
@@ -13,6 +15,7 @@ let {
 	open = $bindable(false),
 	trigger,
 	children,
+	fill = false,
 	class: className,
 }: Props = $props();
 
@@ -35,6 +38,7 @@ function place(node: HTMLElement) {
 		// The start position can differ from 0, because a parent can be its origin.
 		node.style.top = node.style.left = "0";
 		const anchor = root.getBoundingClientRect();
+		if (fill) node.style.width = `${anchor.width}px`;
 		const box = node.getBoundingClientRect();
 		// The opening animation scales the box from its center.
 		const { offsetWidth: width, offsetHeight: height } = node;

@@ -68,7 +68,7 @@ function onkeydown(e: KeyboardEvent) {
 
 <div class="flex min-w-0 flex-col gap-2 font-medium">
 	<label for={id}>{label}</label>
-	<Popover bind:open class="max-h-64 w-72 overflow-y-auto p-1">
+	<Popover bind:open fill class="max-h-64 overflow-y-auto p-1">
 		{#snippet trigger()}
 			<input
 				bind:this={input}

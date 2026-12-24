@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import type { Change } from "./change-message";
 import { afterStatus, applyChange, reverted, undoStep } from "./changes";
 import { entry } from "./test-entry";
 
@@ -48,13 +49,13 @@ test("a change of the runs has one name, and its own dates win", () => {
 });
 
 test("changes to one field in a row are one step to undo", () => {
-	const first = { field: "score", previous: [entry({ score: 1 })] };
-	const second = { field: "score", previous: [entry({ score: 2 })] };
+	const first: Change = { field: "score", previous: [entry({ score: 1 })] };
+	const second: Change = { field: "score", previous: [entry({ score: 2 })] };
 	expect(undoStep(null, first)).toBe(first);
 	expect(undoStep(first, second)).toBe(first);
-	const otherField = { ...second, field: "title" };
+	const otherField: Change = { ...second, field: "title" };
 	expect(undoStep(first, otherField)).toBe(otherField);
-	const otherEntry = { field: "score", previous: [entry({ id: 2 })] };
+	const otherEntry: Change = { field: "score", previous: [entry({ id: 2 })] };
 	expect(undoStep(first, otherEntry)).toBe(otherEntry);
 });
 

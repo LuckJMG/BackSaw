@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { changeMessage } from "./change-message";
+import { type Change, changeMessage } from "./change-message";
 import { entry } from "./test-entry";
 
 test("a new status names the entry and the end date that it lost", () => {
@@ -15,7 +15,7 @@ test("a new status names the entry and the end date that it lost", () => {
 
 test("a group says how many entries changed, but the ranking is one", () => {
 	const previous = [entry({ id: 1 }), entry({ id: 2 })];
-	const message = (field: string) =>
+	const message = (field: Change["field"]) =>
 		changeMessage({ previous, field }, previous);
 	expect(message("status")).toBe("Status saved for 2 entries");
 	expect(message("missing")).toBe('"I have it" saved for 2 entries');

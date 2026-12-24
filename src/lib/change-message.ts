@@ -1,10 +1,10 @@
-import { type DbEntry, STATUS_LABELS } from "./db";
+import { type DbEntry, type EntryInput, STATUS_LABELS } from "./db";
 
 // The entries before a change, and the field that changed.
-export type Change = { previous: DbEntry[]; field: string };
+export type Change = { previous: DbEntry[]; field: keyof EntryInput };
 
 // The fields whose name in the code is not the one that the user knows.
-const FIELD_NAMES: Record<string, string> = {
+const FIELD_NAMES: Partial<Record<keyof EntryInput, string>> = {
 	earlier: "runs",
 	after: "order",
 	released: "release date",

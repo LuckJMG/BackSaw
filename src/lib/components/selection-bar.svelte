@@ -9,12 +9,13 @@ import { ENTRY_INTERESTS, ENTRY_STATUSES, type EntryInput } from "#lib/db.ts";
 
 type Props = {
 	count: number;
+	canSetInterest: boolean;
 	onClear: () => void;
 	onChange: (change: Partial<EntryInput>) => void;
 	onDelete: () => void;
 };
 
-let { count, onClear, onChange, onDelete }: Props = $props();
+let { count, canSetInterest, onClear, onChange, onDelete }: Props = $props();
 </script>
 
 {#snippet actionLabel(text: string)}
@@ -55,7 +56,7 @@ let { count, onClear, onChange, onDelete }: Props = $props();
 		label="Interest"
 		options={ENTRY_INTERESTS}
 		onPick={(interest) => onChange({ interest })}
-		triggerProps={{ class: "btn btn-outline" }}
+		triggerProps={{ class: "btn btn-outline", disabled: !canSetInterest }}
 	>
 		{#snippet render(interest)}
 			<InterestLabel {interest} />

@@ -216,7 +216,7 @@ This view has every entry of the backlog, to explore them. It keeps its search, 
 
 A checkbox appears in the row under the pointer, to select several entries. With Shift, a click selects all the rows from the last one. The checkbox of the column titles selects every entry that the filters show, on all the pages.
 
-While entries are selected, a bar takes the place of the search and stays at the top during the scroll. It shows their number and the actions, which are the status, the interest, and the delete, because the other fields belong to one entry. If the new status ends the entries, an unknown end date stays empty. Escape clears the selection.
+While entries are selected, a bar takes the place of the search and stays at the top during the scroll. It shows their number and the actions, which are the status, the interest, and the delete, because the other fields belong to one entry. If the new status ends the entries, an unknown end date stays empty. The interest changes only in the entries that did not end, because the app hides it in the others. If all of them ended, its button is disabled. Escape clears the selection.
 
 ## Open entry
 

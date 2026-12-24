@@ -173,6 +173,12 @@ let lastPicked: number | null = null;
 const chosen = $derived(
 	rows.filter((entry) => picked.has(entry.id)).map((entry) => entry.id),
 );
+// The app does not show the interest of an ended entry, so it must not change either.
+const withInterest = $derived(
+	rows
+		.filter((entry) => picked.has(entry.id) && !isEnded(entry.status))
+		.map((entry) => entry.id),
+);
 const allChosen = $derived(rows.length > 0 && chosen.length === rows.length);
 
 // The search takes the place of the bar with the selection.
@@ -192,7 +198,7 @@ export async function focusSearch() {
 }
 
 function changeChosen(change: Partial<EntryInput>) {
-	onChange(chosen, change);
+	onChange("interest" in change ? withInterest : chosen, change);
 	// With a filter, the change can hide all the selected entries.
 	refocusSearch();
 }
@@ -224,6 +230,7 @@ function setFilters(next: Filters) {
 {#if chosen.length > 0}
 	<SelectionBar
 		count={chosen.length}
+		canSetInterest={withInterest.length > 0}
 		onClear={clearPicked}
 		onChange={changeChosen}
 		onDelete={() => onDelete(chosen)}

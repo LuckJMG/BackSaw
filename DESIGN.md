@@ -328,7 +328,7 @@ A backlog can have a template for its reviews. The dialog shows it only when the
 
 ## New entry and drafts
 
-A new entry uses a dialog, because it has only short values. Only the title is required, so that the user can write down an idea at once and look for the score and the duration later. After the dialog adds it, a message with its title appears for 4 seconds. The app then goes to the view that shows the entry. If the entry waits for a different one, it is not in Up next, so the view stays and the message names the entry that it waits for. With "Add several", the dialog stays open after each entry.
+A new entry uses a dialog, because it has only short values. Only the title is required, so that the user can write down an idea at once and look for the score and the duration later. After the dialog adds it, a message with its title appears for 4 seconds. The app then goes to the view that shows the entry. If the entry waits for a different one, it is not in Up next, so the view stays and the message names the entry that it waits for. In All, the message says if the search, the filters, or the page hide the entry. With "Add several", the dialog stays open after each entry.
 
 A new entry starts as "Finished" in History and Ranking, and as "Pending" in Up next and All, because each view is about the past or the future. "Add next" always starts as "Pending", and a draft keeps its own status.
 

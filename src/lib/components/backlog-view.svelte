@@ -388,14 +388,21 @@ function onkeydown(e: KeyboardEvent) {
 	before={addAfter}
 	status={view === "History" || view === "Ranking" ? "finished" : "pending"}
 	onClosed={() => focusRow(selectedId)}
-	onAdded={(entry) => {
+	onAdded={async (entry) => {
 		store.entries = [...(entries ?? []), entry];
 		const blocker = new Order(store.entries).waitsFor(entry);
 		// Up next does not show an entry that waits, so the view stays.
 		const inView =
 			blocker || view === "All" || (view === "Ranking" && isEnded(entry.status));
 		if (!inView) view = isEnded(entry.status) ? "History" : "Up next";
-		added = `Added "${entry.title}"${blocker ? `. It waits for "${blocker.title}".` : ""}`;
+		await tick();
+		// The search, the filters, or the page can hide it.
+		const isHidden = view === "All" && !shownIds().includes(entry.id);
+		const notes = [
+			blocker && ` It waits for "${blocker.title}".`,
+			isHidden && " This page of All does not show it.",
+		].filter(Boolean);
+		added = `Added "${entry.title}"${notes.length > 0 ? "." : ""}${notes.join("")}`;
 		clearTimeout(addedTimer);
 		addedTimer = setTimeout(() => (added = null), ADDED_MS);
 	}}

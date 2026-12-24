@@ -32,7 +32,7 @@ import { Order, orderNews } from "#lib/order.ts";
 import { movePanel } from "#lib/panel-motion.ts";
 import { loadWidth, PANEL_MOTION, PANELS } from "#lib/panels.ts";
 import { besideGone, shownIds, tabStopTitle, titleOf } from "#lib/selection.ts";
-import { MOD, shortcut } from "#lib/shortcuts.ts";
+import { isDialogOpen, keyName, MOD, shortcut } from "#lib/shortcuts.ts";
 import type { Sort } from "#lib/sort.ts";
 import { changeTags, tagNames } from "#lib/tags.ts";
 
@@ -249,8 +249,15 @@ async function search() {
 	all?.focusSearch();
 }
 
+// Many changes leave the focus in a field, which has nothing of its own to take back then.
+const undoesInField = (e: KeyboardEvent) =>
+	!e.defaultPrevented &&
+	!isDialogOpen() &&
+	!store.typedAfter &&
+	keyName(e) === "Mod+z";
+
 function onkeydown(e: KeyboardEvent) {
-	const pressed = shortcut(e);
+	const pressed = undoesInField(e) ? "Mod+z" : shortcut(e);
 	if (pressed === "Mod+n" && entries) openAdd();
 	else if (pressed === "Mod+f") search();
 	else if (pressed === "Mod+1") show("Up next");
@@ -265,7 +272,7 @@ function onkeydown(e: KeyboardEvent) {
 }
 </script>
 
-<svelte:window {onkeydown} />
+<svelte:window {onkeydown} oninput={() => (store.typedAfter = true)} />
 
 <!-- The list keeps 24rem. Without space for both, the panel covers its end little by
      little, because the list would jump if the panel started to cover it at once. -->

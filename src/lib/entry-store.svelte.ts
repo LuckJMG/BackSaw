@@ -31,6 +31,8 @@ export class EntryStore {
 	// The entries before the last change, and the field that changed.
 	undo = $state<Change | null>(null);
 	closed = false;
+	// The user typed after the change to undo, so Ctrl+Z in a field takes back the text.
+	typedAfter = false;
 
 	#undoTimer: ReturnType<typeof setTimeout> | undefined;
 	#closeWarned = false;
@@ -79,6 +81,7 @@ export class EntryStore {
 	#offerUndo(undo: Change) {
 		this.invalid = null;
 		this.undo = undo;
+		this.typedAfter = false;
 		clearTimeout(this.#undoTimer);
 		this.#undoTimer = setTimeout(() => (this.undo = null), UNDO_MS);
 	}

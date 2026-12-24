@@ -40,11 +40,14 @@ export class EntryStore {
 			(e) => wanted.has(e.id) && e[field] !== change[field],
 		);
 		if (previous.length === 0) return;
-		// Several changes to one field in a row are one step to undo.
-		const key = (list?: DbEntry[]) => list?.map((e) => e.id).join();
-		const continues =
-			this.undo?.field === field && key(this.undo.previous) === key(previous);
-		this.#offerUndo(continues && this.undo ? this.undo : { previous, field });
+		// The editor of a review has its own undo, which does not take away the whole text.
+		if (field !== "review") {
+			// Several changes to one field in a row are one step to undo.
+			const key = (list?: DbEntry[]) => list?.map((e) => e.id).join();
+			const continues =
+				this.undo?.field === field && key(this.undo.previous) === key(previous);
+			this.#offerUndo(continues && this.undo ? this.undo : { previous, field });
+		}
 		this.#write(
 			previous.map((e) => {
 				const dates =
@@ -80,7 +83,14 @@ export class EntryStore {
 
 	revert() {
 		if (!this.undo) return;
-		this.#write(this.undo.previous);
+		// The user can write in a review after the change.
+		const reviews = new Map(this.entries?.map((e) => [e.id, e.review]));
+		this.#write(
+			this.undo.previous.map((e) => ({
+				...e,
+				review: reviews.get(e.id) ?? null,
+			})),
+		);
 		this.undo = null;
 	}
 

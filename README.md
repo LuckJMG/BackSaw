@@ -17,7 +17,7 @@ BackSaw is a desktop app for games, books, movies, or anything else that piles u
 
 ## How it works
 
-You create a backlog for each kind of thing and choose how to measure its duration, for example in hours or pages. An entry needs only a title, so you can write it down before you forget it. Later you give it a score, which you take from a site that you trust, and a duration. If you choose that site for the backlog, a button next to each title searches for it in your browser. With both, BackSaw calculates the priority:
+You create a backlog for each kind of thing and choose how to measure its duration, for example in hours or pages. An entry needs only a title, so you can write it down before you forget it. Later you give it a score, which you take from a site that you trust, and a duration. If you choose that site for the backlog, a button next to the title of an open or new entry searches for it in your browser. With both, BackSaw calculates the priority:
 
 $$\text{priority} = \frac{\text{score}}{\text{duration}} \times \text{interest}$$
 

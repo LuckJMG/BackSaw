@@ -234,6 +234,7 @@
 - Decision (user, 2026-12-24): "Add entry" starts as "Finished" in History and Ranking. Only the first status depends on the view, and the status decides the fields. Rejected: a different form for each view, because the button would be less predictable.
 - Decision (user, 2026-12-24): the score and the duration of an entry that ended go to the closed section, as in the panel. "Add several" clears them after each one.
 - Later decision (user, 2026-12-24): "Add several" clears the score and the duration after every entry, also a pending one. Reason: after a change to "Finished", the closed section hid the values of the last entry and the app saved them.
+- Later decision (user, 2026-12-24): "Add several" keeps only the status. This also clears the interest, "I have it", the recommendation, and the tags.
 - Decision (user, 2026-12-24): "Not placed yet" starts with the last entries that ended or that the user added.
 
 ## Personal ranking

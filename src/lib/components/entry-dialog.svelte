@@ -169,15 +169,7 @@ async function submit() {
 		onAdded(entry);
 		if (bulk) {
 			lastAdded = entry.title;
-			form.title = "";
-			form.after = null;
-			form.score = null;
-			form.duration = null;
-			form.rating = null;
-			form.review = null;
-			form.ended = null;
-			form.released = null;
-			form.repeats = "never";
+			form = { ...EMPTY, status: form.status };
 			hasOldDraft = false;
 			titleInput.focus();
 		} else open = false;

@@ -183,6 +183,10 @@ const withInterest = $derived(
 );
 const allChosen = $derived(rows.length > 0 && chosen.length === rows.length);
 
+// The expanded entry covers the list, and the user does not see the selection then.
+const takesKeys = () =>
+	chosen.length > 0 && !document.querySelector("main")?.inert;
+
 // The search takes the place of the bar with the selection.
 const refocusSearch = () => refocus(() => searchInput);
 
@@ -211,10 +215,18 @@ function setFilters(next: Filters) {
 }
 </script>
 
+<!-- The document gets the key before the window, where the open entry handles it. -->
+<svelte:document
+	onkeydown={(e) => {
+		if (!takesKeys() || shortcut(e) !== "Escape") return;
+		e.preventDefault();
+		clearPicked();
+	}}
+/>
 <svelte:window
 	onkeydowncapture={(e) => {
 		// Before the open entry, because the selection is the last thing that the user made.
-		if (chosen.length === 0 || shortcut(e) !== "Delete") return;
+		if (!takesKeys() || shortcut(e) !== "Delete") return;
 		e.preventDefault();
 		onDelete(chosen);
 	}}

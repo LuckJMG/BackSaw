@@ -351,6 +351,7 @@ A shortcut is only for an action that the user does often. The tooltip of a butt
 - With an open entry, the up and down arrow keys open the entry before or after it, also when the panel covers the list. In a field, they keep their normal use.
 - The keys 1 to 7 rate the open entry and 0 removes the rating, but only if the entry shows its rating.
 - Delete always asks first. If entries are selected in All, it deletes them and not the open one.
+- Escape also goes to the selection first, and the open entry stays. The next Escape collapses or closes the open entry. In a field of the open entry, Escape acts on that entry. An expanded entry covers the selection, so both keys act on the entry.
 - If an action takes away the element with the focus, the focus goes to the nearest place that makes sense, such as the row beside a deleted one. After a message goes away, the focus returns to where it was.
 - While the user composes text with an input method, such as a Japanese one, Escape cancels only the composition.
 

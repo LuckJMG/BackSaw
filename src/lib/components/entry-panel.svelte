@@ -182,7 +182,8 @@ function onkeydown(e: KeyboardEvent) {
 	const rating = RATING_VALUES.find((value) => String(value) === pressed);
 	if (showsRating && (rating || pressed === "0"))
 		save({ rating: rating ?? null });
-	if (e.key !== "Escape" || isDialogOpen()) return;
+	// The selection in All takes the first Escape.
+	if (e.key !== "Escape" || e.defaultPrevented || isDialogOpen()) return;
 	e.preventDefault();
 	// A blur saves the field that the user edits.
 	const active = document.activeElement as HTMLElement | null;

@@ -1,10 +1,10 @@
 import type { CloseRequestedEvent } from "@tauri-apps/api/window";
 import type { Change } from "./change-message.ts";
-import { datesAfter, today } from "./dates.ts";
+import { applyChange, reverted, undoStep } from "./changes.ts";
+import { today } from "./dates.ts";
 import {
 	type DbEntry,
 	type EntryInput,
-	isEnded,
 	listEntries,
 	updateEntries,
 } from "./db.ts";
@@ -43,38 +43,17 @@ export class EntryStore {
 	}
 
 	save(ids: number[], change: Partial<EntryInput>) {
-		// A new or a canceled run changes several fields, and the user sees them as one.
-		const field =
-			"earlier" in change
-				? "earlier"
-				: (Object.keys(change)[0] as keyof EntryInput);
-		const wanted = new Set(ids);
-		const previous = (this.entries ?? []).filter(
-			(e) => wanted.has(e.id) && e[field] !== change[field],
+		const { field, previous, next } = applyChange(
+			this.entries ?? [],
+			ids,
+			change,
+			today(),
 		);
 		if (previous.length === 0) return;
 		// The editor of a review has its own undo, which does not take away the whole text.
-		if (field !== "review") {
-			// Several changes to one field in a row are one step to undo.
-			const key = (list?: DbEntry[]) => list?.map((e) => e.id).join();
-			const continues =
-				this.undo?.field === field && key(this.undo.previous) === key(previous);
-			this.#offerUndo(continues && this.undo ? this.undo : { previous, field });
-		}
-		this.#write(
-			previous.map((e) => {
-				const dates =
-					change.status &&
-					datesAfter(e, change.status, today(), ids.length > 1);
-				// The user has what they started.
-				const has = change.status &&
-					change.status !== "pending" && { missing: false };
-				// Nothing new comes out for the user after the end.
-				const stops = change.status &&
-					isEnded(change.status) && { repeats: "never" as const };
-				return { ...e, ...dates, ...has, ...stops, ...change };
-			}),
-		);
+		if (field !== "review")
+			this.#offerUndo(undoStep(this.undo, { field, previous }));
+		this.#write(next);
 	}
 
 	// Gives each entry its place in the ranking. The ones that are not in the list have none.
@@ -96,14 +75,7 @@ export class EntryStore {
 
 	revert() {
 		if (!this.undo) return;
-		// The user can write in a review after the change.
-		const reviews = new Map(this.entries?.map((e) => [e.id, e.review]));
-		this.#write(
-			this.undo.previous.map((e) => ({
-				...e,
-				review: reviews.get(e.id) ?? null,
-			})),
-		);
+		this.#write(reverted(this.undo, this.entries ?? []));
 		this.undo = null;
 	}
 

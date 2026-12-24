@@ -41,6 +41,7 @@ import ReleaseFields from "#lib/components/release-fields.svelte";
 import ReviewEditor from "#lib/components/review-editor.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
 import TitleSearch from "#lib/components/title-search.svelte";
+import { afterStatus } from "#lib/changes.ts";
 import { today } from "#lib/dates.ts";
 import {
 	addEntry,
@@ -150,14 +151,11 @@ async function submit() {
 					? null
 					: reviewToStore(form.review, backlog.template),
 			added: today(),
-			started: form.status === "active" ? today() : null,
 			// The entry can have ended long ago, so only the user knows the date.
-			ended: isEnded(form.status) ? form.ended : null,
+			...afterStatus({ ...form, started: null }, form.status, today(), true),
 			// The other entry can be gone since the user wrote the draft.
 			after: entries.some((e) => e.id === form.after) ? form.after : null,
 			earlier: [],
-			missing: form.status === "pending" && form.missing,
-			repeats: isEnded(form.status) ? "never" : form.repeats,
 			recommender: form.recommender.trim() || null,
 			rank: null,
 		});

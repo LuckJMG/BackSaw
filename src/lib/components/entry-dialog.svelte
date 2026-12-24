@@ -169,9 +169,8 @@ async function submit() {
 		onAdded(entry);
 		if (bulk) {
 			lastAdded = entry.title;
-			// The entries of a series go one after the other.
-			form.title = form.after === null ? "" : nextTitle(entry.title);
-			if (form.after !== null) form.after = entry.id;
+			form.title = "";
+			form.after = null;
 			// A closed section holds them, so the next entry would get them out of sight.
 			if (isEnded(form.status)) {
 				form.score = null;

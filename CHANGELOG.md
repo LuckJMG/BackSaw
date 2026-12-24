@@ -7,6 +7,7 @@ This file lists the changes of each version of BackSaw that matter to the people
 ### Fixed
 
 - A click on an icon selects it again in the dialog of a backlog.
+- "Add several" clears "After" and the title after each entry, so that the next one does not wait for the last one.
 
 ## 1.1.0 - 2026-12-24
 

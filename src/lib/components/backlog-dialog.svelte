@@ -307,9 +307,6 @@ async function submit() {
 					value={form.template}
 					onInput={(text) => (form.template = text)}
 				/>
-				<p class="text-xs text-muted">
-					A review starts with this text. The reviews that you already wrote do not change.
-				</p>
 			</div>
 		{/if}
 		{#if tags.length > 0}

@@ -86,13 +86,13 @@ The app includes its own fonts, so it looks the same on every operating system. 
 
 | Use | Size | Weight |
 |---|---|---|
-| Entry title in an open entry, message that takes the place of a view | 24 px | 600 |
+| Entry title in an open entry, title of a screen with no backlogs or with data that did not load | 24 px | 600 |
 | First level title in a review | 20 px | 600 |
 | Backlog name, dialog title, second level title in a review | 18 px | 600 |
-| Review in the expanded entry | 16 px, line height 1.6 | 400 |
+| Review in the expanded entry | 16 px, line height 1.625 | 400 |
 | Entry title in a list, buttons, field labels, selected item | 14 px | 500 |
 | Other text | 14 px | 400 |
-| Chips, column titles, section titles | 12 px | 500 |
+| Chips, column titles, titles of the groups of a list | 12 px | 500 |
 | Review extract in a list, help text, version, dates of an earlier run, summary of a year | 12 px | 400 |
 
 A line of a review is 36 em wide at most.
@@ -124,7 +124,7 @@ Each kind of value has a side, and the title of a column aligns like its content
 
 ## Icons and buttons
 
-An icon represents the action or the value of its text, and never decorates. If no icon fits the meaning, use only text. The icon goes before the text, and both share the same center. To align them, use `flex` with `items-center` on the element that holds both, because an `inline-flex` element sits on the baseline and moves off the center.
+An icon represents the action or the value of its text, and never decorates. If no icon fits the meaning, use only text. The icon goes before the text, except an arrow that opens a menu or goes to the next page, and both share the same center. To align them, use `flex` with `items-center` on the element that holds both, because an `inline-flex` element sits on the baseline and moves off the center.
 
 A view has one primary button, which is solid in `text`. The other buttons have an outline or no border. An outline button has the background `surface`, so that it does not look like a disabled field on the panel. Options that change the whole app, such as the theme, share one track, like the tabs of the views.
 
@@ -168,6 +168,8 @@ When it closes, the sidebar becomes a narrow strip with the toggle, the symbol o
 
 To change the order of the backlogs, the user drags them or presses Alt with an arrow key.
 
+The delete of a backlog takes two steps. The first one says how many entries go away, and the second one asks for the name of the backlog, because nothing brings them back.
+
 ## Views of a backlog
 
 Tabs below the name of the backlog switch between its views. They have their own line at every width, because a narrow list has no space for them next to the name, and a header that changes its height would move the list.
@@ -194,8 +196,8 @@ A run is one time that the user goes through an entry. An entry stays in History
 
 This view orders what the user tried, from the best to the worst. It is apart from the rating, so the two can disagree: the rating says how good an entry was, and the ranking says which one the user prefers. Every entry of History can have a place, also a dropped one and one without a rating.
 
-- The entries without a place go first, in the group "Not placed yet", because they are what is left to do. It shows the last three that ended or that the user added, so that it does not hide the ranking, and goes away when it is empty. Nothing else reminds the user of them.
-- "Place" opens a dialog that asks "Is Hades better than Celeste?" until only one position is left. The entry to place stays first in every question, so that the user reads only one new title. There is no answer for a tie, because the app would then have to invent an order.
+- The entries without a place go first, in the group "Not placed yet", because they are what is left to do. It shows the last three that ended or that the user added, so that it does not hide the ranking, and "Show more" shows the rest. It goes away when it is empty. Nothing else reminds the user of them.
+- "Place" and "Place all" open a dialog that asks "Is Hades better than Celeste?" until only one position is left. The entry to place stays first in every question, so that the user reads only one new title. There is no answer for a tie, because the app would then have to invent an order.
 - The question shows only the titles, because a rating would influence the answer. "Better" is above "Worse", as in the list, and the up and down arrow keys answer.
 - Each entry saves its place after its last question. "Back" returns to the question before, also to the one of the entry before it. If the user closes the dialog, only the current entry stays as it was.
 - To correct the order, the user drags a row, presses Alt with an arrow key, or uses "Place again", which appears in the row under the pointer. The rows drag here and not in Up next, because this order belongs to the user.
@@ -208,7 +210,7 @@ The open entry shows its place below the rating, because both are the opinion of
 This view has every entry of the backlog, to explore them. It keeps its search, filters, order, and page while the user visits another tab. Its columns also keep their place during a search or a change of page. An empty backlog shows only a message.
 
 - Search finds a title as a person remembers it, so it ignores accents, case, symbols, and the order of the words. If no title matches, it accepts one typo in each word of four letters or more.
-- A click on a column title sorts by that column.
+- A click on a column title sorts by that column, a second one reverses the order, and a third one brings back the first order. A page has 20 entries.
 - A pending entry shows no start date, and no rating without an earlier run, as in the panel. The columns, the order, and the filters follow this. An entry that went back to pending keeps the hidden values.
 - The Filter button opens the filters above the list, and shows how many fields filter it. The app remembers if the filters are open. The first click on an option includes it, the second one excludes it, and the third one clears it. A line crosses an excluded option.
 - A range has only "From" and "To", and no way to exclude, because each side already leaves out the rest.
@@ -272,7 +274,7 @@ A date and "Repeats" go side by side, in the two columns of the score and the du
 One optional text says who or what recommended the entry: a name, a link, or both. It reminds the user why the entry is in the backlog.
 
 - With a value, the panel says "Recommended by" and the name below the title, in every status. A long name ends with an ellipsis.
-- A link never shows its address there. The name is the link, or the name of the site if the user wrote only the address. The app does not look for the title of the page, because it does not connect to the internet for this.
+- A link shows its address only in its tooltip. The name is the link, or the name of the site if the user wrote only the address. The app does not look for the title of the page, because it does not connect to the internet for this.
 - The lists do not show it, because it does not decide the order.
 - The field suggests the names of all the backlogs, so that one person does not get two names. The most used one goes first. Forms that differ only in capitals, accents, or symbols are one suggestion, with the most used form, and the search accepts a typo.
 - The user can always write a new name. No suggestion is current until the user goes to it with an arrow key, so Enter keeps the text. The app does not correct the text, because the user must be able to fix a name.
@@ -305,7 +307,7 @@ Each edit saves on its own, and a message with an Undo button appears for 8 seco
 
 Started and Ended go side by side, because they belong together. While an entry is active, Ended is disabled and says "In progress".
 
-A date field accepts text, and its button opens a calendar that goes from the years to the months and the days. Each step saves the date, so the user can stop at the year or at the month.
+A date field accepts text, and its button opens a calendar that goes from the years to the months and the days. Each step saves the date, so the user can stop at the year or at the month. "Today" saves the current date.
 
 A release date with only a year or a month counts from its first day. An entry that shows too early is easy to correct, but one that stays hidden is not. Until that day, the entry keeps its "Start" button.
 

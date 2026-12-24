@@ -314,9 +314,10 @@ function onkeydown(e: KeyboardEvent) {
 		<div class="-mx-2">
 			<TitleSearch {site} title={entry.title}>
 				<input
-					class="w-full rounded-md border border-transparent bg-transparent px-2 py-1 text-2xl font-semibold hover:border-border focus:bg-surface"
+					class="w-full rounded-md border border-transparent bg-transparent px-2 py-1 text-2xl font-semibold text-ellipsis hover:border-border focus:bg-surface"
 					aria-label="Title"
 					name="title"
+					title={entry.title}
 					value={entry.title}
 					required
 					{@attach checkTitle(() => entry.title)}

@@ -46,6 +46,7 @@ let shortcutsNext = false;
 
 $effect(() => {
 	if (!open) return;
+	error = null;
 	exported = null;
 	canUndoImport().then(
 		(can) => (canUndo = can),

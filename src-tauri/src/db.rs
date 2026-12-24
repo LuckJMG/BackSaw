@@ -2,6 +2,7 @@ use rusqlite::{params, Connection, ErrorCode};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fmt::Display;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 use std::time::Duration;
@@ -679,7 +680,12 @@ fn write_file(file: &Path, json: &str) -> std::io::Result<()> {
     let target = file.canonicalize().unwrap_or_else(|_| file.to_path_buf());
     let mut temporary = target.clone().into_os_string();
     temporary.push(".tmp");
-    std::fs::write(&temporary, json)
+    std::fs::File::create(&temporary)
+        .and_then(|mut new| {
+            new.write_all(json.as_bytes())?;
+            // Without this, a power cut after the rename can leave an empty file.
+            new.sync_all()
+        })
         .and_then(|()| std::fs::rename(&temporary, &target))
         .inspect_err(|_| {
             let _ = std::fs::remove_file(&temporary);

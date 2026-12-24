@@ -374,6 +374,6 @@ In a dialog or a form, the error goes next to the action, in `danger`. Anywhere 
 | The entries of a backlog do not load | Shows the error in the place of the list, with a "Try again" button. |
 | An import has an error | Names the entry with the problem, and says that nothing changed. |
 
-After an export that works, Settings stays open and says the name of the file.
+After an export that works, Settings stays open and says the name of the file. After an import or its undo, it stays open and says how many backlogs came in.
 
 An import replaces everything, so the app keeps a copy of what it replaces. The button "Undo last import" in Settings appears when there is a copy, and brings it back after a question. It also keeps what it replaces, so a second one brings the import back.

@@ -34,8 +34,8 @@ let theme = $state(loadTheme());
 let motion = $state(loadMotion());
 let busy = $state(false);
 let error = $state<string | null>(null);
-// The name of the file that the last export wrote.
-let exported = $state<string | null>(null);
+// What the last export or import did.
+let done = $state<string | null>(null);
 let exportButton: HTMLButtonElement;
 let importConfirmOpen = $state(false);
 let pendingImportPath = $state<string | null>(null);
@@ -47,7 +47,7 @@ let shortcutsNext = false;
 $effect(() => {
 	if (!open) return;
 	error = null;
-	exported = null;
+	done = null;
 	canUndoImport().then(
 		(can) => (canUndo = can),
 		// The rest of Settings works without this button.
@@ -62,7 +62,7 @@ function noFileWindow(e: unknown): never {
 
 async function exportJson() {
 	error = null;
-	exported = null;
+	done = null;
 	busy = true;
 	try {
 		const path = await save({
@@ -71,7 +71,7 @@ async function exportJson() {
 		}).catch(noFileWindow);
 		if (!path) return;
 		await exportBacklogs(path);
-		exported = path.split(/[\\/]/).at(-1) ?? path;
+		done = `Exported to ${path.split(/[\\/]/).at(-1) ?? path}.`;
 	} catch (e) {
 		error = `Not exported: ${errorText(e)}`;
 	} finally {
@@ -83,7 +83,7 @@ async function exportJson() {
 
 async function pickImportFile() {
 	error = null;
-	exported = null;
+	done = null;
 	try {
 		const picked = await openFileDialog({
 			filters: [{ name: "JSON", extensions: ["json"] }],
@@ -99,7 +99,7 @@ async function pickImportFile() {
 async function runImport() {
 	const path = pendingImportPath;
 	if (!path) return;
-	await replaceAll("Not imported", async () => {
+	await replaceAll("Imported", async () => {
 		const text = await readTextFile(path).catch((e) => {
 			console.error(e);
 			throw "BackSaw cannot open the file, choose a different one.";
@@ -108,17 +108,26 @@ async function runImport() {
 	});
 }
 
-async function replaceAll(problem: string, load: () => Promise<Backlog[]>) {
+async function replaceAll(
+	verb: "Imported" | "Restored",
+	load: () => Promise<Backlog[]>,
+) {
+	const button = document.activeElement;
 	error = null;
-	exported = null;
+	done = null;
 	busy = true;
 	try {
-		onReplaced?.(await load());
-		open = false;
+		const backlogs = await load();
+		onReplaced?.(backlogs);
+		const { length } = backlogs;
+		done = `${verb} ${length} ${length === 1 ? "backlog" : "backlogs"}.`;
+		canUndo = true;
 	} catch (e) {
-		error = `${problem}: ${errorText(e)}`;
+		error = `${verb === "Imported" ? "Not imported" : "Not undone"}: ${errorText(e)}`;
 	} finally {
 		busy = false;
+		// The button was disabled during the import.
+		refocus(() => button);
 	}
 }
 </script>
@@ -186,8 +195,8 @@ async function replaceAll(problem: string, load: () => Promise<Backlog[]>) {
 			</button>
 		{/if}
 		<!-- It is always there, because a screen reader reads only a change inside it. -->
-		<p role="status" class={exported ? "col-span-full text-muted wrap-anywhere" : "sr-only"}>
-			{exported ? `Exported to ${exported}.` : ""}
+		<p role="status" class={done ? "col-span-full text-muted wrap-anywhere" : "sr-only"}>
+			{done}
 		</p>
 		{#if error}
 			<p role="alert" class="col-span-full text-danger select-text wrap-anywhere">{error}</p>
@@ -210,7 +219,7 @@ async function replaceAll(problem: string, load: () => Promise<Backlog[]>) {
 
 <ConfirmDialog
 	bind:open={undoConfirmOpen}
-	onConfirm={() => replaceAll("Not undone", undoImport)}
+	onConfirm={() => replaceAll("Restored", undoImport)}
 	title="Undo the last import?"
 	confirmLabel="Undo import"
 >

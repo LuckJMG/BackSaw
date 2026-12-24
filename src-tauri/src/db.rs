@@ -53,7 +53,7 @@ impl BacklogInput {
 
 // The version of the export file. An export from before version 1 of BackSaw has none, which is 0.
 // Increase it when an older app would lose or misread something in the file.
-const FILE_VERSION: u32 = 1;
+const FILE_VERSION: u32 = 2;
 
 // Apart from the envelope, because the rest of a newer file can have a different shape.
 #[derive(Deserialize)]
@@ -105,8 +105,11 @@ pub struct EntryInput {
     // The entry that the user wants to end before this one. An export holds its position in the
     // list of entries, from 0, because the ids change in an import.
     pub after: Option<i64>,
-    // The date when it comes out. Only an entry that the user does not have holds one.
+    // The date when it comes out. If it repeats, the first one that the user wrote.
     pub released: Option<String>,
+    // An export from before this field has none that repeats.
+    #[serde(default = "never")]
+    pub repeats: String,
     // The user does not have it yet. An export from before this field has no such entries.
     #[serde(default)]
     pub missing: bool,
@@ -114,6 +117,10 @@ pub struct EntryInput {
     pub recommender: Option<String>,
     // Its place in the ranking of the backlog, where a lower one is better. Only their order counts.
     pub rank: Option<i64>,
+}
+
+fn never() -> String {
+    "never".to_string()
 }
 
 impl EntryInput {
@@ -147,6 +154,9 @@ impl EntryInput {
         }
         if !INTERESTS.contains(&self.interest.as_str()) {
             return Err(unknown_option_err("interest", &self.interest, INTERESTS));
+        }
+        if !REPEATS.contains(&self.repeats.as_str()) {
+            return Err(unknown_option_err("repeat", &self.repeats, REPEATS));
         }
         let run_dates = self.earlier.iter().flat_map(|r| [&r.started, &r.ended]);
         for date in [&self.added, &self.started, &self.ended, &self.released]
@@ -192,6 +202,7 @@ fn is_date(s: &str) -> bool {
 const STATUSES: &[&str] = &["pending", "active", "dropped", "finished", "completed"];
 const ENDED_STATUSES: &[&str] = &["dropped", "finished", "completed"];
 const INTERESTS: &[&str] = &["low", "neutral", "high"];
+const REPEATS: &[&str] = &["never", "week", "two-weeks", "month"];
 
 // Each one takes a data file to the next version, and `user_version` counts the ones that ran.
 // Users have files of every published version, so add one at the end and never change an old one.
@@ -223,6 +234,7 @@ CREATE TABLE IF NOT EXISTS entries (
     earlier TEXT NOT NULL DEFAULT '[]',
     after INTEGER REFERENCES entries(id) ON DELETE SET NULL,
     released TEXT,
+    repeats TEXT NOT NULL DEFAULT 'never',
     missing INTEGER NOT NULL DEFAULT 0,
     recommender TEXT,
     rank INTEGER
@@ -230,8 +242,8 @@ CREATE TABLE IF NOT EXISTS entries (
 
 const SELECT_BACKLOGS: &str =
     "SELECT id, name, unit, icon, template, site FROM backlogs ORDER BY position, id";
-const SELECT_ENTRIES: &str = "SELECT id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released, missing, recommender, rank FROM entries WHERE backlog_id = ?1 ORDER BY id";
-const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released, missing, recommender, rank) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)";
+const SELECT_ENTRIES: &str = "SELECT id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released, missing, recommender, rank, repeats FROM entries WHERE backlog_id = ?1 ORDER BY id";
+const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released, missing, recommender, rank, repeats) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18)";
 
 fn unknown_option_err(field: &str, value: &str, options: &[&str]) -> String {
     format!(
@@ -315,7 +327,8 @@ fn insert(conn: &Connection, backlog_id: i64, input: EntryInput) -> Result<Entry
             input.released,
             input.missing,
             input.recommender,
-            input.rank
+            input.rank,
+            input.repeats,
         ],
     )
     .map_err(sql_err)?;
@@ -482,6 +495,7 @@ fn list(conn: &Connection, backlog_id: i64) -> Result<Vec<Entry>, String> {
                     missing: r.get(14)?,
                     recommender: r.get(15)?,
                     rank: r.get(16)?,
+                    repeats: r.get(17)?,
                 },
             })
         })
@@ -493,7 +507,7 @@ fn update(conn: &Connection, id: i64, input: EntryInput) -> Result<Entry, String
     input.verify()?;
     let rows = conn
         .execute(
-            "UPDATE entries SET title = ?2, rating = ?3, status = ?4, score = ?5, duration = ?6, interest = ?7, review = ?8, added = ?9, started = ?10, ended = ?11, earlier = ?12, after = ?13, released = ?14, missing = ?15, recommender = ?16, rank = ?17 WHERE id = ?1",
+            "UPDATE entries SET title = ?2, rating = ?3, status = ?4, score = ?5, duration = ?6, interest = ?7, review = ?8, added = ?9, started = ?10, ended = ?11, earlier = ?12, after = ?13, released = ?14, missing = ?15, recommender = ?16, rank = ?17, repeats = ?18 WHERE id = ?1",
             params![
                 id,
                 input.title,
@@ -511,7 +525,8 @@ fn update(conn: &Connection, id: i64, input: EntryInput) -> Result<Entry, String
                 input.released,
                 input.missing,
                 input.recommender,
-                input.rank
+                input.rank,
+                input.repeats,
             ],
         )
         .map_err(sql_err)?;
@@ -609,14 +624,15 @@ fn import(conn: &mut Connection, json: &str) -> Result<Vec<Backlog>, String> {
         }
         inserted.push(backlog);
     }
-    // In an older export, an entry that the user has can hold a release date. What is not out yet
-    // is something that the user does not have, and the other dates decide nothing.
-    tx.execute_batch(
-        "UPDATE entries SET missing = 1
-            WHERE status = 'pending' AND released > date('now', 'localtime');
-        UPDATE entries SET released = NULL WHERE missing = 0",
-    )
-    .map_err(sql_err)?;
+    // In an export from before version 2, a release date alone made an entry wait.
+    if version < 2 {
+        tx.execute(
+            "UPDATE entries SET missing = 1
+                WHERE status = 'pending' AND released > date('now', 'localtime')",
+            [],
+        )
+        .map_err(sql_err)?;
+    }
     // Only now, because an import that fails must not touch the copy of the last one.
     if let Some(copy) = import_copy(&tx) {
         write_file(&copy, &before).map_err(|e| {
@@ -827,6 +843,7 @@ mod tests {
             earlier: vec![run()],
             after: None,
             released: Some("2027-03".to_string()),
+            repeats: "week".to_string(),
             missing: true,
             recommender: Some("Ana".to_string()),
             rank: Some(2),
@@ -839,6 +856,10 @@ mod tests {
         let invalid = [
             EntryInput {
                 title: "  ".into(),
+                ..valid()
+            },
+            EntryInput {
+                repeats: "day".into(),
                 ..valid()
             },
             EntryInput {
@@ -955,6 +976,7 @@ mod tests {
         assert_eq!(listed[0].input.title, "Hades");
         assert_eq!(listed[0].input.rating, Some(7));
         assert_eq!(listed[0].input.released.as_deref(), Some("2027-03"));
+        assert_eq!(listed[0].input.repeats, "week");
         assert!(listed[0].input.missing);
         assert_eq!(listed[0].input.recommender.as_deref(), Some("Ana"));
         assert_eq!(listed[0].input.rank, Some(2));
@@ -1224,38 +1246,30 @@ mod tests {
     }
 
     #[test]
-    fn an_import_keeps_a_release_date_only_if_the_user_does_not_have_the_entry() {
-        let mut c = conn();
-        let games = add_backlog_named(&c, "Games");
-        for (status, released, missing) in [
-            ("pending", "2999-03", false),
-            ("pending", "2017", false),
-            ("pending", "2017", true),
-            ("active", "2999", false),
-        ] {
-            let mut input = valid();
-            input.status = status.to_string();
-            input.released = Some(released.to_string());
-            input.missing = missing;
-            insert(&c, games, input).unwrap();
-        }
-        let json = export(&c).unwrap();
-        let games = import(&mut c, &json).unwrap()[0].id;
-        let found: Vec<_> = list(&c, games)
-            .unwrap()
-            .into_iter()
-            .map(|e| (e.input.missing, e.input.released))
-            .collect();
-        let date = |s: &str| Some(s.to_string());
-        assert_eq!(
-            found,
-            [
-                (true, date("2999-03")),
-                (false, None),
-                (true, date("2017")),
-                (false, None)
-            ]
-        );
+    fn a_future_release_of_an_old_export_still_waits() {
+        let missing = |version: u32| {
+            let entry = |status: &str, released: &str| {
+                format!(
+                    r#"{{"title":"T","status":"{status}","interest":"low","released":"{released}"}}"#
+                )
+            };
+            let entries = [
+                entry("pending", "2999-03"),
+                entry("pending", "2017"),
+                entry("active", "2999"),
+            ];
+            let json = format!(
+                r#"{{"version":{version},"backlogs":[{{"name":"A","entries":[{}]}}]}}"#,
+                entries.join(",")
+            );
+            let mut c = conn();
+            let id = import(&mut c, &json).unwrap()[0].id;
+            let listed = list(&c, id).unwrap();
+            listed.iter().map(|e| e.input.missing).collect::<Vec<_>>()
+        };
+        assert_eq!(missing(1), [true, false, false]);
+        // Now the user can have an entry and keep its date.
+        assert_eq!(missing(2), [false, false, false]);
     }
 
     #[test]
@@ -1277,7 +1291,7 @@ mod tests {
 
     #[test]
     fn a_newer_file_says_to_update() {
-        let e = import(&mut conn(), r#"{"version":2,"lists":[]}"#).err();
+        let e = import(&mut conn(), r#"{"version":3,"lists":[]}"#).err();
         assert!(e.unwrap().contains("update the app"));
     }
 

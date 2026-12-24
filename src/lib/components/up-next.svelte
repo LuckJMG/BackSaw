@@ -13,6 +13,7 @@ import { refocus } from "#lib/focus.ts";
 import { duration } from "#lib/motion.ts";
 import { Order } from "#lib/order.ts";
 import { byPriority, whyUnranked } from "#lib/priority.ts";
+import { nextRelease, sayRelease } from "#lib/release.ts";
 import { formatDuration, formatScore, scoreDigits } from "#lib/score.ts";
 import {
 	besideGone,
@@ -101,6 +102,7 @@ function setStatus(id: number, status: EntryStatus) {
 {/snippet}
 
 {#snippet row(entry: DbEntry, position: number | null)}
+	{const release = $derived(nextRelease(entry, now))}
 	<EntryRow {entry} waitingCount={order.countWaiting(entry.id)} selected={entry.id === selectedId} isTabStop={entry.id === stopId} {onSelect}>
 		{#snippet lead()}
 			<!-- Every row has the width of the widest position, and at least of the symbol. -->
@@ -151,6 +153,11 @@ function setStatus(id: number, status: EntryStatus) {
 			</div>
 			{#if entry.status === "pending"}
 				<span class="whitespace-nowrap text-muted tabular-nums">{whyUnranked(entry, now)}</span>
+			{:else if release}
+				<!-- Only what the user can do today stands out. -->
+				<span class={["whitespace-nowrap tabular-nums", release === now ? "font-medium" : "text-muted"]}>
+					{sayRelease(release, now)}
+				</span>
 			{/if}
 			{@render scoreColumn(formatScore(entry.score, digits))}
 			<span class="min-w-20 text-right whitespace-nowrap text-muted tabular-nums">{formatDuration(entry.duration, unit)}</span>

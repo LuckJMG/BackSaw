@@ -1,5 +1,10 @@
 <script module lang="ts">
-import type { EntryInterest, EntryRating, EntryStatus } from "#lib/db.ts";
+import type {
+	EntryInterest,
+	EntryRating,
+	EntryRepeats,
+	EntryStatus,
+} from "#lib/db.ts";
 import { errorText } from "#lib/errors.ts";
 
 const EMPTY = {
@@ -14,6 +19,7 @@ const EMPTY = {
 	ended: null as string | null,
 	after: null as number | null,
 	released: null as string | null,
+	repeats: "never" as EntryRepeats,
 	missing: false,
 	recommender: "",
 };
@@ -33,6 +39,7 @@ import InterestLabel from "#lib/components/interest-label.svelte";
 import Modal from "#lib/components/modal.svelte";
 import OptionGroup from "#lib/components/option-group.svelte";
 import RatingBar from "#lib/components/rating-bar.svelte";
+import ReleaseFields from "#lib/components/release-fields.svelte";
 import ReviewEditor from "#lib/components/review-editor.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
 import TitleSearch from "#lib/components/title-search.svelte";
@@ -130,7 +137,6 @@ $effect(() => {
 async function submit() {
 	submitting = true;
 	error = null;
-	const missing = form.status === "pending" && form.missing;
 	try {
 		const entry = await addEntry(backlog.id, {
 			...form,
@@ -145,8 +151,8 @@ async function submit() {
 			// The entry can have ended long ago, so only the user knows the date.
 			ended: isEnded(form.status) ? form.ended : null,
 			earlier: [],
-			missing,
-			released: missing ? form.released : null,
+			missing: form.status === "pending" && form.missing,
+			repeats: isEnded(form.status) ? "never" : form.repeats,
 			recommender: form.recommender.trim() || null,
 			rank: null,
 		});
@@ -159,6 +165,7 @@ async function submit() {
 			form.review = null;
 			form.ended = null;
 			form.released = null;
+			form.repeats = "never";
 			hasOldDraft = false;
 			titleInput.focus();
 		} else open = false;
@@ -240,12 +247,7 @@ async function submit() {
 			</OptionGroup>
 		{/if}
 		{#if form.status === "pending"}
-			<HaveItField
-				missing={form.missing}
-				released={form.released}
-				onMissing={(missing) => (form.missing = missing)}
-				onReleased={(released) => (form.released = released)}
-			/>
+			<HaveItField entry={form} onChange={(change) => Object.assign(form, change)} />
 		{:else}
 			<div>
 				<p class="font-medium" aria-hidden="true">Rating</p>
@@ -256,7 +258,9 @@ async function submit() {
 		{#if form.status !== "pending" || form.review !== null}
 			<ReviewEditor class="min-h-24" value={form.review ?? backlog.template ?? ""} onInput={(text) => (form.review = text)} />
 		{/if}
-		<FoldSection label="Recommendation and order" storageKey="orderFields" bind:open={orderOpen}>
+		<FoldSection label={form.status === "active"
+				? "Recommendation, order, and next release"
+				: "Recommendation and order"} storageKey="orderFields" bind:open={orderOpen}>
 			<label class="col-span-full flex flex-col gap-2 font-medium">
 				Recommended by
 				<input
@@ -275,6 +279,14 @@ async function submit() {
 					onChange={(after) => (form.after = after)}
 				/>
 			</div>
+			{#if form.status === "active"}
+				<ReleaseFields
+					label="Next release"
+					date={form.released}
+					repeats={form.repeats}
+					onChange={(change) => Object.assign(form, change)}
+				/>
+			{/if}
 		</FoldSection>
 		{#if error}
 			<p role="alert" class="text-danger">{error}</p>

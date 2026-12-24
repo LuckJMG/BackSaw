@@ -15,6 +15,7 @@ import HaveItField from "#lib/components/have-it-field.svelte";
 import InterestLabel from "#lib/components/interest-label.svelte";
 import OptionGroup from "#lib/components/option-group.svelte";
 import RatingBar from "#lib/components/rating-bar.svelte";
+import ReleaseFields from "#lib/components/release-fields.svelte";
 import ReviewEditor from "#lib/components/review-editor.svelte";
 import Select from "#lib/components/select.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
@@ -33,6 +34,12 @@ import { openLink } from "#lib/links.ts";
 import { Order } from "#lib/order.ts";
 import { splitByRank } from "#lib/ranking.ts";
 import { parseRecommender } from "#lib/recommender.ts";
+import {
+	canRepeat,
+	nextRelease,
+	REPEAT_LABELS,
+	sayRelease,
+} from "#lib/release.ts";
 import { cancelRun, endedRuns, startAgain } from "#lib/runs.ts";
 import { checkScore } from "#lib/score.ts";
 import { isComposing, isDialogOpen, shortcut } from "#lib/shortcuts.ts";
@@ -96,6 +103,7 @@ const showsReview = $derived(
 
 const order = $derived(new Order(entries));
 const waitsFor = $derived(order.waitsFor(entry));
+const release = $derived(nextRelease(entry, today()));
 const recommender = $derived(
 	entry.recommender ? parseRecommender(entry.recommender) : null,
 );
@@ -315,12 +323,19 @@ function onkeydown(e: KeyboardEvent) {
 				/>
 			</TitleSearch>
 		</div>
-		{#if waitsFor || recommender}
+		{#if waitsFor || release || recommender}
 			<div class="-mt-3 text-muted">
 				{#if waitsFor}
 					<p>
 						Waits for
 						<button type="button" class="text-left wrap-anywhere underline hover:text-text" onclick={() => onOpen(waitsFor.id)}>{waitsFor.title}</button>
+					</p>
+				{/if}
+				{#if release}
+					<p>
+						{sayRelease(release, today())}{canRepeat(release) && entry.repeats !== "never"
+							? `, ${REPEAT_LABELS[entry.repeats].toLowerCase()}`
+							: ""}
 					</p>
 				{/if}
 				{#if recommender}
@@ -424,12 +439,7 @@ function onkeydown(e: KeyboardEvent) {
 			</OptionGroup>
 		{/if}
 		{#if entry.status === "pending"}
-			<HaveItField
-				missing={entry.missing}
-				released={entry.released}
-				onMissing={(missing) => save(missing ? { missing } : { missing, released: null })}
-				onReleased={(released) => save({ released })}
-			/>
+			<HaveItField {entry} onChange={save} />
 		{/if}
 		{#if entry.earlier.length > 0}
 			<EarlierRuns
@@ -485,6 +495,9 @@ function onkeydown(e: KeyboardEvent) {
 			<FoldSection label="Recommendation, order, dates, and runs" storageKey="pendingFields">
 				{@render recommendation()}
 				{@render after()}
+				{#if entry.status === "active"}
+					<ReleaseFields label="Next release" date={release} repeats={entry.repeats} onChange={save} />
+				{/if}
 				{@render addedDate()}
 				<div class="flex min-w-0 flex-col justify-end gap-2">
 					{@render next()}

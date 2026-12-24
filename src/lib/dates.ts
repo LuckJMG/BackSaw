@@ -35,14 +35,15 @@ export function formatDate(date: string): string {
 		.join(" ");
 }
 
-// Null if the entry is out. A date without a day or a month is out from its first day,
+// Null if the entry is out, or if the user already has it. A date without a day or a month is out from its first day,
 // because the user can correct an entry that shows too early, but not one that stays hidden.
 export function futureRelease(
-	entry: Pick<EntryInput, "status" | "released">,
+	entry: Pick<EntryInput, "status" | "released" | "missing">,
 	now: string,
 ): string | null {
-	const { status, released } = entry;
-	return status === "pending" && released && released > now ? released : null;
+	const { status, released, missing } = entry;
+	const waits = status === "pending" && missing;
+	return waits && released && released > now ? released : null;
 }
 
 // The dates of an entry after it changes to `status`.

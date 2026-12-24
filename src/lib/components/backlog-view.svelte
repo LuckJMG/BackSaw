@@ -55,6 +55,7 @@ const FIELD_NAMES: Record<string, string> = {
 	earlier: "runs",
 	after: "order",
 	released: "release date",
+	repeats: "release",
 	missing: '"I have it"',
 	recommender: "recommendation",
 	rank: "ranking",

@@ -16,6 +16,7 @@ export const entry = (over: Partial<DbEntry> = {}): DbEntry => ({
 	earlier: [],
 	after: null,
 	released: null,
+	repeats: "never",
 	missing: false,
 	recommender: null,
 	rank: null,

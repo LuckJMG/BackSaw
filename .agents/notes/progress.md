@@ -192,7 +192,15 @@
 - Decision (user, 2026-12-24): the release date is no longer its own field. It appears next to "I have it" when the user clears it, and goes away with the check. Reason: it was very specific, and both fields answer if the user can start the entry now.
 - Consequence: an entry that the user has cannot keep its release date. An import turns the entries with an old future date into entries that the user does not have, and removes the other dates.
 - Decision (user, 2026-12-24): no migrations until version 1 is final. The schema changes directly.
-- Open (2026-12-24): a calendar for each backlog, and a "Next" date for active entries with weekly or monthly parts. The user did not decide.
+- Later decision (user, 2026-12-24): the date goes below the checkbox and the check does not remove it. See "Releases that repeat".
+
+## Releases that repeat
+- Decision (user, 2026-12-24): the release date and the next part of an active entry are one feature, with a date and "Repeats". Reason: both say when something new comes out.
+- Decision (user, 2026-12-24): there is no end date, because the end of the entry stops it.
+- Decision (user, 2026-12-24): the date and "Repeats" go below "I have it" in two columns. The user rejected the version in one line, because it was tight and read as "I have it release".
+- Rejected: a calendar for each backlog. The list already orders the releases, History has the past by year, and a date without a day has no place in a calendar.
+- Rejected: a mark for the parts that the user watched, because the app would become a tracker of episodes.
+- Agent choices: no time, "Never" as the first value, and the same order in the list on the day of a release.
 
 ## Personal ranking
 - Decisions (user, 2026-12-23): the ranking can contradict the rating, dropped entries are in it, and an entry needs no rating. Reason: it is a separate system, and a user can drop something because it is very bad.

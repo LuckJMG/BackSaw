@@ -34,6 +34,10 @@ export const ENTRY_INTERESTS = ["low", "neutral", "high"] as const;
 
 export type EntryInterest = (typeof ENTRY_INTERESTS)[number];
 
+export const ENTRY_REPEATS = ["never", "week", "two-weeks", "month"] as const;
+
+export type EntryRepeats = (typeof ENTRY_REPEATS)[number];
+
 export const RATING_VALUES = [1, 2, 3, 4, 5, 6, 7] as const;
 
 export type EntryRating = (typeof RATING_VALUES)[number];
@@ -74,8 +78,9 @@ export type EntryInput = {
 	earlier: Run[];
 	// The id of the entry that the user wants to end before this one. See order.ts.
 	after: number | null;
-	// The date when it comes out. Without one, the user can start it now.
+	// The date when it comes out. If it repeats, the first one that the user wrote. See release.ts.
 	released: string | null;
+	repeats: EntryRepeats;
 	// The user does not have it yet. The rows of Up next say "Don't have it".
 	missing: boolean;
 	// Who or what recommended it: a name, a link, or both. See recommender.ts.

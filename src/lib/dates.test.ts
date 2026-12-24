@@ -83,14 +83,17 @@ test("a calendar month starts on Monday and always has 6 weeks", () => {
 
 test("an entry is out from the first day of its release date", () => {
 	const release = (released: string | null, now: string) =>
-		futureRelease({ status: "pending", released }, now);
+		futureRelease({ status: "pending", released, missing: true }, now);
 	expect(release("2027", "2026-12-31")).toBe("2027");
 	expect(release("2027", "2027-01-01")).toBeNull();
 	expect(release("2027-03", "2027-02-28")).toBe("2027-03");
 	expect(release("2027-03", "2027-03-01")).toBeNull();
 	expect(release("2027-03-05", "2027-03-05")).toBeNull();
 	expect(release(null, "2026-12-31")).toBeNull();
-	expect(
-		futureRelease({ status: "active", released: "2027" }, "2026-12-31"),
-	).toBeNull();
+	const released = "2027";
+	for (const other of [
+		{ status: "active", released, missing: true },
+		{ status: "pending", released, missing: false },
+	] as const)
+		expect(futureRelease(other, "2026-12-31")).toBeNull();
 });

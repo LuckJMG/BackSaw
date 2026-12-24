@@ -13,6 +13,7 @@ export type SortKey = Exclude<
 	| "earlier"
 	| "after"
 	| "released"
+	| "repeats"
 	| "missing"
 	| "recommender"
 	| "rank"

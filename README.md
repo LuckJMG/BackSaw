@@ -25,7 +25,7 @@ The interest is 1.2 if it is high, 1 if it is neutral, and 0.8 if it is low. Thi
 
 Each backlog has four views:
 
-- Up next shows what you are doing now and what to start after it, in order of priority. A second season waits for the first one, and what is not released yet waits for its date, which you write after you clear "I have it".
+- Up next shows what you are doing now and what to start after it, in order of priority. A second season waits for the first one, and what is not released yet waits for its date, which you write after you clear "I have it". A series or a manga that you follow can repeat its release each week or month, and its row says "New today" on that day.
 - History shows what you finished, completed, or dropped in each year, with your rating and the first sentence of your review.
 - Ranking orders what you tried from best to worst. To place an entry, you answer a few questions such as "Is Hades better than Celeste?", and the order can disagree with your ratings.
 - All shows every entry, with search, filters, and changes to several entries at once.

@@ -1,6 +1,6 @@
 import type { CloseRequestedEvent } from "@tauri-apps/api/window";
 import { datesAfter, today } from "./dates.ts";
-import { type DbEntry, type EntryInput, updateEntries } from "./db.ts";
+import { type DbEntry, type EntryInput, isEnded, updateEntries } from "./db.ts";
 import { withoutEntries } from "./order.ts";
 import { writeQueue } from "./writes.ts";
 
@@ -52,8 +52,11 @@ export class EntryStore {
 					datesAfter(e, change.status, today(), ids.length > 1);
 				// The user has what they started.
 				const has = change.status &&
-					change.status !== "pending" && { missing: false, released: null };
-				return { ...e, ...dates, ...has, ...change };
+					change.status !== "pending" && { missing: false };
+				// Nothing new comes out for the user after the end.
+				const stops = change.status &&
+					isEnded(change.status) && { repeats: "never" as const };
+				return { ...e, ...dates, ...has, ...stops, ...change };
 			}),
 		);
 	}

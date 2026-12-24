@@ -98,6 +98,7 @@
 - Requirement (user, 2026-12-24): the layout of the expanded entry uses its space, and is not the one of the small panel.
 - Agent choices (2026-12-24): the fields at the left and the review at the right. A pending entry without a review shows the section in the second column.
 - Decision (user, 2026-12-24): an expanded entry without a review goes in the center. The user likes the layout with a review.
+- Rejected (user, 2026-12-24): the delete button in the column of the fields, and a line above it that cuts the review.
 - Decision: the identifier uses the name `luckjmg`.
 - Decision: a screenshot at any moment of use must make sense. It is a design rule in `DESIGN.md`.
 - Requirement: Settings stays visible with the sidebar closed. Animations exist, and the user can turn them off or change the speed. All rows of History have the same height. The user can order the backlogs by hand.

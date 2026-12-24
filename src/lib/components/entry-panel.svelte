@@ -261,7 +261,7 @@ function onkeydown(e: KeyboardEvent) {
 <div
 	bind:this={root}
 	class={[
-		"px-6 py-4 font-serif",
+		"flex min-h-full flex-col px-6 py-4 font-serif",
 		// It has almost its last width from the start, so that the columns fit while the panel grows. The rest is for a scrollbar.
 		expanded && "@3xl:absolute @3xl:right-0 @3xl:w-full @3xl:min-w-[calc(100cqw-1.25rem)]",
 	]}
@@ -298,8 +298,8 @@ function onkeydown(e: KeyboardEvent) {
 	<!-- Without a review, it is only as wide as its columns, so that they are in the center and the title ends with them. -->
 	<div
 		class={[
-			"flex flex-col gap-4",
-			expanded && ["mx-auto", showsReview ? "max-w-2xl @3xl:max-w-5xl" : "max-w-76 @3xl:max-w-164"],
+			"flex flex-1 flex-col gap-4",
+			expanded && ["mx-auto w-full", showsReview ? "max-w-2xl @3xl:max-w-5xl" : "max-w-76 @3xl:max-w-164"],
 		]}
 	>
 		<div class="-mx-2">
@@ -361,13 +361,13 @@ function onkeydown(e: KeyboardEvent) {
 		{#if showsRating}
 			<RatingBar value={entry.rating} showKeys onChange={(rating) => save({ rating })} />
 		{/if}
-		<!-- With space, the review goes next to the fields. Without a review, the section goes there. The last
-		     row takes the rest of the height of the review, so that the fields stay together. -->
+		<!-- With space, the review goes next to the fields. Without a review, the section goes there. The second
+		     row takes the rest of the height, so that the fields stay together. -->
 		<div
 			class={[
-				"flex flex-col gap-4",
+				"flex flex-1 flex-col gap-4",
 				expanded &&
-					"@3xl:grid @3xl:grid-cols-[19rem_minmax(0,1fr)] @3xl:grid-rows-[auto_1fr] @3xl:gap-x-12",
+					"@3xl:grid @3xl:grid-cols-[19rem_minmax(0,1fr)] @3xl:grid-rows-[auto_1fr_auto] @3xl:gap-x-12",
 			]}
 		>
 			<!-- Short values keep the first width of the panel, so that a button stays near its text. -->
@@ -515,7 +515,7 @@ function onkeydown(e: KeyboardEvent) {
 				{/if}
 			</div>
 			{#if showsReview}
-				<div class={["flex flex-col *:flex-1", expanded && "@3xl:col-start-2 @3xl:row-span-2 @3xl:row-start-1"]}>
+				<div class={["flex flex-col *:flex-1", expanded && "flex-1 @3xl:col-start-2 @3xl:row-span-3 @3xl:row-start-1"]}>
 					<ReviewEditor
 						class={expanded ? "min-h-96 flex-1 p-4 text-base/relaxed" : "min-h-48"}
 						value={entry.review ?? template ?? ""}
@@ -527,18 +527,18 @@ function onkeydown(e: KeyboardEvent) {
 					/>
 				</div>
 			{/if}
-		</div>
-		<!-- It acts on the whole entry, so a line separates it from the fields and the review. -->
-		<div class="mt-4 border-t border-border pt-2">
-			<button
-				type="button"
-				class="btn btn-ghost -ml-3"
-				title="Delete entry (Delete)"
-				onclick={onDelete}
-			>
-				<Trash2Icon class="text-danger" />
-				Delete entry
-			</button>
+			<!-- It acts on the whole entry, so it goes at the bottom of the panel, away from the fields. -->
+			<div class={["mt-auto pt-4", expanded && "@3xl:row-start-3"]}>
+				<button
+					type="button"
+					class="btn btn-ghost -ml-3"
+					title="Delete entry (Delete)"
+					onclick={onDelete}
+				>
+					<Trash2Icon class="text-danger" />
+					Delete entry
+				</button>
+			</div>
 		</div>
 	</div>
 </div>

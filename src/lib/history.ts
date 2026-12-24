@@ -10,7 +10,7 @@ export type HistoryRow = {
 	runCount: number;
 };
 
-export type HistoryYear = {
+type HistoryYear = {
 	// Null for the runs without an end date.
 	year: string | null;
 	rows: HistoryRow[];

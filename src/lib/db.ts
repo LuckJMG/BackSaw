@@ -101,7 +101,7 @@ export type DbEntry = EntryInput & { id: number };
 
 export const initDb = () => call<void>("init_db");
 
-export type BacklogInput = {
+type BacklogInput = {
 	name: string;
 	unit: string | null;
 	// A name from backlog-icon.svelte. Without it, the first letter is the symbol.

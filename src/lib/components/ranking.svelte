@@ -200,7 +200,6 @@ $effect(() => () => cancelAnimationFrame(scrolling));
 			{:else if placed.length > 1 && !isDragging}
 				<!-- It covers the end of the title, so that no space stays empty without the pointer. -->
 				<div
-					data-actions
 					class="absolute inset-y-0 right-full flex items-center bg-inherit px-2 *:pointer-events-auto row-control"
 				>
 					<button

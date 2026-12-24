@@ -2,7 +2,7 @@
 const UNEXPECTED = "Something went wrong, try again or restart BackSaw.";
 
 // For an error that BackSaw did not write. The console keeps the technical text.
-export function unexpected(e: unknown): string {
+function unexpected(e: unknown): string {
 	console.error(e);
 	return UNEXPECTED;
 }

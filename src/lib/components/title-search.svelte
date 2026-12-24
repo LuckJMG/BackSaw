@@ -23,6 +23,7 @@ let error = $state<string | null>(null);
 		{@render children()}
 		<button
 			type="button"
+			data-part="title-button"
 			class="btn btn-ghost absolute inset-y-0 right-0 my-auto w-8 px-0 -outline-offset-2"
 			aria-label="Search on {search.host}"
 			title="Search on {search.host}"

@@ -26,7 +26,8 @@ import { NO_FILTERS } from "#lib/filters.ts";
 import { refocus, returnFocus } from "#lib/focus.ts";
 import { duration, finishTransitions, messageMotion } from "#lib/motion.ts";
 import { Order, orderNews } from "#lib/order.ts";
-import { loadWidth, PANEL_MOTION } from "#lib/panels.ts";
+import { movePanel } from "#lib/panel-motion.ts";
+import { loadWidth, PANEL_MOTION, PANELS } from "#lib/panels.ts";
 import { besideGone, shownIds, tabStopTitle, titleOf } from "#lib/selection.ts";
 import { MOD, shortcut } from "#lib/shortcuts.ts";
 import type { Sort } from "#lib/sort.ts";
@@ -88,16 +89,41 @@ const news = $derived.by(() => {
 const panelOpen = $derived(selected !== null);
 const isCovered = $derived(expanded && panelOpen);
 // The panel keeps its wide layout until it is small again, so that its content does not jump.
+const wide = $derived(expanded || wasExpanded);
+let moves: Animation[] = [];
+let movedTo = false;
 $effect(() => {
-	if (expanded) {
-		wasExpanded = true;
-		return;
-	}
-	const moves = panel?.getAnimations().map((a) => a.finished) ?? [];
-	Promise.allSettled(moves).then(() => {
-		if (!expanded) wasExpanded = false;
-	});
+	// While the panel closes, it keeps its layout.
+	if (!panel || !panelOpen || expanded === movedTo) return;
+	movedTo = expanded;
+	// A second click can come before the first movement ends.
+	if (moves.length > 0) for (const move of moves) move.reverse();
+	else moves = movePanel(panel, smallWidth(), expanded);
+	wasExpanded = true;
+	settle(panel, moves);
 });
+
+async function settle(moved: HTMLElement, current: Animation[]) {
+	await Promise.allSettled(current.map((move) => move.finished));
+	// Another click can turn the movement around.
+	if (current !== moves || moves.some((m) => m.playState === "running")) return;
+	wasExpanded = expanded;
+	await tick();
+	if (!expanded) {
+		// The width is already right on the screen.
+		finishTransitions(moved);
+		for (const part of moved.querySelectorAll("[data-new-place]"))
+			part.animate({ opacity: [0, 1] }, duration(150));
+	}
+	for (const move of moves) move.cancel();
+	moves = [];
+}
+
+// The same width as `--panel`.
+function smallWidth() {
+	const available = (panel?.offsetWidth ?? 0) - 384;
+	return Math.max(PANELS.entry.min, Math.min(panelWidth, available));
+}
 let space: HTMLElement;
 let main: HTMLElement;
 let addButton: HTMLButtonElement;
@@ -321,10 +347,16 @@ function onkeydown(e: KeyboardEvent) {
 		aria-label={selected.title}
 		class={[
 			"absolute inset-y-0 right-0 z-10 overflow-y-auto",
-			!dragging && ["transition-[width,background-color]", PANEL_MOTION],
-			expanded ? "w-full border-l border-border bg-surface shadow-2xl" : "w-(--panel) bg-app @max-[46rem]:shadow-2xl",
+			!dragging && [wide ? "transition-colors" : "transition-[width]", PANEL_MOTION],
+			wide ? "w-full border-l border-border shadow-2xl" : "w-(--panel) @max-[46rem]:shadow-2xl",
+			expanded ? "bg-surface" : "bg-app",
 		]}
 		transition:fly={{ x: "100%", opacity: 1, duration: duration(200) }}
+		onoutroend={() => {
+			moves = [];
+			movedTo = false;
+			wasExpanded = false;
+		}}
 	>
 		{#key selected.id}
 			<EntryPanel
@@ -334,7 +366,7 @@ function onkeydown(e: KeyboardEvent) {
 				template={backlog.template}
 				site={backlog.site}
 				bind:expanded
-				wide={expanded || wasExpanded}
+				{wide}
 				onSave={(id, change) => store.save([id], change)}
 				onOpen={(id) => {
 					selectedId = id;
@@ -348,7 +380,7 @@ function onkeydown(e: KeyboardEvent) {
 			/>
 		{/key}
 	</aside>
-	{#if !expanded}
+	{#if !wide}
 		<ResizeHandle
 			panel="entry"
 			label="Width of the entry panel"

@@ -263,13 +263,13 @@ function onkeydown(e: KeyboardEvent) {
 
 <div
 	bind:this={root}
-	class="flex min-h-full flex-col overflow-x-clip px-6 py-4 font-serif"
+	class="flex min-h-full flex-col px-6 py-4 font-serif"
 	oninput={(e) => {
 		if (e.target instanceof HTMLInputElement) edited.add(e.target);
 	}}
 >
 	<!-- The buttons keep their place when the panel expands. -->
-	<div class="mb-4 -mr-2 flex justify-end gap-1">
+	<div data-part="buttons" class="mb-4 -mr-2 flex justify-end gap-1">
 		<button
 			type="button"
 			class="btn btn-ghost w-8 px-0"
@@ -296,6 +296,7 @@ function onkeydown(e: KeyboardEvent) {
 
 	<!-- Without a review, it is only as wide as its columns, so that they are in the center and the title ends with them. -->
 	<div
+		data-part="content"
 		class={[
 			"flex flex-1 flex-col gap-4",
 			wide && ["mx-auto w-full", showsReview ? "max-w-2xl @3xl:max-w-5xl" : "max-w-76 @3xl:max-w-164"],
@@ -488,7 +489,7 @@ function onkeydown(e: KeyboardEvent) {
 					</div>
 				{/if}
 			</div>
-			<div class={["max-w-76", wide && !showsReview && "@3xl:col-start-2 @3xl:w-76"]}>
+			<div data-new-place={showsReview ? undefined : ""} class={["max-w-76", wide && !showsReview && "@3xl:col-start-2"]}>
 				<!-- What does not help at this moment of the entry waits here. -->
 				{#if isEnded(entry.status)}
 					<FoldSection label="Recommendation, order, score, and dates" storageKey="endedFields" alwaysOpen={wide && !showsReview}>
@@ -514,12 +515,12 @@ function onkeydown(e: KeyboardEvent) {
 				{/if}
 			</div>
 			{#if showsReview}
-				<!-- It has almost its last width while the panel moves, so that the text does not wrap again. The rest is for a scrollbar. -->
 				<div
+					data-new-place
 					class={[
 						"flex flex-col *:flex-1",
 						wide &&
-							"flex-1 @3xl:col-start-2 @3xl:row-span-3 @3xl:row-start-1 @3xl:min-w-[calc(min(100cqw,67rem)-26.25rem)]",
+							"flex-1 @3xl:col-start-2 @3xl:row-span-3 @3xl:row-start-1",
 					]}
 				>
 					<ReviewEditor

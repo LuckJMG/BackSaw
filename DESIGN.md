@@ -134,7 +134,7 @@ The symbol of a delete button uses `danger`. The solid `danger` button appears o
 
 An animation shows where something comes from or where it goes, so do not add one only for decoration.
 
-- Content stays solid and moves without jumps. Do not fade it over other content, and do not crush text. Only the backdrop of a dialog, the text of a column that folds, and the text of the sidebar can fade.
+- Content stays solid and moves without jumps. Do not fade it over other content, and do not crush text. Only the backdrop of a dialog, the text of a column that folds, the text of the sidebar, and a part of the entry that comes back in a new place when the panel collapses can fade.
 - A dialog closes with the reverse of its opening. Its border keeps the edge clear while the backdrop fades, and its content stays the same until it is closed.
 - The user selects the speed in Settings, from slow to normal, fast, and off. If the system asks for less motion, the default is off.
 - In CSS, use the default transition time or multiply by `--motion`. In a Svelte transition, use `duration()` from `src/lib/motion.ts`.
@@ -164,7 +164,7 @@ The user can drag the inner edge of the sidebar and of the entry panel to change
 
 The sidebar lists the backlogs. Its toggle is 24 px above them, because it controls the sidebar and is not part of the list.
 
-When it closes, the sidebar becomes a narrow strip with the toggle, the symbol of each backlog, and Settings. Everything keeps its place, and a click on a symbol opens its backlog. The names and "New backlog" fade out before the edge gets to them, and come back when there is space, so that the edge does not cut the text. The sidebar and the entry panel move with the same time and the same curve. The user selects that symbol from a fixed set, which leaves out the symbols of the statuses. Without one, the symbol is the first letter of the name.
+When it closes, the sidebar becomes a narrow strip with the toggle, the symbol of each backlog, and Settings. Everything keeps its place, and a click on a symbol opens its backlog. The names and "New backlog" fade out before the edge gets to them, and come back when there is space, so that the edge does not cut the text. The sidebar moves with the same time and the same curve as an entry panel that opens or closes. The user selects that symbol from a fixed set, which leaves out the symbols of the statuses. Without one, the symbol is the first letter of the name.
 
 To change the order of the backlogs, the user drags them or presses Alt with an arrow key.
 
@@ -226,7 +226,7 @@ A selected entry opens in a panel at the right of the list, for a look and for q
 - The buttons of the panel stay in the same place when it expands or collapses. The delete button is at the bottom of the panel, away from the fields and from the buttons that only change the view, because it acts on the whole entry. If the entry is longer than the panel, it is at its end.
 - The fields and their buttons are 304 px wide at most, which is the space of the first width. Only the title and the review use more, because the other values are short.
 - The expanded entry has two columns if the main area has 768 px or more. The fields keep their 304 px at the left, and the review takes the rest, up to 672 px and down to the bottom of the panel, so that both are in sight. The title and the rating go above both columns. An entry without a review shows the fields of the section in the second column, with no button to close them. It is only as wide as its columns and goes in the center, so that the button next to the title stays near them. A narrower area keeps one column.
-- When the panel opens or closes, the list changes its width at the same pace, and the columns that do not fit fold at the same time. When the panel expands, it slides over the list with a border and a shadow, so that its edge is clear. The title and the fields go with its left edge, and the second column comes in from the right. When it collapses, the same happens in reverse, and the layout of the small panel comes back at the end.
+- When the panel opens or closes, the list changes its width at the same pace, and the columns that do not fit fold at the same time. When the panel expands, it slides over the list with a border and a shadow, so that its edge is clear. The title and the fields go with its left edge, and the second column comes in from the right. When it collapses, the same happens in reverse, and the layout of the small panel comes back at the end. This takes 300 ms and starts slowly, because the panel crosses most of the window, and a fast start looks like a jump. Only transforms change during the movement, so that it stays smooth.
 - The list keeps 384 px next to the panel. If there is no space for both, the panel covers the end of the list and has a shadow.
 - A narrow list hides what the open entry already shows. In Up next, it hides the score. In All, it hides the score, the duration, the interest, and the dates, and in History, the status.
 

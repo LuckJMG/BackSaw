@@ -1241,6 +1241,8 @@ mod tests {
             .unwrap()
             .contains("different version"));
 
+        // Windows does not delete an open file.
+        drop(old);
         std::fs::remove_dir_all(&dir).unwrap();
         std::fs::write(&dir, "").unwrap();
         assert!(open_file(&file).err().unwrap().contains("folder"));

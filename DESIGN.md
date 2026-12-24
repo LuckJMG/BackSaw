@@ -258,6 +258,8 @@ A date and "Repeats" go side by side, in the two columns of the score and the du
 - A pending entry also has "Repeats", because the user knows the rhythm when they write the premiere. After "Start", the entry already has it.
 - The panel of an active entry says the release below the title, as in "New Sunday, every week".
 - The field of an active entry shows the next date, not the first one. To correct a pause, the user changes it once and the rhythm continues from there.
+- Without a next date, the field shows the last one that the user wrote, so that a rhythm can start from the last part. The line below the title appears only for a next release.
+- A change of "Repeats" also saves the date in sight, so that the date does not jump back to the first one.
 - There is no end date and no time. The end of the entry stops the releases, and the app sends no notification, so a time decides nothing.
 
 ### Recommended by

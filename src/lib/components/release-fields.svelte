@@ -12,13 +12,17 @@ type Props = {
 };
 
 let { label, date, repeats, onChange }: Props = $props();
+
+// The new rhythm counts from the date in sight. `repeats` goes first, because it names the message.
+const setRepeats = (repeats: EntryRepeats) =>
+	onChange({ repeats, released: date });
 </script>
 
 <!-- The place of the second field stays empty without a date, so nothing moves when it appears. -->
 <div class="col-span-full grid grid-cols-2 gap-4">
 	<DateField {label} value={date} onChange={(released) => onChange({ released })} />
 	{#if canRepeat(date)}
-		<Select label="Repeats" value={repeats} options={ENTRY_REPEATS} onChange={(repeats) => onChange({ repeats })}>
+		<Select label="Repeats" value={repeats} options={ENTRY_REPEATS} onChange={setRepeats}>
 			{#snippet render(repeats)}
 				{REPEAT_LABELS[repeats]}
 			{/snippet}

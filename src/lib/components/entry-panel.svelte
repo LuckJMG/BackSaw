@@ -491,7 +491,8 @@ function onkeydown(e: KeyboardEvent) {
 				{@render recommendation()}
 				{@render after()}
 				{#if entry.status === "active"}
-					<ReleaseFields label="Next release" date={release} repeats={entry.repeats} onChange={save} />
+					<!-- A date that passed stays, so that the user can start a rhythm from it. -->
+					<ReleaseFields label="Next release" date={release ?? entry.released} repeats={entry.repeats} onChange={save} />
 				{/if}
 				{@render addedDate()}
 				<div class="flex min-w-0 flex-col justify-end gap-2">

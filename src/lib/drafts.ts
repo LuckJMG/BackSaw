@@ -1,4 +1,5 @@
-type Kind = "entry" | "backlog";
+// A waiting draft is the new entry that the user began before "Add next".
+type Kind = "entry" | "waiting" | "backlog";
 
 // An entry draft has the id of its backlog. The draft of a new backlog has no id.
 const keyOf = (kind: Kind, backlogId: number | undefined) =>
@@ -26,5 +27,6 @@ export function saveDraft(
 // An import gives new ids to the backlogs, so nothing can reach the old drafts.
 export function clearDrafts() {
 	for (const key of Object.keys(localStorage))
-		if (/^(entry|backlog)Draft \d+$/.test(key)) localStorage.removeItem(key);
+		if (/^(entry|waiting|backlog)Draft \d+$/.test(key))
+			localStorage.removeItem(key);
 }

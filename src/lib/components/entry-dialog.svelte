@@ -88,7 +88,7 @@ let form = $state({ ...EMPTY, ...loadDraft<typeof EMPTY>("entry", backlogId) });
 // The form without changes of the user. A form that differs from it is a draft.
 let start = $state.raw({ ...EMPTY });
 // A draft that waits while the user adds the next entry of a different one.
-let waitingDraft = $state.raw<typeof EMPTY | null>(null);
+let waitingDraft = $state.raw(loadDraft<typeof EMPTY>("waiting", backlogId));
 const ORDER_KEY = "orderFields";
 let orderOpen = $state(isStoredOpen(ORDER_KEY));
 let hasOldDraft = $state(false);
@@ -103,7 +103,7 @@ const isDraft = () => JSON.stringify(form) !== JSON.stringify(start);
 
 function reset() {
 	start = { ...EMPTY, status };
-	form = waitingDraft ?? { ...start };
+	form = waitingDraft ? { ...EMPTY, ...waitingDraft } : { ...start };
 	hasOldDraft = waitingDraft !== null;
 	waitingDraft = null;
 	orderOpen = form.after !== null || isStoredOpen(ORDER_KEY);
@@ -117,7 +117,8 @@ function startNext(entry: DbEntry) {
 			hasOldDraft = true;
 			return;
 		}
-		waitingDraft = $state.snapshot(form);
+		// The first draft wins, because a next entry is quick to begin again.
+		waitingDraft ??= $state.snapshot(form);
 	}
 	const title = nextTitle(entry.title);
 	form = { ...EMPTY, title, score, duration, interest, after: entry.id };
@@ -127,7 +128,8 @@ function startNext(entry: DbEntry) {
 }
 
 // Each change saves the draft, because the window can close at any moment.
-$effect(() => saveDraft("entry", backlogId, isDraft() ? form : waitingDraft));
+$effect(() => saveDraft("entry", backlogId, isDraft() ? form : null));
+$effect(() => saveDraft("waiting", backlogId, waitingDraft));
 
 $effect(() => {
 	if (!open) return;

@@ -519,6 +519,7 @@ function onkeydown(e: KeyboardEvent) {
 	onDeleted={() => {
 		store.discard();
 		saveDraft("entry", backlogId, null);
+		saveDraft("waiting", backlogId, null);
 		saveDraft("backlog", backlogId, null);
 		onDeleted();
 	}}

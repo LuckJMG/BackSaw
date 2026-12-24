@@ -65,3 +65,8 @@ test("an undo keeps the review that the user wrote after the change", () => {
 		entry({ score: 1, review: "new" }),
 	]);
 });
+
+test("a new rhythm gives its name to the change of its date", () => {
+	const change = { released: "2026-04-01", repeats: "week" } as const;
+	expect(applyChange([entry()], [1], change, NOW).field).toBe("repeats");
+});

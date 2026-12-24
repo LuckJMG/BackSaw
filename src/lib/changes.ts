@@ -28,6 +28,10 @@ export function afterStatus(
 	};
 }
 
+// A change of several fields has the name of one of these: a new or a canceled run changes the
+// runs, and a new rhythm also changes the date that it counts from.
+const NAMING_FIELDS = ["earlier", "repeats"] as const;
+
 // The entries that a change reaches, as they were and as they are after it.
 export function applyChange(
 	entries: DbEntry[],
@@ -35,11 +39,9 @@ export function applyChange(
 	change: Partial<EntryInput>,
 	now: string,
 ): Change & { next: DbEntry[] } {
-	// A new or a canceled run changes several fields, and the user sees them as one.
 	const field =
-		"earlier" in change
-			? "earlier"
-			: (Object.keys(change)[0] as keyof EntryInput);
+		NAMING_FIELDS.find((name) => name in change) ??
+		(Object.keys(change)[0] as keyof EntryInput);
 	const wanted = new Set(ids);
 	const previous = entries.filter(
 		(e) => wanted.has(e.id) && e[field] !== change[field],

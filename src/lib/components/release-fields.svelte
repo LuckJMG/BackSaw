@@ -13,7 +13,7 @@ type Props = {
 
 let { label, date, repeats, onChange }: Props = $props();
 
-// The new rhythm counts from the date in sight. `repeats` goes first, because it names the message.
+// The new rhythm counts from the date in sight.
 const setRepeats = (repeats: EntryRepeats) =>
 	onChange({ repeats, released: date });
 </script>

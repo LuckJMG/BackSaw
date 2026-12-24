@@ -129,7 +129,7 @@ function setStatus(id: number, status: EntryStatus) {
 			<!-- It covers the end of the title, so that no space stays empty without the pointer. -->
 			<div
 				data-actions
-				class="absolute inset-y-0 right-full mr-3 flex items-center bg-inherit pl-2 *:pointer-events-auto opacity-0 group-hover:opacity-100 has-focus-visible:opacity-100 has-aria-expanded:opacity-100"
+				class="absolute inset-y-0 right-full mr-3 flex items-center bg-inherit pl-2 *:pointer-events-auto opacity-0 group-hover:opacity-100 group-has-[[data-entry]:focus-visible]:opacity-100 has-focus-visible:opacity-100 has-aria-expanded:opacity-100"
 			>
 				{#if entry.status === "pending"}
 					<button

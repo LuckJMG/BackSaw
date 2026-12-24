@@ -349,7 +349,7 @@ A set of options goes in one line. If it has an order, it goes from low to high,
 A shortcut is only for an action that the user does often. The tooltip of a button shows its keys, and the key `?` or a button in Settings opens the full list. That list groups the shortcuts by the place where they work, and draws each key with a border, the background `app`, and corners of 4 px.
 
 - A key without Ctrl does nothing to an entry while the user writes in a field. A single letter is never a shortcut, because it is easy to press by mistake.
-- A list is one stop for Tab. The up and down arrow keys, Home, and End move between its rows, and the left and right arrow keys move between the buttons of a row.
+- A list is one stop for Tab. The up and down arrow keys, Home, and End move between its rows, and the left and right arrow keys move between the buttons of a row. The row with the focus shows its buttons, like the one under the pointer.
 - With an open entry, the up and down arrow keys open the entry before or after it, also when the panel covers the list. In a field, they keep their normal use.
 - The keys 1 to 7 rate the open entry and 0 removes the rating, but only if the entry shows its rating.
 - Delete always asks first. If entries are selected in All, it deletes them and not the open one.

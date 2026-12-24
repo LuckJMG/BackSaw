@@ -383,7 +383,7 @@ function setFilters(next: Filters) {
 						tabindex={-1}
 						class={[
 							chosen.length === 0 &&
-								"opacity-0 group-hover:opacity-100 has-focus-visible:opacity-100",
+								"opacity-0 group-hover:opacity-100 group-has-[[data-entry]:focus-visible]:opacity-100 has-focus-visible:opacity-100",
 						]}
 					/>
 				</td>

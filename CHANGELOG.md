@@ -2,6 +2,12 @@
 
 This file lists the changes of each version of BackSaw that matter to the people who use it. The versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Fixed
+
+- A click on an icon selects it again in the dialog of a backlog.
+
 ## 1.1.0 - 2026-12-24
 
 ### Added

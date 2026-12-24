@@ -89,11 +89,13 @@ function place(node: HTMLElement) {
 >
 	{@render trigger()}
 	{#if open}
+		<!-- A press on something without focus, such as a label, must not send the focus to the dialog around this. -->
 		<div
 			{@attach place}
 			data-popover
+			tabindex="-1"
 			class={[
-				"fixed top-0 left-0 z-20 animate-pop-in rounded-md border border-border bg-surface font-normal shadow-lg",
+				"fixed top-0 left-0 z-20 animate-pop-in rounded-md border border-border bg-surface font-normal shadow-lg outline-none",
 				className,
 			]}
 		>

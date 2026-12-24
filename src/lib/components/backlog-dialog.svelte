@@ -237,8 +237,11 @@ async function submit() {
 					onclick={(e) => {
 						// The arrow keys also send a click, without a pointer, and they must not close it.
 						if (e.detail === 0) return;
-						iconsOpen = false;
-						iconButton.focus();
+						// The label selects its option after this event, and only while the option is in the page.
+						setTimeout(() => {
+							iconsOpen = false;
+							iconButton.focus();
+						});
 					}}
 				>
 					<OptionGroup label="Icon" labelHidden layout="grid" bind:value={form.icon} options={ICON_OPTIONS}>

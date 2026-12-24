@@ -158,18 +158,18 @@ async function replaceAll(
 			<span class="capitalize">{option}</span>
 		{/snippet}
 	</OptionGroup>
+	<button
+		type="button"
+		class="btn btn-outline"
+		title="Keyboard shortcuts (?)"
+		onclick={() => {
+			shortcutsNext = true;
+			open = false;
+		}}
+	>
+		Keyboard shortcuts
+	</button>
 	<div class="grid grid-cols-2 gap-2">
-		<button
-			type="button"
-			class="btn btn-outline col-span-full"
-			title="Keyboard shortcuts (?)"
-			onclick={() => {
-				shortcutsNext = true;
-				open = false;
-			}}
-		>
-			Keyboard shortcuts
-		</button>
 		<button type="button" class="btn btn-outline" disabled={busy} onclick={pickImportFile}>
 			<DownloadIcon />
 			Import
@@ -187,7 +187,7 @@ async function replaceAll(
 		{#if canUndo}
 			<button
 				type="button"
-				class="btn btn-outline col-span-full"
+				class="btn btn-ghost col-span-full"
 				disabled={busy}
 				onclick={() => (undoConfirmOpen = true)}
 			>

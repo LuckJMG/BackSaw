@@ -90,6 +90,8 @@ const isOrderOpen = () => localStorage.getItem("orderFields") === "open";
 let orderOpen = $state(isOrderOpen());
 let hasOldDraft = $state(false);
 let bulk = $state(false);
+// The title of the last entry, while the dialog stays open and covers the message of the view.
+let lastAdded = $state<string | null>(null);
 let error = $state<string | null>(null);
 let submitting = $state(false);
 let titleInput: HTMLInputElement;
@@ -127,6 +129,7 @@ $effect(() => saveDraft(backlogId, isDraft() ? form : waitingDraft));
 $effect(() => {
 	if (!open) return;
 	error = null;
+	lastAdded = null;
 	untrack(() => {
 		if (before) startNext(before);
 		else if (isDraft()) hasOldDraft = true;
@@ -160,6 +163,7 @@ async function submit() {
 		});
 		onAdded(entry);
 		if (bulk) {
+			lastAdded = entry.title;
 			// The entries of a series go one after the other.
 			form.title = form.after === null ? "" : nextTitle(entry.title);
 			if (form.after !== null) form.after = entry.id;
@@ -294,6 +298,10 @@ async function submit() {
 		{#if error}
 			<p role="alert" class="text-danger">{error}</p>
 		{/if}
+		<!-- It is always there, because a screen reader reads only a change inside it. -->
+		<p role="status" class={lastAdded !== null ? "text-muted wrap-anywhere" : "sr-only"}>
+			{lastAdded !== null ? `Added "${lastAdded}"` : ""}
+		</p>
 		<div class="flex items-center justify-between gap-2">
 			<label class="flex items-center gap-2">
 				<Checkbox bind:checked={bulk} />

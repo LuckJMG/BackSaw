@@ -195,6 +195,7 @@
 - Decision (user, 2026-12-24): the release date is no longer its own field. It appears next to "I have it" when the user clears it, and goes away with the check. Reason: it was very specific, and both fields answer if the user can start the entry now.
 - Consequence: an entry that the user has cannot keep its release date. An import turns the entries with an old future date into entries that the user does not have, and removes the other dates.
 - Decision (user, 2026-12-24): no migrations until version 1 is final. The schema changes directly.
+- Decision (user, 2026-12-24): the export file also stays at version 1 until version 1 of the app is out. An import no longer changes the entries with an old future date.
 - Later decision (user, 2026-12-24): the date goes below the checkbox and the check does not remove it. See "Releases that repeat".
 
 ## Releases that repeat

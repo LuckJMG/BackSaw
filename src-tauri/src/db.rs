@@ -53,7 +53,7 @@ impl BacklogInput {
 
 // The version of the export file. An export from before version 1 of BackSaw has none, which is 0.
 // Increase it when an older app would lose or misread something in the file.
-const FILE_VERSION: u32 = 2;
+const FILE_VERSION: u32 = 1;
 
 // Apart from the envelope, because the rest of a newer file can have a different shape.
 #[derive(Deserialize)]
@@ -629,15 +629,6 @@ fn import(conn: &mut Connection, json: &str) -> Result<Vec<Backlog>, String> {
             }
         }
         inserted.push(backlog);
-    }
-    // In an export from before version 2, a release date alone made an entry wait.
-    if version < 2 {
-        tx.execute(
-            "UPDATE entries SET missing = 1
-                WHERE status = 'pending' AND released > date('now', 'localtime')",
-            [],
-        )
-        .map_err(sql_err)?;
     }
     // Only now, because an import that fails must not touch the copy of the last one.
     if let Some(copy) = import_copy(&tx) {
@@ -1273,33 +1264,6 @@ mod tests {
     }
 
     #[test]
-    fn a_future_release_of_an_old_export_still_waits() {
-        let missing = |version: u32| {
-            let entry = |status: &str, released: &str| {
-                format!(
-                    r#"{{"title":"T","status":"{status}","interest":"low","released":"{released}"}}"#
-                )
-            };
-            let entries = [
-                entry("pending", "2999-03"),
-                entry("pending", "2017"),
-                entry("active", "2999"),
-            ];
-            let json = format!(
-                r#"{{"version":{version},"backlogs":[{{"name":"A","entries":[{}]}}]}}"#,
-                entries.join(",")
-            );
-            let mut c = conn();
-            let id = import(&mut c, &json).unwrap()[0].id;
-            let listed = list(&c, id).unwrap();
-            listed.iter().map(|e| e.input.missing).collect::<Vec<_>>()
-        };
-        assert_eq!(missing(1), [true, false, false]);
-        // Now the user can have an entry and keep its date.
-        assert_eq!(missing(2), [false, false, false]);
-    }
-
-    #[test]
     fn the_user_can_undo_an_import() {
         let dir = std::env::temp_dir().join(format!("backsaw-undo-test-{}", std::process::id()));
         let mut c = open_file(&dir.join("backsaw.db")).unwrap();
@@ -1318,7 +1282,7 @@ mod tests {
 
     #[test]
     fn a_newer_file_says_to_update() {
-        let e = import(&mut conn(), r#"{"version":3,"lists":[]}"#).err();
+        let e = import(&mut conn(), r#"{"version":2,"lists":[]}"#).err();
         assert!(e.unwrap().contains("update the app"));
     }
 

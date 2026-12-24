@@ -223,7 +223,7 @@ While entries are selected, a bar takes the place of the search and stays at the
 
 A selected entry opens in a panel at the right of the list, for a look and for quick edits. The list stays visible and keeps the entry selected, and a second click on the entry closes the panel. For deep edits, such as the review, the user can expand the panel to the full main area.
 
-- The buttons of the panel stay in the same place when it expands or collapses. The delete button is at the end of the entry, away from the buttons that only change the view.
+- The buttons of the panel stay in the same place when it expands or collapses. The delete button is at the end of the entry, away from the buttons that only change the view. A line across the full width separates it from the fields and the review, because it acts on the whole entry.
 - The fields and their buttons are 304 px wide at most, which is the space of the first width. Only the title and the review use more, because the other values are short.
 - The expanded entry has two columns if the main area has 768 px or more. The fields keep their 304 px at the left, and the review takes the rest, up to 672 px, so that both are in sight. The title and the rating go above both columns. An entry without a review shows the fields of the section in the second column, with no button to close them. It is only as wide as its columns and goes in the center, so that the button next to the title stays near them. A narrower area keeps one column.
 - When the panel opens or closes, the list changes its width at the same pace, and the columns that do not fit fold at the same time. When the panel expands, it slides over the list with a border and a shadow, so that its edge is clear.

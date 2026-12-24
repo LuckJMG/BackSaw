@@ -15,6 +15,8 @@ type Props = {
 	// Without the review, so the row has the height of the other lists.
 	compact?: boolean;
 	selected: boolean;
+	// The last row of a group has no line below it.
+	last: boolean;
 	// Tab reaches only one row of a list.
 	isTabStop: boolean;
 	onSelect: (id: number) => void;
@@ -29,6 +31,7 @@ let {
 	waitingCount = 0,
 	compact = false,
 	selected,
+	last,
 	isTabStop,
 	onSelect,
 	lead,
@@ -48,6 +51,8 @@ const extract = $derived(review && firstSentence(review));
 		"relative flex items-center gap-3 px-2",
 		// An ended entry can have a review, and all rows of a list have the same height.
 		hasReview ? "h-13" : "h-10",
+		// The line is part of the height.
+		!last && "border-b",
 		selected ? "bg-selected" : "bg-surface hover:bg-hover",
 	]}
 >

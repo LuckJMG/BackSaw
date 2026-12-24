@@ -51,14 +51,15 @@ function open({ key, entry }: HistoryRow) {
 					<h2 class="text-text">{year.year ?? "No date"}</h2>
 					<span class="font-normal">{yearSummary(year)}</span>
 				</div>
-				<ul class="-mx-2 divide-y divide-line">
-					{#each year.rows as row (row.key)}
+				<ul class="-mx-2">
+					{#each year.rows as row, i (row.key)}
 						{const { entry, key, runCount } = $derived(row)}
 						<li onfocusin={() => (lastKey = key)}>
 							<EntryRow
 								{entry}
 								{runCount}
 								selected={key === openKey}
+								last={i === year.rows.length - 1}
 								isTabStop={key === stopKey}
 								onSelect={() => open(row)}
 							>

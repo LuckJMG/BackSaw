@@ -162,11 +162,12 @@ $effect(() => () => cancelAnimationFrame(scrolling));
 	}}
 />
 
-{#snippet row(entry: DbEntry, position: number | null)}
+{#snippet row(entry: DbEntry, position: number | null, last: boolean)}
 	<EntryRow
 		{entry}
 		compact
 		selected={entry.id === selectedId}
+		{last}
 		isTabStop={entry.id === stopId}
 		onSelect={(id) => {
 			if (!wasDragged) onSelect(id);
@@ -246,7 +247,6 @@ $effect(() => () => cancelAnimationFrame(scrolling));
 				class={"entry" in item
 					? [
 							"group",
-							!item.last && "border-b border-line",
 							item.key === movedId && "relative z-10",
 							isDragging && item.key === movedId && "shadow-md",
 						]
@@ -261,7 +261,7 @@ $effect(() => () => cancelAnimationFrame(scrolling));
 				}}
 			>
 				{#if "entry" in item}
-					{@render row(item.entry, item.position)}
+					{@render row(item.entry, item.position, item.last)}
 				{:else if item.key === "more"}
 					<button type="button" class="btn btn-ghost mt-1 ml-4" aria-expanded={showsAll} onclick={() => (showsAll = !showsAll)}>
 						{showsAll ? "Show fewer" : `Show ${unplaced.length - UNPLACED_SHOWN} more`}

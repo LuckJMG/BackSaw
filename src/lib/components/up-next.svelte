@@ -115,9 +115,9 @@ function setStatus(id: number, status: EntryStatus) {
 	<span class="fold w-12 shrink-0 text-right text-muted tabular-nums @xl:unfold @xl:px-0"><span>{text}</span></span>
 {/snippet}
 
-{#snippet row(entry: DbEntry, position: number | null)}
+{#snippet row(entry: DbEntry, position: number | null, last: boolean)}
 	{const release = $derived(nextRelease(entry, now.day))}
-	<EntryRow {entry} waitingCount={order.countWaiting(entry.id)} selected={entry.id === selectedId} isTabStop={entry.id === stopId} {onSelect}>
+	<EntryRow {entry} waitingCount={order.countWaiting(entry.id)} selected={entry.id === selectedId} {last} isTabStop={entry.id === stopId} {onSelect}>
 		{#snippet lead()}
 			<!-- Every row has the width of the widest position, and at least of the symbol. -->
 			<span
@@ -197,7 +197,7 @@ function setStatus(id: number, status: EntryStatus) {
 				animate:flip={{ duration: duration(200) }}
 				class={"title" in item
 					? "px-2 pt-6 pb-1 first:pt-0"
-					: ["group", !item.last && "border-b border-line", item.key === movedId && "relative z-10"]}
+					: ["group", item.key === movedId && "relative z-10"]}
 			>
 				{#if "title" in item}
 					<div class="flex gap-3 text-xs font-medium text-muted">
@@ -212,7 +212,7 @@ function setStatus(id: number, status: EntryStatus) {
 						{/if}
 					</div>
 				{:else}
-					{@render row(item.entry, item.position)}
+					{@render row(item.entry, item.position, item.last)}
 				{/if}
 			</li>
 		{/each}

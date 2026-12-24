@@ -1,7 +1,7 @@
 # Project Map
 
 ## Purpose
-Desktop app to track a media backlog. It ranks pending entries by a priority score that maximizes value per unit of time. Idea source: https://www.youtube.com/watch?v=nkgAlnDIPMU (games only). The user wants it generic for any media.
+Desktop app to track a media backlog. It ranks pending entries by a priority score that maximizes value per unit of time. Idea source: https://www.youtube.com/watch?v=yCWmnEHR1CI (games only). The user wants it generic for any media.
 
 ## Requirements
 Stated by the user on 2026-12-18. None of these settle technical choices.

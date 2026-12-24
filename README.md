@@ -55,7 +55,7 @@ This is why a great game of 4 hours goes before a great game of 100, which can w
 
 ## Where the idea comes from
 
-BackSaw started from [A Misguided Guide To Finishing Your Gaming Backlog](https://www.youtube.com/watch?v=nkgAlnDIPMU), a video by [Daryl Talks Games](https://www.youtube.com/@DarylTalksGames). The video is about games, and BackSaw takes the idea to any kind of backlog.
+BackSaw started from [Por qué NUNCA TERMINAS tus JUEGOS](https://www.youtube.com/watch?v=yCWmnEHR1CI), a video in Spanish by [Betto](https://www.youtube.com/@SrtoBetto). The video is about games, and BackSaw takes the idea to any kind of backlog.
 
 ## Install
 

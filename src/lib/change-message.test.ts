@@ -21,3 +21,10 @@ test("a group says how many entries changed, but the ranking is one", () => {
 	expect(message("missing")).toBe('"I have it" saved for 2 entries');
 	expect(message("rank")).toBe("Ranking saved");
 });
+
+test("a change of one entry does not count it", () => {
+	const previous = [entry()];
+	expect(changeMessage({ previous, field: "score" }, previous)).toBe(
+		"Score saved",
+	);
+});

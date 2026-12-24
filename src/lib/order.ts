@@ -47,20 +47,41 @@ export class Order {
 	}
 }
 
-// What a new status of `before` did to the entries after it, for the message of the change.
-export function orderNews(entries: DbEntry[], before: DbEntry): string | null {
-	const now = entries.find((e) => e.id === before.id);
-	if (!now || isDone(before)) return null;
-	const next = new Order(entries)
-		.nextOf(now.id)
-		.filter((e) => e.status === "pending");
-	if (next.length === 0) return null;
-	const [who, is, stays] =
-		next.length === 1
-			? [`"${next[0].title}"`, "is", "stays"]
-			: [`${next.length} entries`, "are", "stay"];
-	if (isDone(now)) return `${who} ${is} now in Up next.`;
-	return now.status === "dropped" ? `${who} ${stays} out of Up next.` : null;
+// What a change did to the entries after the changed ones, for its message. `previous` has
+// the changed entries as they were.
+export function orderNews(
+	entries: DbEntry[],
+	previous: DbEntry[],
+): string | null {
+	const old = new Map(previous.map((e) => [e.id, e]));
+	const before = new Order(entries.map((e) => old.get(e.id) ?? e));
+	const now = new Order(entries);
+	const cameIn: DbEntry[] = [];
+	const wentOut: DbEntry[] = [];
+	const stayOut: DbEntry[] = [];
+	for (const e of entries) {
+		const was = old.get(e.id) ?? e;
+		// The user moved this one, so it is no news.
+		if (e.status !== "pending" || was.status !== "pending") continue;
+		const blocker = now.waitsFor(e);
+		const waited = before.waitsFor(was);
+		if (waited && !blocker) cameIn.push(e);
+		else if (!waited && blocker) wentOut.push(e);
+		else if (blocker?.status === "dropped" && waited?.status !== "dropped")
+			stayOut.push(e);
+	}
+	const say = (list: DbEntry[], one: string, many: string) => {
+		if (list.length === 0) return [];
+		return list.length === 1
+			? [`"${list[0].title}" ${one} Up next.`]
+			: [`${list.length} entries ${many} Up next.`];
+	};
+	const news = [
+		...say(cameIn, "is now in", "are now in"),
+		...say(wentOut, "is now out of", "are now out of"),
+		...say(stayOut, "stays out of", "stay out of"),
+	];
+	return news.join(" ") || null;
 }
 
 // The entry after a deleted one follows the one before it, as in `remove_entries` of `db.rs`.

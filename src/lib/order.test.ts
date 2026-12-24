@@ -48,14 +48,49 @@ test("an entry cannot go after itself or after one that follows it", () => {
 	expect(ids(3)).toEqual([1, 2]);
 });
 
-test("says what a new status did to the next entry", () => {
-	const news = (status: DbEntry["status"], before = show()[0]) =>
-		orderNews(show({ status }), before);
+test("says what a change did to the next entry", () => {
+	const news = (status: DbEntry["status"], before = show()) =>
+		orderNews(show({ status }), [before[0]]);
 	expect(news("finished")).toBe('"T2" is now in Up next.');
 	expect(news("dropped")).toBe('"T2" stays out of Up next.');
 	expect(news("active")).toBeNull();
-	expect(news("completed", show({ status: "finished" })[0])).toBeNull();
-	expect(orderNews(show(), show({}, {}, { status: "active" })[2])).toBeNull();
+	expect(news("completed", show({ status: "finished" }))).toBeNull();
+	expect(news("pending", show({ status: "finished" }))).toBe(
+		'"T2" is now out of Up next.',
+	);
+	expect(orderNews(show(), [show({}, {}, { status: "active" })[2]])).toBeNull();
+});
+
+test("a removed run can bring the next entry out of Up next", () => {
+	const run = { started: null, ended: null, rating: null };
+	const replay = show({ earlier: [{ ...run, status: "finished" }] });
+	expect(orderNews(show(), [replay[0]])).toBe('"T2" is now out of Up next.');
+	expect(orderNews(replay, [show()[0]])).toBe('"T2" is now in Up next.');
+});
+
+test("one message has the news of all the changed entries", () => {
+	const two = (one: DbEntry["status"], other: DbEntry["status"]) => [
+		...show({ status: one }),
+		entry({ id: 4, title: "A1", status: other }),
+		entry({ id: 5, title: "A2", after: 4 }),
+	];
+	const news = (now: DbEntry[], before: DbEntry[]) =>
+		orderNews(now, [before[0], before[3]]);
+	const pending = two("pending", "pending");
+	expect(news(two("finished", "finished"), pending)).toBe(
+		"2 entries are now in Up next.",
+	);
+	expect(news(two("dropped", "dropped"), pending)).toBe(
+		"2 entries stay out of Up next.",
+	);
+	expect(news(two("dropped", "dropped"), two("finished", "active"))).toBe(
+		'"T2" is now out of Up next. "A2" stays out of Up next.',
+	);
+	// The change itself ended T2, so only T3 is news.
+	const done = { status: "finished" } as const;
+	expect(orderNews(show(done, done), show().slice(0, 2))).toBe(
+		'"T3" is now in Up next.',
+	);
 });
 
 test("a deleted entry leaves the others in order", () => {

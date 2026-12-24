@@ -179,7 +179,7 @@ An active entry with a next release says it before its score: "New today", "New 
 
 Each row shows the score, the duration, and the interest, because they decide the order. An entry that the user does not have yet says "Don't have it" after its title, in `muted`, because it ranks lower. The mark goes away together with the score when the list is narrow, because it would hide the title. It stays in the list, so that the user sees what is worth getting. All does not show this mark, because its order does not depend on it and its titles have little space. The titles of the columns of numbers go once, above the first group.
 
-An entry can go after a different one, such as the second season of a series. It does not appear here until that one is finished or completed, and `+2 more` after the title of the first one is the number of entries that wait behind it. A dropped entry keeps the next one out, because the user stopped there. When a new status brings an entry in or keeps it out, the message of the change says it.
+An entry can go after a different one, such as the second season of a series. It does not appear here until that one is finished or completed, and `+2 more` after the title of the first one is the number of entries that wait behind it. A dropped entry keeps the next one out, because the user stopped there. When a new status or a change of the runs brings an entry in, takes it out, or keeps it out, the message of the change says it.
 
 The order is fixed. The rows do not drag, because a drag would suggest that the user can change it. A row under the pointer shows a button before the score, which is "Start" in a pending entry and a menu of statuses in an active one. The row then moves to its new group.
 

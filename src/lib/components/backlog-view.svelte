@@ -91,11 +91,11 @@ let addedTimer: ReturnType<typeof setTimeout> | undefined;
 
 const selected = $derived(entries?.find((e) => e.id === selectedId) ?? null);
 
-// A new status can move the next entry in or out of Up next, which the user did not ask for.
+// A new status or a change of the runs can move the next entry in or out of Up next, which the user did not ask for.
 const news = $derived.by(() => {
-	if (store.undo?.field !== "status" || store.undo.previous.length > 1)
+	if (store.undo?.field !== "status" && store.undo?.field !== "earlier")
 		return null;
-	return orderNews(entries ?? [], store.undo.previous[0]);
+	return orderNews(entries ?? [], store.undo.previous);
 });
 
 // The space for the list changes at once, so that its columns fold from the start.

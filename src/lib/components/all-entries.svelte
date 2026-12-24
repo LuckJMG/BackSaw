@@ -15,7 +15,7 @@ import RunCount from "#lib/components/run-count.svelte";
 import SelectionBar from "#lib/components/selection-bar.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
 import { formatDate } from "#lib/dates.ts";
-import { type DbEntry, type EntryInput, isEnded } from "#lib/db.ts";
+import type { DbEntry, EntryInput } from "#lib/db.ts";
 import {
 	countFilters,
 	type Filters,
@@ -28,6 +28,7 @@ import { now } from "#lib/now.svelte.ts";
 import { recommenderNames } from "#lib/recommender.ts";
 import {
 	endedRuns,
+	shownInterest,
 	shownRating,
 	shownStarted,
 	shownStatus,
@@ -181,10 +182,10 @@ let lastPicked: number | null = null;
 const chosen = $derived(
 	rows.filter((entry) => picked.has(entry.id)).map((entry) => entry.id),
 );
-// The app does not show the interest of an ended entry, so it must not change either.
+// An interest that the app does not show must not change either.
 const withInterest = $derived(
 	rows
-		.filter((entry) => picked.has(entry.id) && !isEnded(entry.status))
+		.filter((entry) => picked.has(entry.id) && shownInterest(entry))
 		.map((entry) => entry.id),
 );
 const allChosen = $derived(rows.length > 0 && chosen.length === rows.length);
@@ -420,8 +421,9 @@ function setFilters(next: Filters) {
 						{:else if column.key === "duration"}
 							<span class="text-muted tabular-nums">{formatDuration(entry.duration, unit)}</span>
 						{:else if column.key === "interest"}
-							{#if entry.interest !== "neutral" && !isEnded(entry.status)}
-								<InterestLabel interest={entry.interest} />
+							{const interest = $derived(shownInterest(entry))}
+							{#if interest && interest !== "neutral"}
+								<InterestLabel {interest} />
 							{/if}
 						{:else if column.key === "rating"}
 							{const rating = $derived(shownRating(entry))}

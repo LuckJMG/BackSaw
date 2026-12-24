@@ -1,5 +1,5 @@
-import { type DbEntry, ENTRY_INTERESTS, ENTRY_STATUSES, isEnded } from "./db";
-import { shownRating, shownStarted, shownStatus } from "./runs";
+import { type DbEntry, ENTRY_INTERESTS, ENTRY_STATUSES } from "./db";
+import { shownInterest, shownRating, shownStarted, shownStatus } from "./runs";
 
 export type SortKey = Exclude<
 	keyof DbEntry,
@@ -20,10 +20,10 @@ const collator = new Intl.Collator(undefined, { numeric: true });
 
 function sortValue(entry: DbEntry, key: SortKey): string | number | undefined {
 	if (key === "status") return ENTRY_STATUSES.indexOf(shownStatus(entry));
-	if (key === "interest")
-		return isEnded(entry.status)
-			? undefined
-			: ENTRY_INTERESTS.indexOf(entry.interest);
+	if (key === "interest") {
+		const interest = shownInterest(entry);
+		return interest ? ENTRY_INTERESTS.indexOf(interest) : undefined;
+	}
 	if (key === "rating") return shownRating(entry) ?? undefined;
 	if (key === "started") return shownStarted(entry) ?? undefined;
 	return entry[key] ?? undefined;

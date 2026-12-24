@@ -1,6 +1,7 @@
 import {
 	type DbEntry,
 	ENTRY_STATUSES,
+	type EntryInterest,
 	type EntryStatus,
 	isEnded,
 	type Run,
@@ -38,6 +39,10 @@ export const shownRating = (entry: DbEntry) =>
 	hasRating(entry) ? entry.rating : null;
 export const shownStarted = (entry: DbEntry) =>
 	hasStarted(entry) ? entry.started : null;
+
+// The interest helps to decide what to start, so an ended entry shows none.
+export const shownInterest = (entry: DbEntry): EntryInterest | null =>
+	isEnded(entry.status) ? null : entry.interest;
 
 // The entry with the result of all its runs, also while the user runs it again.
 export function asEnded(entry: DbEntry): DbEntry | null {

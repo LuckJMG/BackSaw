@@ -1,13 +1,7 @@
-import {
-	type DbEntry,
-	type EntryInterest,
-	type EntryRating,
-	type EntryStatus,
-	isEnded,
-} from "./db";
+import type { DbEntry, EntryInterest, EntryRating, EntryStatus } from "./db";
 import { recommenderKey } from "./recommender";
 import { futureRelease } from "./release";
-import { shownRating, shownStarted, shownStatus } from "./runs";
+import { shownInterest, shownRating, shownStarted, shownStatus } from "./runs";
 
 export type Choice<T> = { include: T[]; exclude: T[] };
 type Range<T> = { from: T | null; to: T | null };
@@ -100,10 +94,7 @@ export function matchesFilters(
 	];
 	return (
 		isChosen(shownStatus(entry), filters.status) &&
-		// The app does not show the interest of an ended entry.
-		(isEnded(entry.status)
-			? filters.interest.include.length === 0
-			: isChosen(entry.interest, filters.interest)) &&
+		isChosen<EntryInterest | null>(shownInterest(entry), filters.interest) &&
 		// Only a pending entry can say that the user does not have it.
 		(entry.status === "pending"
 			? isChosen(possessionOf(entry, now), filters.possession)

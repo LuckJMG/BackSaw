@@ -2,7 +2,7 @@ use rusqlite::{params, Connection, ErrorCode};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fmt::Display;
-use std::io::Write;
+use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 use std::time::Duration;
@@ -701,9 +701,15 @@ fn write_export(file: &Path, json: &str) -> Result<(), String> {
 
 // It is an import too, so it keeps what it replaces, and a second one brings that back.
 fn undo_last_import(conn: &mut Connection) -> Result<Vec<Backlog>, String> {
-    let json = import_copy(conn)
-        .and_then(|copy| std::fs::read_to_string(copy).ok())
-        .ok_or("The copy from before the last import does not exist any more.")?;
+    let gone = "The copy from before the last import does not exist any more.";
+    let copy = import_copy(conn).ok_or(gone)?;
+    let json = std::fs::read_to_string(copy).map_err(|e| {
+        if e.kind() == ErrorKind::NotFound {
+            return gone;
+        }
+        eprintln!("The copy did not open: {e}");
+        "BackSaw cannot open the copy from before the last import, restart BackSaw and try again."
+    })?;
     import(conn, &json)
 }
 
@@ -1278,7 +1284,18 @@ mod tests {
     fn the_user_can_undo_an_import() {
         let dir = std::env::temp_dir().join(format!("backsaw-undo-test-{}", std::process::id()));
         let mut c = open_file(&dir.join("backsaw.db")).unwrap();
-        assert!(undo_last_import(&mut c).is_err());
+        assert!(undo_last_import(&mut c)
+            .err()
+            .unwrap()
+            .contains("does not exist"));
+        // A folder in the place of the copy exists, but it does not open.
+        let copy = import_copy(&c).unwrap();
+        std::fs::create_dir(&copy).unwrap();
+        assert!(undo_last_import(&mut c)
+            .err()
+            .unwrap()
+            .contains("cannot open"));
+        std::fs::remove_dir(&copy).unwrap();
         add_backlog_named(&c, "Games");
         let books = r#"{"version":1,"backlogs":[{"name":"Books","entries":[]}]}"#;
         let names = |backlogs: Vec<Backlog>| backlogs[0].input.name.clone();

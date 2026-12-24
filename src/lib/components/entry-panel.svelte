@@ -295,7 +295,13 @@ function onkeydown(e: KeyboardEvent) {
 		</button>
 	</div>
 
-	<div class={["flex flex-col gap-4", expanded && "mx-auto max-w-2xl @3xl:max-w-5xl"]}>
+	<!-- Without a review, it is only as wide as its columns, so that they are in the center and the title ends with them. -->
+	<div
+		class={[
+			"flex flex-col gap-4",
+			expanded && ["mx-auto", showsReview ? "max-w-2xl @3xl:max-w-5xl" : "max-w-76 @3xl:max-w-164"],
+		]}
+	>
 		<div class="-mx-2">
 			<TitleSearch {site} title={entry.title}>
 				<input

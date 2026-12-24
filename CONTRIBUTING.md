@@ -73,7 +73,7 @@ Only the owner of the repository does this.
 
 1. Write the new version in `package.json` and in `src-tauri/Cargo.toml`.
 2. Run `just check`, which also updates `src-tauri/Cargo.lock`.
-3. Add the version and its changes to `CHANGELOG.md`, and commit everything.
+3. Add the version and its changes to `CHANGELOG.md`, which are also the notes of the release, and commit everything.
 4. Create a tag with the version and push it, such as `git tag v1.0.0` and `git push origin main v1.0.0`.
 5. Wait until GitHub builds the packages and creates a draft in the releases page.
 6. Install the packages of the draft, make sure that they open, and publish the draft.

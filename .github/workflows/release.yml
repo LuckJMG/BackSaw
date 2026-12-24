@@ -53,6 +53,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           path: packages
@@ -62,9 +63,12 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           find packages -type f -exec mv -t . {} +
+          # The notes are the section of this version in the changelog.
+          awk -v title="## ${GITHUB_REF_NAME#v} " '/^## /{found = index($0, title) == 1; next} found' CHANGELOG.md > notes.md
+          grep -q . notes.md
           sha256sum *.AppImage *.deb *.rpm *.exe > SHA256SUMS
           gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
             ${{ contains(github.ref_name, '-') && '--prerelease' || '' }} \
             --title "BackSaw ${GITHUB_REF_NAME#v}" \
-            --notes "The changes are in the [changelog](https://github.com/$GH_REPO/blob/$GITHUB_REF_NAME/CHANGELOG.md)." \
+            --notes-file notes.md \
             *.AppImage *.deb *.rpm *.exe SHA256SUMS

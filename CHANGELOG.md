@@ -2,9 +2,9 @@
 
 This file lists the changes of each version of BackSaw that matter to the people who use it. The versions follow [Semantic Versioning](https://semver.org).
 
-## 1.0.0-rc.1 - 2026-12-24
+## 1.0.0 - 2026-12-24
 
-This is a test of the first version, for Linux and Windows.
+This is the first version, for Linux and Windows.
 
 ### Added
 

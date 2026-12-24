@@ -20,7 +20,7 @@ The owner made these decisions. Ask before you change one.
 
 ## State
 
-The app is close to version 1, for Linux and Windows. macOS waits until someone can test it and sign it. From the first release, users have data that every later version must open.
+Version 1.0.0 is for Linux and Windows. macOS waits until someone can test it and sign it. Users have data of version 1.0.0, and every later version must open it.
 
 Build one feature at a time, and add only the structure that the feature needs. These features are planned and do not exist in the code:
 
@@ -52,7 +52,7 @@ Build one feature at a time, and add only the structure that the feature needs. 
 - All SQL lives in `src-tauri/src/db.rs`. The frontend reaches it only through the `invoke()` wrappers in `src/lib/db.ts`. Do not use `tauri-plugin-sql`.
 - In `db.rs`, put the logic in a function over `Connection` and keep the command as a thin wrapper, so that tests can use in-memory SQLite.
 - The statuses, the interests, the rating range, and the entry fields exist in both `db.rs` and `src/lib/db.ts`. Change both together. No check compares them.
-- Until version 1 is out, change the schema in the first migration directly, and do not write a migration. After that, add a migration at the end of `MIGRATIONS` in `db.rs`. Never change one that is in a release, because users have files of that version. Before the update, the app copies the file to `backsaw-v<number>.db` in the same folder.
+- To change the schema, add a migration at the end of `MIGRATIONS` in `db.rs`. Never change one that is in a release, because users have files of that version. Before the update, the app copies the file to `backsaw-v<number>.db` in the same folder.
 - After a schema change, add examples of the new feature to `samples/backlogs.json` and run `just samples` yourself. The owner does not want to do it by hand.
 - The app runs in WebView2, WKWebView, and WebKitGTK. A feature that works only in Chromium breaks macOS and Linux. Use Baseline Widely available features until the owner chooses a target.
 - Read `DESIGN.md` before you change the UI. Do not add a color, a size, or a form that it does not define.
@@ -79,7 +79,7 @@ A debug build adds `.dev` to the identifier in `src-tauri/src/lib.rs`, so its da
 - The app locks its database until it closes. Close the app before you open the file with a different program or start a second instance.
 - The frontend can read only a file that the user picks in a dialog, because the dialog plugin adds that path to the scope of the `fs` plugin. `default.json` has no path scope on purpose.
 - A native `<select>` and `<input type="date">` do not follow `DESIGN.md` in WebKitGTK. Use `select.svelte` and `date-field.svelte`.
-- An import replaces all backlogs and their entries, and keeps them in `before-import.json` in the data folder, for "Undo" in Settings, which shows only until the app closes. If you rename a field or add a required one, old exports break unless serde has an `alias` or a `default` for it. Until version 1 of the app is out, keep `FILE_VERSION` in `db.rs` at 1. After that, increase it if an older app would lose or misread the new file.
+- An import replaces all backlogs and their entries, and keeps them in `before-import.json` in the data folder, for "Undo" in Settings, which shows only until the app closes. If you rename a field or add a required one, old exports break unless serde has an `alias` or a `default` for it. Increase `FILE_VERSION` in `db.rs` if an older app would lose or misread the new file.
 - The content security policy in `src-tauri/tauri.conf.json` applies only to a built app, not to `just dev`. If you add a new kind of resource, test it in a build. The styles are out of the changes that Tauri makes to the policy, because CodeMirror and Svelte add styles while the app runs.
 - The frontend relies on ids that SQLite never reuses (`AUTOINCREMENT`). `+page.svelte` uses the backlog id as the key that resets the view.
 - The version is in both `package.json` and `src-tauri/Cargo.toml`, and Settings and the packages use the first one. The steps of a release are in `CONTRIBUTING.md`.

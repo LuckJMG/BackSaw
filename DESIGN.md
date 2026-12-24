@@ -93,7 +93,7 @@ The app includes its own fonts, so it looks the same on every operating system. 
 | Entry title in a list, buttons, field labels, selected item | 14 px | 500 |
 | Other text | 14 px | 400 |
 | Chips, column titles, section titles | 12 px | 500 |
-| Review extract in a list | 12 px | 400 |
+| Review extract in a list, help text, version, dates of an earlier run, summary of a year | 12 px | 400 |
 
 A line of a review is 36 em wide at most.
 

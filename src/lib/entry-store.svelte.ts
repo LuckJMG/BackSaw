@@ -125,16 +125,17 @@ export class EntryStore {
 	}
 
 	// Sends every change that is not saved yet. Gives false if one of them failed.
-	async flush(): Promise<boolean> {
+	async flush(problem = "Not saved"): Promise<boolean> {
+		// The next failure is a different one, so a close must warn again.
+		this.#closeWarned = false;
 		const reason = await queue.flush();
 		if (reason === null) {
 			this.error = null;
-			this.#closeWarned = false;
 			return true;
 		}
 		// The list keeps the change, so that the user does not lose the text.
 		this.error = {
-			text: `Not saved: ${reason}`,
+			text: `${problem}: ${reason}`,
 			canRetry: true,
 		};
 		this.undo = null;
@@ -142,16 +143,17 @@ export class EntryStore {
 	}
 
 	async saveBeforeClose(e: CloseRequestedEvent) {
+		const warned = this.#closeWarned;
 		// A blur saves the field that the user edits.
 		(document.activeElement as HTMLElement | null)?.blur();
 		const saved = await Promise.race([
-			this.flush(),
+			this.flush("Not saved, close again to discard the change"),
 			new Promise<boolean>((resolve) =>
 				setTimeout(() => resolve(true), CLOSE_WAIT_MS),
 			),
 		]);
 		// The first time, the user sees the error. The second time, the window closes.
-		if (saved || this.#closeWarned) return;
+		if (saved || warned) return;
 		this.#closeWarned = true;
 		e.preventDefault();
 	}

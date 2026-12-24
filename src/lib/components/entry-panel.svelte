@@ -7,6 +7,7 @@ import RepeatIcon from "@lucide/svelte/icons/repeat";
 import Trash2Icon from "@lucide/svelte/icons/trash-2";
 import XIcon from "@lucide/svelte/icons/x";
 import { onDestroy, onMount, untrack } from "svelte";
+import { autosave } from "#lib/autosave.ts";
 import DateField from "#lib/components/date-field.svelte";
 import EarlierRuns from "#lib/components/earlier-runs.svelte";
 import EntryPicker from "#lib/components/entry-picker.svelte";
@@ -54,10 +55,6 @@ import { checkPositive } from "#lib/score.ts";
 import { isComposing, isDialogOpen, shortcut } from "#lib/shortcuts.ts";
 import { reviewToStore } from "#lib/text.ts";
 import { checkTitle } from "#lib/title.ts";
-
-const PAUSE_MS = 800;
-// The longest time that the text stays unsaved while the user types with no pause.
-const MAX_UNSAVED_MS = 5000;
 
 type Props = {
 	entry: DbEntry;
@@ -152,26 +149,10 @@ function saveField(
 const numberOf = (input: HTMLInputElement) =>
 	input.value === "" ? null : input.valueAsNumber;
 
-// A pause also saves the review, so that a closed window does not lose the text.
-let typing: ReturnType<typeof setTimeout> | undefined;
-let unsaved: string | null = null;
-let unsavedSince = 0;
-function typeReview(text: string) {
-	typed = true;
-	if (unsaved === null) unsavedSince = Date.now();
-	unsaved = text;
-	clearTimeout(typing);
-	const left = unsavedSince + MAX_UNSAVED_MS - Date.now();
-	typing = setTimeout(saveReview, Math.min(PAUSE_MS, left));
-}
-function saveReview() {
-	clearTimeout(typing);
-	if (unsaved === null) return;
-	const text = unsaved;
-	unsaved = null;
-	save({ review: reviewToStore(text, template) });
-}
-onDestroy(saveReview);
+const review = autosave((text) =>
+	save({ review: reviewToStore(text, template) }),
+);
+onDestroy(review.flush);
 
 // For a button that goes away after its own click.
 const focusAction = () =>
@@ -516,8 +497,11 @@ function onkeydown(e: KeyboardEvent) {
 			<ReviewEditor
 				class={expanded ? "min-h-96 p-4 text-base/relaxed" : "min-h-48"}
 				value={entry.review ?? template ?? ""}
-				onInput={typeReview}
-				onBlur={saveReview}
+				onInput={(text) => {
+					typed = true;
+					review.type(text);
+				}}
+				onBlur={review.flush}
 			/>
 		{/if}
 		<button

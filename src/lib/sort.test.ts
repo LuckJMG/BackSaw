@@ -9,11 +9,23 @@ const ids = (entries: DbEntry[], key: SortKey, desc: boolean) =>
 test("entries without a value go last in both directions", () => {
 	const entries = [
 		entry({ id: 1 }),
-		entry({ id: 2, rating: 1 }),
-		entry({ id: 3, rating: 7 }),
+		entry({ id: 2, status: "active", rating: 1 }),
+		entry({ id: 3, status: "active", rating: 7 }),
 	];
 	expect(ids(entries, "rating", true)).toEqual([3, 2, 1]);
 	expect(ids(entries, "rating", false)).toEqual([2, 3, 1]);
+});
+
+test("a pending entry sorts without the values that the app hides", () => {
+	const run = { status: "finished", started: null, ended: null } as const;
+	const old = { rating: 7, started: "2024" } as const;
+	const entries = [
+		entry({ id: 1, ...old }),
+		entry({ id: 2, ...old, earlier: [{ ...run, rating: 7 }] }),
+		entry({ id: 3, status: "active", rating: 1, started: "2020" }),
+	];
+	expect(ids(entries, "rating", true)).toEqual([2, 3, 1]);
+	expect(ids(entries, "started", true)).toEqual([3, 1, 2]);
 });
 
 test("a date with a month goes before its year alone, from new to old", () => {

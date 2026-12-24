@@ -25,7 +25,12 @@ import {
 import { refocus } from "#lib/focus.ts";
 import { duration } from "#lib/motion.ts";
 import { recommenderNames } from "#lib/recommender.ts";
-import { endedRuns, shownStatus } from "#lib/runs.ts";
+import {
+	endedRuns,
+	shownRating,
+	shownStarted,
+	shownStatus,
+} from "#lib/runs.ts";
 import { formatDuration, formatScore, scoreDigits } from "#lib/score.ts";
 import { searchTitles } from "#lib/search.ts";
 import {
@@ -386,10 +391,13 @@ function setFilters(next: Filters) {
 								<InterestLabel interest={entry.interest} />
 							{/if}
 						{:else if column.key !== "rating"}
-							{const date = $derived(entry[column.key])}
+							{const date = $derived(column.key === "started" ? shownStarted(entry) : entry[column.key])}
 							<span class="text-muted tabular-nums">{date ? formatDate(date) : ""}</span>
-						{:else if entry.rating}
-							<RatingChip rating={entry.rating} />
+						{:else}
+							{const rating = $derived(shownRating(entry))}
+							{#if rating}
+								<RatingChip {rating} />
+							{/if}
 						{/if}
 					</td>
 				{/each}

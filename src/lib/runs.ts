@@ -28,6 +28,17 @@ export function shownStatus(entry: DbEntry): EntryStatus {
 	return isEnded(entry.status) ? bestStatus(endedRuns(entry)) : entry.status;
 }
 
+// The user did not try a pending entry yet, unless it has an earlier run. An entry that
+// went back to pending keeps the values that these rules hide.
+export const hasRating = (entry: DbEntry) =>
+	entry.status !== "pending" || entry.earlier.length > 0;
+export const hasStarted = (entry: DbEntry) => entry.status !== "pending";
+
+export const shownRating = (entry: DbEntry) =>
+	hasRating(entry) ? entry.rating : null;
+export const shownStarted = (entry: DbEntry) =>
+	hasStarted(entry) ? entry.started : null;
+
 // The entry with the result of all its runs, also while the user runs it again.
 export function asEnded(entry: DbEntry): DbEntry | null {
 	const runs = endedRuns(entry);

@@ -50,7 +50,9 @@ test("lists match any of their values, and fields combine", () => {
 		false,
 	);
 	expect(matches({}, { rating: only(null) })).toBe(true);
-	expect(matches({ rating: 7 }, { rating: only(null, 6) })).toBe(false);
+	expect(
+		matches({ status: "active", rating: 7 }, { rating: only(null, 6) }),
+	).toBe(false);
 	expect(matches({ status: "finished" }, { interest: only("high") })).toBe(
 		false,
 	);
@@ -62,6 +64,19 @@ test("an excluded value removes only its entries", () => {
 	expect(matches({}, { rating: not(null) })).toBe(false);
 	expect(matches({ status: "finished" }, { interest: not("high") })).toBe(true);
 	expect(countFilters({ ...NO_FILTERS, rating: not(null) })).toBe(1);
+});
+
+test("a pending entry matches without the values that the app hides", () => {
+	const old: Partial<DbEntry> = { rating: 7, started: "2024" };
+	const run = { status: "finished", ended: null, rating: 7 } as const;
+	const replay = { ...old, earlier: [{ ...run, started: "2019" }] };
+	const started = (year: string) => ({ started: { from: year, to: year } });
+	expect(matches(old, { rating: only(7) })).toBe(false);
+	expect(matches(old, { rating: only(null) })).toBe(true);
+	expect(matches(old, started("2024"))).toBe(false);
+	expect(matches(replay, { rating: only(7) })).toBe(true);
+	expect(matches(replay, started("2019"))).toBe(true);
+	expect(matches(replay, started("2024"))).toBe(false);
 });
 
 test("number ranges include their ends", () => {

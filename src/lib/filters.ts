@@ -7,7 +7,7 @@ import {
 	isEnded,
 } from "./db";
 import { recommenderKey } from "./recommender";
-import { shownStatus } from "./runs";
+import { shownRating, shownStarted, shownStatus } from "./runs";
 
 export type Choice<T> = { include: T[]; exclude: T[] };
 type Range<T> = { from: T | null; to: T | null };
@@ -94,7 +94,10 @@ export function matchesFilters(
 	filters: Filters,
 	now: string,
 ): boolean {
-	const runs = [entry, ...entry.earlier];
+	const runs = [
+		{ started: shownStarted(entry), ended: entry.ended },
+		...entry.earlier,
+	];
 	return (
 		isChosen(shownStatus(entry), filters.status) &&
 		// The app does not show the interest of an ended entry.
@@ -105,7 +108,7 @@ export function matchesFilters(
 		(entry.status === "pending"
 			? isChosen(possessionOf(entry, now), filters.possession)
 			: filters.possession.include.length === 0) &&
-		isChosen(entry.rating, filters.rating) &&
+		isChosen(shownRating(entry), filters.rating) &&
 		isChosen(recommenderKey(entry.recommender ?? ""), filters.recommender) &&
 		numberInRange(entry.score, filters.score) &&
 		numberInRange(entry.duration, filters.duration) &&

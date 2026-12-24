@@ -41,7 +41,13 @@ import {
 	REPEAT_LABELS,
 	sayRelease,
 } from "#lib/release.ts";
-import { cancelRun, endedRuns, startAgain } from "#lib/runs.ts";
+import {
+	cancelRun,
+	endedRuns,
+	hasRating,
+	hasStarted,
+	startAgain,
+} from "#lib/runs.ts";
 import { checkPositive } from "#lib/score.ts";
 import { isComposing, isDialogOpen, shortcut } from "#lib/shortcuts.ts";
 import { reviewToStore } from "#lib/text.ts";
@@ -90,10 +96,7 @@ let {
 const id = untrack(() => entry.id);
 const save = (change: Partial<EntryInput>) => onSave(id, change);
 
-// The user did not try a pending entry yet, unless it has an earlier run.
-const hasRating = $derived(
-	entry.status !== "pending" || entry.earlier.length > 0,
-);
+const showsRating = $derived(hasRating(entry));
 
 // The editor must not go away while the user clears the text.
 let typed = $state(false);
@@ -176,7 +179,7 @@ function onkeydown(e: KeyboardEvent) {
 	if (isComposing(e)) return;
 	const pressed = shortcut(e);
 	const rating = RATING_VALUES.find((value) => String(value) === pressed);
-	if (hasRating && (rating || pressed === "0"))
+	if (showsRating && (rating || pressed === "0"))
 		save({ rating: rating ?? null });
 	if (e.key !== "Escape" || isDialogOpen()) return;
 	e.preventDefault();
@@ -359,7 +362,7 @@ function onkeydown(e: KeyboardEvent) {
 				{/if}
 			</div>
 		{/if}
-		{#if hasRating}
+		{#if showsRating}
 			<RatingBar value={entry.rating} onChange={(rating) => save({ rating })} />
 		{/if}
 		{#if endedRuns(entry).length > 0}
@@ -409,7 +412,7 @@ function onkeydown(e: KeyboardEvent) {
 			{#if !isEnded(entry.status)}
 				{@render scoreAndDuration()}
 			{/if}
-			{#if entry.status !== "pending"}
+			{#if hasStarted(entry)}
 				<DateField label="Started" value={entry.started} onChange={(started) => save({ started })} />
 				<!-- An active entry has no end yet, and the disabled field keeps the row complete. -->
 				<DateField

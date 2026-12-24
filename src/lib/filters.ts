@@ -1,4 +1,3 @@
-import { futureRelease } from "./dates";
 import {
 	type DbEntry,
 	type EntryInterest,
@@ -7,6 +6,7 @@ import {
 	isEnded,
 } from "./db";
 import { recommenderKey } from "./recommender";
+import { futureRelease } from "./release";
 import { shownRating, shownStarted, shownStatus } from "./runs";
 
 export type Choice<T> = { include: T[]; exclude: T[] };

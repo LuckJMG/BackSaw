@@ -7,7 +7,6 @@ import InterestLabel from "#lib/components/interest-label.svelte";
 import Menu from "#lib/components/menu.svelte";
 import StatusIcon from "#lib/components/status-icon.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
-import { futureRelease } from "#lib/dates.ts";
 import {
 	type DbEntry,
 	ENTRY_STATUSES,
@@ -19,7 +18,7 @@ import { duration } from "#lib/motion.ts";
 import { now } from "#lib/now.svelte.ts";
 import { Order } from "#lib/order.ts";
 import { byPriority, whyUnranked } from "#lib/priority.ts";
-import { nextRelease, sayRelease } from "#lib/release.ts";
+import { futureRelease, nextRelease, sayRelease } from "#lib/release.ts";
 import {
 	durationWidth,
 	formatDuration,

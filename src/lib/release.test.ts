@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { EntryRepeats } from "./db";
-import { nextRelease, sayRelease } from "./release";
+import { futureRelease, nextRelease, sayRelease } from "./release";
 
 const next = (released: string | null, repeats: EntryRepeats, now: string) =>
 	nextRelease({ status: "active", released, repeats }, now);
@@ -44,4 +44,21 @@ test("says when the release is", () => {
 	expect(say("2026-12-31")).toBe("New 31 Dec");
 	expect(say("2028-01-05")).toBe("New 5 Jan 2028");
 	expect(say("2027-03")).toBe("New in Mar 2027");
+});
+
+test("an entry is out from the first day of its release date", () => {
+	const release = (released: string | null, now: string) =>
+		futureRelease({ status: "pending", released, missing: true }, now);
+	expect(release("2027", "2026-12-31")).toBe("2027");
+	expect(release("2027", "2027-01-01")).toBeNull();
+	expect(release("2027-03", "2027-02-28")).toBe("2027-03");
+	expect(release("2027-03", "2027-03-01")).toBeNull();
+	expect(release("2027-03-05", "2027-03-05")).toBeNull();
+	expect(release(null, "2026-12-31")).toBeNull();
+	const released = "2027";
+	for (const other of [
+		{ status: "active", released, missing: true },
+		{ status: "pending", released, missing: false },
+	] as const)
+		expect(futureRelease(other, "2026-12-31")).toBeNull();
 });

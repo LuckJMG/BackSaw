@@ -1,9 +1,9 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import RunCount from "#lib/components/run-count.svelte";
-import { futureRelease } from "#lib/dates.ts";
 import { type DbEntry, isEnded } from "#lib/db.ts";
 import { now } from "#lib/now.svelte.ts";
+import { futureRelease } from "#lib/release.ts";
 import { followOpen } from "#lib/selection.ts";
 import { firstSentence } from "#lib/text.ts";
 

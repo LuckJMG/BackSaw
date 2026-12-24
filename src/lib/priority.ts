@@ -1,5 +1,6 @@
-import { formatDate, futureRelease } from "./dates";
+import { formatDate } from "./dates";
 import type { DbEntry, EntryInterest } from "./db";
+import { futureRelease } from "./release";
 
 const INTEREST_MULTIPLIER: Record<EntryInterest, number> = {
 	neutral: 1.0,

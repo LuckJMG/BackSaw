@@ -1,5 +1,5 @@
 import { formatDate } from "./dates.ts";
-import type { DbEntry, EntryRepeats } from "./db.ts";
+import type { DbEntry, EntryInput, EntryRepeats } from "./db.ts";
 
 const DAY_MS = 86_400_000;
 // A date this far away needs its year.
@@ -16,6 +16,17 @@ export const REPEAT_LABELS: Record<EntryRepeats, string> = {
 
 // Only a full date can repeat, because the others have no day to count from.
 export const canRepeat = (date: string | null) => date?.length === 10;
+
+// Null if the entry is out, or if the user already has it. A date without a day or a month is out from its first day,
+// because the user can correct an entry that shows too early, but not one that stays hidden.
+export function futureRelease(
+	entry: Pick<EntryInput, "status" | "released" | "missing">,
+	now: string,
+): string | null {
+	const { status, released, missing } = entry;
+	const waits = status === "pending" && missing;
+	return waits && released && released > now ? released : null;
+}
 
 // Days from 1970, so that a change of the clock does not matter.
 const toDays = (date: string) => Date.parse(date) / DAY_MS;

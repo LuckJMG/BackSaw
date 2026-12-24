@@ -14,7 +14,7 @@ import RatingChip from "#lib/components/rating-chip.svelte";
 import RunCount from "#lib/components/run-count.svelte";
 import SelectionBar from "#lib/components/selection-bar.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
-import { formatDate, today } from "#lib/dates.ts";
+import { formatDate } from "#lib/dates.ts";
 import { type DbEntry, type EntryInput, isEnded } from "#lib/db.ts";
 import {
 	countFilters,
@@ -24,6 +24,7 @@ import {
 } from "#lib/filters.ts";
 import { refocus } from "#lib/focus.ts";
 import { duration } from "#lib/motion.ts";
+import { now } from "#lib/now.svelte.ts";
 import { recommenderNames } from "#lib/recommender.ts";
 import {
 	endedRuns,
@@ -135,10 +136,11 @@ let searchInput = $state<HTMLInputElement>();
 let filterButton = $state<HTMLButtonElement>();
 let filtersOpen = $state(localStorage.getItem("filters") === "open");
 
-const now = today();
 const rows = $derived(
 	sortEntries(
-		searchTitles(entries, query).filter((e) => matchesFilters(e, filters, now)),
+		searchTitles(entries, query).filter((e) =>
+			matchesFilters(e, filters, now.day),
+		),
 		sort,
 	),
 );

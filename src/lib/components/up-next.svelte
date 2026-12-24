@@ -7,10 +7,11 @@ import InterestLabel from "#lib/components/interest-label.svelte";
 import Menu from "#lib/components/menu.svelte";
 import StatusIcon from "#lib/components/status-icon.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
-import { futureRelease, today } from "#lib/dates.ts";
+import { futureRelease } from "#lib/dates.ts";
 import { type DbEntry, ENTRY_STATUSES, type EntryStatus } from "#lib/db.ts";
 import { refocus } from "#lib/focus.ts";
 import { duration } from "#lib/motion.ts";
+import { now } from "#lib/now.svelte.ts";
 import { Order } from "#lib/order.ts";
 import { byPriority, whyUnranked } from "#lib/priority.ts";
 import { nextRelease, sayRelease } from "#lib/release.ts";
@@ -43,13 +44,14 @@ const pending = $derived(
 		entries.filter((e) => e.status === "pending" && !order.waitsFor(e)),
 	),
 );
-const now = today();
-const ranked = $derived(pending.filter((e) => !whyUnranked(e, now)));
+const ranked = $derived(pending.filter((e) => !whyUnranked(e, now.day)));
 // First the ones that the user can complete now, and then the releases by date.
 const unranked = $derived([
-	...pending.filter((e) => whyUnranked(e, now) && !futureRelease(e, now)),
+	...pending.filter(
+		(e) => whyUnranked(e, now.day) && !futureRelease(e, now.day),
+	),
 	...pending
-		.filter((e) => futureRelease(e, now))
+		.filter((e) => futureRelease(e, now.day))
 		.toSorted((a, b) => (a.released ?? "").localeCompare(b.released ?? "")),
 ]);
 const items = $derived([
@@ -102,7 +104,7 @@ function setStatus(id: number, status: EntryStatus) {
 {/snippet}
 
 {#snippet row(entry: DbEntry, position: number | null)}
-	{const release = $derived(nextRelease(entry, now))}
+	{const release = $derived(nextRelease(entry, now.day))}
 	<EntryRow {entry} waitingCount={order.countWaiting(entry.id)} selected={entry.id === selectedId} isTabStop={entry.id === stopId} {onSelect}>
 		{#snippet lead()}
 			<!-- Every row has the width of the widest position, and at least of the symbol. -->
@@ -152,11 +154,11 @@ function setStatus(id: number, status: EntryStatus) {
 				{/if}
 			</div>
 			{#if entry.status === "pending"}
-				<span class="whitespace-nowrap text-muted tabular-nums">{whyUnranked(entry, now)}</span>
+				<span class="whitespace-nowrap text-muted tabular-nums">{whyUnranked(entry, now.day)}</span>
 			{:else if release}
 				<!-- Only what the user can do today stands out. -->
-				<span class={["whitespace-nowrap tabular-nums", release === now ? "font-medium" : "text-muted"]}>
-					{sayRelease(release, now)}
+				<span class={["whitespace-nowrap tabular-nums", release === now.day ? "font-medium" : "text-muted"]}>
+					{sayRelease(release, now.day)}
 				</span>
 			{/if}
 			{@render scoreColumn(formatScore(entry.score, digits))}

@@ -32,6 +32,7 @@ import {
 } from "#lib/db.ts";
 import { refocus } from "#lib/focus.ts";
 import { openLink } from "#lib/links.ts";
+import { now } from "#lib/now.svelte.ts";
 import { Order } from "#lib/order.ts";
 import { splitByRank } from "#lib/ranking.ts";
 import { parseRecommender } from "#lib/recommender.ts";
@@ -107,7 +108,7 @@ const showsReview = $derived(
 
 const order = $derived(new Order(entries));
 const waitsFor = $derived(order.waitsFor(entry));
-const release = $derived(nextRelease(entry, today()));
+const release = $derived(nextRelease(entry, now.day));
 const recommender = $derived(
 	entry.recommender ? parseRecommender(entry.recommender) : null,
 );
@@ -331,7 +332,7 @@ function onkeydown(e: KeyboardEvent) {
 				{/if}
 				{#if release}
 					<p>
-						{sayRelease(release, today())}{canRepeat(release) && entry.repeats !== "never"
+						{sayRelease(release, now.day)}{canRepeat(release) && entry.repeats !== "never"
 							? `, ${REPEAT_LABELS[entry.repeats].toLowerCase()}`
 							: ""}
 					</p>

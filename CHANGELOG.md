@@ -8,6 +8,7 @@ This file lists the changes of each version of BackSaw that matter to the people
 
 - A click on an icon selects it again in the dialog of a backlog.
 - "Add several" keeps only the status after each entry, so that the next one does not get values of the last one that you do not see.
+- A list that opens above its field, such as the one of "After", stays next to it when a search makes it shorter.
 
 ## 1.1.0 - 2026-12-24
 

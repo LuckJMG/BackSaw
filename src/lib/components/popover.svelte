@@ -37,6 +37,7 @@ function place(node: HTMLElement) {
 	function update() {
 		// The start position can differ from 0, because a parent can be its origin.
 		node.style.top = node.style.left = "0";
+		node.style.bottom = "auto";
 		const anchor = root.getBoundingClientRect();
 		if (fill) node.style.width = `${anchor.width}px`;
 		const box = node.getBoundingClientRect();
@@ -47,12 +48,19 @@ function place(node: HTMLElement) {
 		const above = anchor.top - GAP - height;
 		const below = anchor.bottom + GAP;
 		const fits = below + height <= innerHeight - MARGIN;
-		const top = fits || above < MARGIN ? below : above;
 		const left = Math.max(
 			MARGIN,
 			Math.min(anchor.left, innerWidth - MARGIN - width),
 		);
-		node.style.top = `${top - startTop}px`;
+		if (fits || above < MARGIN) node.style.top = `${below - startTop}px`;
+		else {
+			// The bottom stays next to the trigger when the content gets shorter.
+			node.style.top = "auto";
+			node.style.bottom = "0";
+			const end = node.getBoundingClientRect();
+			const startBottom = end.bottom + (height - end.height) / 2;
+			node.style.bottom = `${startBottom - anchor.top + GAP}px`;
+		}
 		node.style.left = `${left - startLeft}px`;
 		if (isMoving(node)) frame = requestAnimationFrame(update);
 	}

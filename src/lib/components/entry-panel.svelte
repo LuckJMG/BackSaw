@@ -288,7 +288,7 @@ function onkeydown(e: KeyboardEvent) {
 			type="button"
 			class="btn btn-ghost w-8 px-0"
 			aria-label={expanded ? "Collapse" : "Expand"}
-			title={expanded ? "Collapse" : "Expand"}
+			title={expanded ? "Collapse (Esc)" : "Expand"}
 			onclick={() => (expanded = !expanded)}
 		>
 			{#if expanded}
@@ -301,7 +301,7 @@ function onkeydown(e: KeyboardEvent) {
 			type="button"
 			class="btn btn-ghost w-8 px-0"
 			aria-label="Close"
-			title="Close"
+			title={expanded ? "Close" : "Close (Esc)"}
 			onclick={onClose}
 		>
 			<XIcon />

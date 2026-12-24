@@ -80,6 +80,7 @@ $effect(() => {
 				type="button"
 				class="btn btn-ghost absolute top-4 right-4 size-8 px-0"
 				aria-label="Close"
+				title="Close (Esc)"
 				onclick={() => (open = false)}
 			>
 				<XIcon />

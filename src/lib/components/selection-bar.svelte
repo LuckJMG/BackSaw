@@ -33,7 +33,7 @@ let { count, canSetInterest, onClear, onChange, onDelete }: Props = $props();
 		type="button"
 		class="btn btn-ghost w-8 px-0"
 		aria-label="Clear selection"
-		title="Clear selection"
+		title="Clear selection (Esc)"
 		onclick={onClear}
 	>
 		<XIcon />

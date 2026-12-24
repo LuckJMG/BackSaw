@@ -144,9 +144,10 @@ An animation shows where something comes from or where it goes, so do not add on
 The logo is a bow saw that also reads as a B. The toothed blade is the stem, and the frame makes the two curves, whose meeting point does not touch the blade. It leans 30° to the left, so that it reads first as a saw.
 
 - The logo has one color, which is `text` on the background of the app. The app icon is the light logo on a dark tile in both themes.
+- In the app, the logo appears only at the end of Settings, in 16 px, next to the name and the version. `logo.svelte` draws it.
 - At 32 px or less, use the small version, which has fewer and larger teeth.
 - Outside the app, where there is no tile, use `logo-auto.svg` or `logo-small-auto.svg`, by the size. Both follow the theme of the system.
-- The sources are in `src-tauri/icons/source/`. If you change them, generate again the files in `src-tauri/icons/` and `static/favicon.png`.
+- The sources are in `src-tauri/icons/source/`. If you change them, generate again the files in `src-tauri/icons/` and `static/favicon.png`, and copy the small version to `logo.svelte`.
 
 ## Window and panels
 

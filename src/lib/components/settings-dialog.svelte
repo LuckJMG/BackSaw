@@ -8,6 +8,7 @@ import UploadIcon from "@lucide/svelte/icons/upload";
 import { open as openFileDialog, save } from "@tauri-apps/plugin-dialog";
 import { readTextFile } from "@tauri-apps/plugin-fs";
 import ConfirmDialog from "#lib/components/confirm-dialog.svelte";
+import Logo from "#lib/components/logo.svelte";
 import Modal from "#lib/components/modal.svelte";
 import OptionGroup from "#lib/components/option-group.svelte";
 import {
@@ -218,7 +219,10 @@ async function replaceAll(problem: string, load: () => Promise<Backlog[]>) {
 			<p role="alert" class="col-span-full text-danger select-text wrap-anywhere">{error}</p>
 		{/if}
 	</div>
-	<p class="text-xs text-muted select-text">BackSaw {version}</p>
+	<p class="flex items-center justify-center gap-1.5 text-xs text-muted">
+		<Logo />
+		<span class="select-text">BackSaw {version}</span>
+	</p>
 </Modal>
 
 <ConfirmDialog

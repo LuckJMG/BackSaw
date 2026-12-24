@@ -32,7 +32,12 @@ import {
 	shownStarted,
 	shownStatus,
 } from "#lib/runs.ts";
-import { formatDuration, formatScore, scoreDigits } from "#lib/score.ts";
+import {
+	durationWidth,
+	formatDuration,
+	formatScore,
+	scoreDigits,
+} from "#lib/score.ts";
 import { searchTitles } from "#lib/search.ts";
 import {
 	focusedEntry,
@@ -145,10 +150,8 @@ const rows = $derived(
 	),
 );
 const digits = $derived(scoreDigits(entries.map((e) => e.score)));
-// A character needs about 0.5 rem, and `unfold` leaves 6 rem for the text of a column.
-const durationLength = $derived(
-	Math.max(...entries.map((e) => formatDuration(e.duration, unit).length)),
-);
+// `unfold` leaves 6 rem for the text of a column.
+const durationColumn = $derived(Math.min(6, durationWidth(entries, unit)));
 const recommenders = $derived(
 	recommenderNames(entries.flatMap((e) => e.recommender ?? [])),
 );
@@ -338,7 +341,7 @@ function setFilters(next: Filters) {
 							"inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-text",
 							column.titleClass,
 						]}
-						style:min-width={column.key === "duration" ? `min(${durationLength / 2}rem, 6rem)` : null}
+						style:min-width={column.key === "duration" ? `${durationColumn}rem` : null}
 						onclick={() => {
 							sort = nextSort(sort, column.key);
 							page = 1;

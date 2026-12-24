@@ -20,7 +20,12 @@ import { now } from "#lib/now.svelte.ts";
 import { Order } from "#lib/order.ts";
 import { byPriority, whyUnranked } from "#lib/priority.ts";
 import { nextRelease, sayRelease } from "#lib/release.ts";
-import { formatDuration, formatScore, scoreDigits } from "#lib/score.ts";
+import {
+	durationWidth,
+	formatDuration,
+	formatScore,
+	scoreDigits,
+} from "#lib/score.ts";
 import {
 	besideGone,
 	focusedEntry,
@@ -67,13 +72,8 @@ const items = $derived([
 const shown = $derived([...active, ...ranked, ...unranked]);
 const ids = $derived(shown.map((entry) => entry.id));
 const digits = $derived(scoreDigits(shown.map((entry) => entry.score)));
-// A character needs about 0.5 rem, and the padding keeps the score apart.
-const durationWidth = $derived(
-	Math.max(
-		5,
-		...shown.map((e) => formatDuration(e.duration, unit).length / 2 + 0.5),
-	),
-);
+// The padding of 0.5 rem keeps the score apart.
+const durationColumn = $derived(Math.max(5, durationWidth(shown, unit) + 0.5));
 let focusedId = $state<number | null>(null);
 const stopId = $derived(tabStop(ids, selectedId, focusedId));
 // The row that changes its group passes over the others.
@@ -174,7 +174,7 @@ function setStatus(id: number, status: EntryStatus) {
 				</span>
 			{/if}
 			{@render scoreColumn(formatScore(entry.score, digits))}
-			<span class="pl-2 text-right whitespace-nowrap text-muted tabular-nums" style:min-width="{durationWidth}rem">{formatDuration(entry.duration, unit)}</span>
+			<span class="pl-2 text-right whitespace-nowrap text-muted tabular-nums" style:min-width="{durationColumn}rem">{formatDuration(entry.duration, unit)}</span>
 		</div>
 		<span class="w-14">
 			{#if entry.interest !== "neutral"}
@@ -206,7 +206,7 @@ function setStatus(id: number, status: EntryStatus) {
 						{#if item === items[0]}
 							<div class="flex" aria-hidden="true">
 								{@render scoreColumn("Score")}
-								<span class="pl-2 text-right" style:min-width="{durationWidth}rem">Duration</span>
+								<span class="pl-2 text-right" style:min-width="{durationColumn}rem">Duration</span>
 							</div>
 							<span class="w-14" aria-hidden="true"></span>
 						{/if}

@@ -34,3 +34,11 @@ export function formatScore(score: number | null, digits: number): string {
 export function formatDuration(value: number | null, unit: string | null) {
 	return value === null ? "" : `${value} ${unit ?? ""}`.trim();
 }
+
+// The width in rem that the longest duration needs. A character needs about 0.5 rem.
+export const durationWidth = (
+	entries: { duration: number | null }[],
+	unit: string | null,
+) =>
+	Math.max(0, ...entries.map((e) => formatDuration(e.duration, unit).length)) /
+	2;

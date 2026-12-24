@@ -2,6 +2,8 @@
 import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
 import PlayIcon from "@lucide/svelte/icons/play";
 import { flip } from "svelte/animate";
+import { slide } from "svelte/transition";
+import ChoiceGroup, { FEW_NAMES } from "#lib/components/choice-group.svelte";
 import EntryRow from "#lib/components/entry-row.svelte";
 import InterestLabel from "#lib/components/interest-label.svelte";
 import Menu from "#lib/components/menu.svelte";
@@ -13,6 +15,7 @@ import {
 	type EntryStatus,
 	STATUS_LABELS,
 } from "#lib/db.ts";
+import { type Choice, matchesTags } from "#lib/filters.ts";
 import { refocus } from "#lib/focus.ts";
 import { duration } from "#lib/motion.ts";
 import { now } from "#lib/now.svelte.ts";
@@ -40,9 +43,24 @@ type Props = {
 	selectedId: number | null;
 	onSelect: (id: number) => void;
 	onStatus: (id: number, status: EntryStatus) => void;
+	// The tags of the entries of this view, and the ones that filter it.
+	tags: string[];
+	choice: Choice<string>;
+	filtersOpen: boolean;
+	onChoose: (choice: Choice<string>) => void;
 };
 
-let { entries, unit, selectedId, onSelect, onStatus }: Props = $props();
+let {
+	entries,
+	unit,
+	selectedId,
+	onSelect,
+	onStatus,
+	tags,
+	choice,
+	filtersOpen,
+	onChoose,
+}: Props = $props();
 
 const active = $derived(
 	byPriority(entries.filter((e) => e.status === "active")),
@@ -63,12 +81,15 @@ const unranked = $derived([
 		.filter((e) => futureRelease(e, now.day))
 		.toSorted((a, b) => (a.released ?? "").localeCompare(b.released ?? "")),
 ]);
+const matches = $derived((e: DbEntry) => matchesTags(e.tags, choice));
+// The place among all the entries, which the tags do not change.
+const positions = $derived(new Map(ranked.map((e, i) => [e.id, i + 1])));
 const items = $derived([
-	...group(STATUS_LABELS.active, active),
-	...group("Up next", ranked),
-	...group("Not ranked yet", unranked),
+	...group(STATUS_LABELS.active, active.filter(matches)),
+	...group("Up next", ranked.filter(matches)),
+	...group("Not ranked yet", unranked.filter(matches)),
 ]);
-const shown = $derived([...active, ...ranked, ...unranked]);
+const shown = $derived([...active, ...ranked, ...unranked].filter(matches));
 const ids = $derived(shown.map((entry) => entry.id));
 const digits = $derived(scoreDigits(shown.map((entry) => entry.score)));
 // The padding of 0.5 rem keeps the score apart.
@@ -83,7 +104,7 @@ function group(title: string, list: DbEntry[]) {
 	const rows = list.map((entry, i) => ({
 		key: entry.id,
 		entry,
-		position: ranked.includes(entry) ? i + 1 : null,
+		position: positions.get(entry.id) ?? null,
 		last: i === list.length - 1,
 	}));
 	return [{ key: title, title }, ...rows];
@@ -183,6 +204,23 @@ function setStatus(id: number, status: EntryStatus) {
 	</EntryRow>
 {/snippet}
 
+{#snippet tag(name: string)}
+	<span class="block max-w-48 truncate">{name}</span>
+{/snippet}
+
+{#if filtersOpen && tags.length > 0}
+	<div class="-mx-2 pb-4" transition:slide={{ duration: duration(150) }}>
+		<ChoiceGroup
+			label="Tags"
+			labelHidden
+			few={FEW_NAMES}
+			options={tags}
+			{choice}
+			render={tag}
+			{onChoose}
+		/>
+	</div>
+{/if}
 {#if items.length > 0}
 	<!-- One list, so that a row moves from one group to the other. -->
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions (keys come from the buttons) -->
@@ -216,6 +254,8 @@ function setStatus(id: number, status: EntryStatus) {
 			</li>
 		{/each}
 	</ul>
+{:else if pending.length + active.length > 0}
+	<p class="py-16 text-center text-muted">No entry matches these tags.</p>
 {:else}
 	<p class="py-16 text-center text-muted">
 		{#if entries.some((e) => e.status === "pending")}

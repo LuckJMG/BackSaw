@@ -2,6 +2,16 @@
 
 This file lists the changes of each version of BackSaw that matter to the people who use it. The versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Added
+
+- Tags, which you write yourself for each entry. They filter Up next and All, and you can change them in several entries at once.
+
+### Changed
+
+- An export has the tags, so version 1.0.0 cannot import it.
+
 ## 1.0.0 - 2026-12-24
 
 This is the first version, for Linux and Windows.

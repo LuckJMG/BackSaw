@@ -184,6 +184,8 @@ Each row shows the score, the duration, and the interest, because they decide th
 
 An entry can go after a different one, such as the second season of a series. It does not appear here until that one is finished or completed, and `+2 more` after the title of the first one is the number of entries that wait behind it. A dropped entry keeps the next one out, because the user stopped there. When a new status or a change of the runs brings an entry in, takes it out, or keeps it out, the message of the change says it.
 
+With tags in the backlog, a "Filter" button appears at the end of the line of the tabs, and opens a line of tags above the list. A user without tags sees neither. The app remembers if the line is open. Each entry keeps its position, because the tags do not change the order, so the numbers can skip. The view offers only the tags of its own entries. While a tag filters the list, "Clear filters" goes next to the button, which shows how many tags filter. In a narrow list, both buttons show only their symbols.
+
 The order is fixed. The rows do not drag, because a drag would suggest that the user can change it. A row under the pointer shows a button before the score, which is "Start" in a pending entry and a menu of statuses in an active one. The row then moves to its new group.
 
 ### History
@@ -215,11 +217,12 @@ This view has every entry of the backlog, to explore them. It keeps its search, 
 - The Filter button opens the filters above the list, and shows how many fields filter it. The app remembers if the filters are open. The first click on an option includes it, the second one excludes it, and the third one clears it. A line crosses an excluded option.
 - A range has only "From" and "To", and no way to exclude, because each side already leaves out the rest.
 - "I have it" filters only the pending entries, with "Yes", "No", and "Not out yet". An included option hides all the other entries.
+- "Tags" goes away without tags. Two included tags ask for entries with both, unlike the other filters, because an entry has several tags. A tag that no entry has any more does not filter.
 - "Recommended by" has the names of the backlog, with the most used ones first. It shows six, and "more" shows the rest. Without names, the filter does not appear.
 
 A checkbox appears in the row under the pointer, to select several entries. With Shift, a click selects all the rows from the last one. The checkbox of the column titles selects every entry that the filters show, on all the pages.
 
-While entries are selected, a bar takes the place of the search and stays at the top during the scroll. It shows their number and the actions, which are the status, the interest, and the delete, because the other fields belong to one entry. If the new status ends the entries, an unknown end date stays empty. The interest changes only in the entries that did not end, because the app hides it in the others. If all of them ended, its button is disabled. Escape clears the selection.
+While entries are selected, a bar takes the place of the search and stays at the top during the scroll. It shows their number and the actions, which are the status, the interest, the tags, and the delete, because the other fields belong to one entry. The tags open a list that stays open, so that the user can change several. A dash in a checkbox means that only some of the entries have the tag, and a click gives it to all of them. The list goes by name, so that a click does not move it. If the new status ends the entries, an unknown end date stays empty. The interest changes only in the entries that did not end, because the app hides it in the others. If all of them ended, its button is disabled. Escape clears the selection.
 
 ## Open entry
 
@@ -238,9 +241,9 @@ The panel first shows what helps at the current moment of the entry. The rest is
 
 | Entry | In sight | In the section |
 |---|---|---|
-| Pending | Status with a "Start" button, score, duration, interest, "I have it" with the release date, review if it has one | Recommendation, entry before it, added date, "Add next", "Add earlier run" |
-| Active | Rating, place in the ranking if it has an earlier run, status, score, duration, dates of the run, interest, review | Recommendation, entry before it, next release, added date, "Add next", "Add earlier run" |
-| Ended | Rating, place in the ranking, status, dates of the run, "Add next", "Start again", "Add earlier run", review | Recommendation, entry before it, score, duration, added date |
+| Pending | Status with a "Start" button, score, duration, interest, "I have it" with the release date, review if it has one | Recommendation, tags, entry before it, added date, "Add next", "Add earlier run" |
+| Active | Rating, place in the ranking if it has an earlier run, status, score, duration, dates of the run, interest, review | Recommendation, tags, entry before it, next release, added date, "Add next", "Add earlier run" |
+| Ended | Rating, place in the ranking, status, dates of the run, "Add next", "Start again", "Add earlier run", review | Recommendation, tags, entry before it, score, duration, added date |
 
 - The label of the section names the main fields that it holds, because a word such as "More" hides them. It fits in one line of the panel.
 - The earlier runs that exist are always in sight.
@@ -280,13 +283,22 @@ One optional text says who or what recommended the entry: a name, a link, or bot
 - The user can always write a new name. No suggestion is current until the user goes to it with an arrow key, so Enter keeps the text. The app does not correct the text, because the user must be able to fix a name.
 - A suggestion replaces only the name. If the text has a link, the link stays.
 
+### Tags
+
+The user classifies the entries of a backlog with their own words, such as a genre, a mood, or a place. The app suggests no tags and gives them no color, because color already has a meaning here.
+
+- Each tag is a chip with a line in `border`, so that it does not look like a rating.
+- Enter adds what the user wrote, and so does leaving the field. The field suggests the tags of the backlog, and "Create" shows that a tag is new. Forms that differ only in capitals, accents, spaces, or hyphens are one tag, which keeps its first form.
+- The lists do not show the tags, because they would take the space of the title.
+- A tag exists while an entry has it.
+
 ### Order
 
 "After" is the entry that the user wants to end before this one. The user decides it for each pair, so a series can have parts in order and loose parts.
 
 - The field is a search with the rules of the search in All. Its list does not show the entries that would make a circle.
 - A pending entry that waits says "Waits for" and a link to the other entry below its title. It keeps its "Start" button, because the order is a suggestion.
-- "Add next" opens the dialog of a new entry that goes after this one, with the same score, duration, and interest, and with the next number in the title. If a next entry exists, a button with its title takes this place and opens it.
+- "Add next" opens the dialog of a new entry that goes after this one, with the same score, duration, interest, and tags, and with the next number in the title. If a next entry exists, a button with its title takes this place and opens it.
 - If the user deletes an entry, the one after it follows the one before it.
 
 ### Search site
@@ -334,13 +346,13 @@ A backlog can have a template for its reviews. The dialog shows it only when the
 
 ## New entry and drafts
 
-A new entry uses a dialog, because it has only short values. Only the title is required, so that the user can write down an idea at once and look for the score and the duration later. After the dialog adds it, a message with its title appears for 4 seconds. The app then goes to the view that shows the entry. If the entry waits for a different one, it is not in Up next, so the view stays and the message names the entry that it waits for. In All, the message says if the search, the filters, or the page hide the entry. With "Add several", the dialog stays open after each entry and says the title of the last one, because it covers the message.
+A new entry uses a dialog, because it has only short values. Only the title is required, so that the user can write down an idea at once and look for the score and the duration later. After the dialog adds it, a message with its title appears for 4 seconds. The app then goes to the view that shows the entry. If the entry waits for a different one, it is not in Up next, so the view stays and the message names the entry that it waits for. In All, the message says if the search, the filters, or the page hide the entry, and in Up next, if the tags hide it. With "Add several", the dialog stays open after each entry and says the title of the last one, because it covers the message.
 
 A new entry starts as "Finished" in History and Ranking, and as "Pending" in Up next and All, because each view is about the past or the future. "Add next" always starts as "Pending", and a draft keeps its own status.
 
 The interest goes after the score and the duration, as in the panel and in the lists. The status decides which fields the dialog shows. The rating and the review appear if the entry is not pending, and the end date appears if it ended. If it ended, the interest goes away, and the score and the duration go to the closed section, because they decide nothing then. "I have it" appears only if it is pending.
 
-A closed section holds the recommendation, the entry that goes before the new one, and the next release if the new one is active, and the app remembers if it is open. "Add next" opens it. With "Add several", each entry then goes after the last one. The recommendation stays for the next one too, because several entries can come from one list. The score and the duration also stay, but not after an entry that ended, because the closed section would hide them.
+A closed section holds the recommendation, the tags, the entry that goes before the new one, and the next release if the new one is active, and the app remembers if it is open. "Add next" opens it. With "Add several", each entry then goes after the last one. The recommendation and the tags stay for the next one too, because several entries can come from one list or be of one kind. The score and the duration also stay, but not after an entry that ended, because the closed section would hide them.
 
 If the user closes the dialog of an entry or of a backlog without saving, the dialog keeps the text as a draft. The draft stays also after the app closes, because it can hold a long text, such as a review or its template. Each backlog has its own drafts. "Add next" keeps the draft of a new entry apart, and that draft comes back after the next entry. A dialog that opens with a draft shows a "Discard draft" button, which brings back the first values.
 

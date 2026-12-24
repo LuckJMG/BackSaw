@@ -1,13 +1,13 @@
 <script lang="ts">
 import ArrowDownIcon from "@lucide/svelte/icons/arrow-down";
 import ArrowUpIcon from "@lucide/svelte/icons/arrow-up";
-import ListFilterIcon from "@lucide/svelte/icons/list-filter";
 import SearchIcon from "@lucide/svelte/icons/search";
-import XIcon from "@lucide/svelte/icons/x";
 import { tick } from "svelte";
 import { slide } from "svelte/transition";
 import Checkbox from "#lib/components/checkbox.svelte";
 import EntryFilters from "#lib/components/entry-filters.svelte";
+import FilterButtons from "#lib/components/filter-buttons.svelte";
+import { isStoredOpen } from "#lib/components/fold-section.svelte";
 import InterestLabel from "#lib/components/interest-label.svelte";
 import Pagination from "#lib/components/pagination.svelte";
 import RatingChip from "#lib/components/rating-chip.svelte";
@@ -19,6 +19,7 @@ import type { DbEntry, EntryInput } from "#lib/db.ts";
 import {
 	countFilters,
 	type Filters,
+	knownChoice,
 	matchesFilters,
 	NO_FILTERS,
 } from "#lib/filters.ts";
@@ -50,6 +51,7 @@ import {
 } from "#lib/selection.ts";
 import { isComposing, isDialogOpen, MOD, shortcut } from "#lib/shortcuts.ts";
 import { nextSort, type Sort, type SortKey, sortEntries } from "#lib/sort.ts";
+import { tagNames, toggleTag } from "#lib/tags.ts";
 
 type Props = {
 	entries: DbEntry[];
@@ -59,6 +61,7 @@ type Props = {
 	covered: boolean;
 	onSelect: (id: number) => void;
 	onChange: (ids: number[], change: Partial<EntryInput>) => void;
+	onTags: (tags: ReadonlyMap<number, string[]>) => void;
 	onDelete: (ids: number[]) => void;
 	// The view of the backlog keeps these, so that a visit to a different tab does not lose them.
 	query: string;
@@ -74,6 +77,7 @@ let {
 	covered,
 	onSelect,
 	onChange,
+	onTags,
 	onDelete,
 	query = $bindable(),
 	filters = $bindable(),
@@ -142,13 +146,18 @@ const COLUMNS: {
 ];
 
 let searchInput = $state<HTMLInputElement>();
-let filterButton = $state<HTMLButtonElement>();
-let filtersOpen = $state(localStorage.getItem("filters") === "open");
+const FILTERS_KEY = "filters";
+let filtersOpen = $state(isStoredOpen(FILTERS_KEY));
 
+const tags = $derived(tagNames(entries));
+const usedFilters = $derived({
+	...filters,
+	tags: knownChoice(filters.tags, tags),
+});
 const rows = $derived(
 	sortEntries(
 		searchTitles(entries, query).filter((e) =>
-			matchesFilters(e, filters, now.day),
+			matchesFilters(e, usedFilters, now.day),
 		),
 		sort,
 	),
@@ -159,7 +168,7 @@ const durationColumn = $derived(Math.min(6, durationWidth(entries, unit)));
 const recommenders = $derived(
 	recommenderNames(entries.flatMap((e) => e.recommender ?? [])),
 );
-const filterCount = $derived(countFilters(filters));
+const filterCount = $derived(countFilters(usedFilters));
 const lastPage = $derived(Math.max(1, Math.ceil(rows.length / PER_PAGE)));
 const shownPage = $derived(Math.min(page, lastPage));
 const pageRows = $derived(
@@ -179,14 +188,11 @@ const stopId = $derived(
 let picked = $state.raw<ReadonlySet<number>>(new Set());
 let lastPicked: number | null = null;
 // An entry that the filters hide does not change, because the user does not see it.
-const chosen = $derived(
-	rows.filter((entry) => picked.has(entry.id)).map((entry) => entry.id),
-);
+const chosenEntries = $derived(rows.filter((entry) => picked.has(entry.id)));
+const chosen = $derived(chosenEntries.map((entry) => entry.id));
 // An interest that the app does not show must not change either.
 const withInterest = $derived(
-	rows
-		.filter((entry) => picked.has(entry.id) && shownInterest(entry))
-		.map((entry) => entry.id),
+	chosenEntries.filter(shownInterest).map((entry) => entry.id),
 );
 const allChosen = $derived(rows.length > 0 && chosen.length === rows.length);
 
@@ -211,6 +217,11 @@ export async function focusSearch() {
 function changeChosen(change: Partial<EntryInput>) {
 	onChange("interest" in change ? withInterest : chosen, change);
 	// With a filter, the change can hide all the selected entries.
+	refocusSearch();
+}
+
+function tagChosen(tag: string, on: boolean) {
+	onTags(toggleTag(chosenEntries, tag, on));
 	refocusSearch();
 }
 
@@ -248,10 +259,12 @@ function setFilters(next: Filters) {
 
 {#if chosen.length > 0}
 	<SelectionBar
-		count={chosen.length}
+		entries={chosenEntries}
+		{tags}
 		canSetInterest={withInterest.length > 0}
 		onClear={clearPicked}
 		onChange={changeChosen}
+		onTag={tagChosen}
 		onDelete={() => onDelete(chosen)}
 	/>
 {:else}
@@ -276,37 +289,17 @@ function setFilters(next: Filters) {
 			}}
 		/>
 	</div>
-	{#if filterCount > 0}
-		<button
-			type="button"
-			class="btn btn-ghost"
-			onclick={() => {
-				setFilters(NO_FILTERS);
-				refocus(() => filterButton);
-			}}
-		>
-			<XIcon />
-			Clear filters
-		</button>
-	{/if}
-	<button
-		bind:this={filterButton}
-		type="button"
-		class="btn btn-outline aria-expanded:bg-selected"
-		aria-expanded={filtersOpen}
-		onclick={() => {
-			filtersOpen = !filtersOpen;
-			localStorage.setItem("filters", filtersOpen ? "open" : "closed");
-		}}
-	>
-		<ListFilterIcon />
-		Filter{filterCount > 0 ? ` (${filterCount})` : ""}
-	</button>
+	<FilterButtons
+		count={filterCount}
+		bind:open={filtersOpen}
+		storageKey={FILTERS_KEY}
+		onClear={() => setFilters(NO_FILTERS)}
+	/>
 </div>
 {/if}
 {#if filtersOpen}
 	<div transition:slide={{ duration: duration(150) }}>
-		<EntryFilters {filters} {unit} {recommenders} onChange={setFilters} />
+		<EntryFilters filters={usedFilters} {unit} {recommenders} {tags} onChange={setFilters} />
 	</div>
 {/if}
 

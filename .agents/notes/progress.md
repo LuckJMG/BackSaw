@@ -216,6 +216,13 @@
 - Decision (user, 2026-12-24): no statistics in the app. A user who wants them exports the backlogs and analyzes the data in a tool made for that. Reason: the app is only to manage the backlog. This also removes the postponed statistics by recommender.
 - Consequence: no tags for now, because the user wanted them for statistics. If the user needs to choose by the situation, such as "coop", tags as a filter of Up next can come back.
 
+## Tags
+- Decision (user, 2026-12-24): the app has tags, which each user defines. This replaces "no tags for now". Reason: they help to choose what to start, such as a book to learn from and not a story, or one genre of games.
+- Decision (user, 2026-12-24): two included tags ask for both, unlike the other filters. Consequence: "RPG or strategy" needs two looks.
+- Decision (user, 2026-12-24): a user who does not want tags must not see them. The field is in the closed section, and the filter of Up next opens from a button that appears with the first tag.
+- Decision (user, 2026-12-24): Up next has a button that clears the filters.
+- Agent choices: no table of tags and no "Add tag" in the dialog of the backlog, because a tag without entries decides nothing. No colors, groups, or suggested tags. A tag that takes the name of a different one joins it.
+
 ## Filters for the new fields
 - Decision (user, 2026-12-24): All gets the filters "I have it" and "Recommended by". The names come only from the open backlog.
 - Rejected: a way to exclude a range or a word. "From" and "To" already cover "less than" and "more than", and the search is to find a title that the user remembers.

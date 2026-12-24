@@ -12,6 +12,7 @@ export type SortKey = Exclude<
 	| "missing"
 	| "recommender"
 	| "rank"
+	| "tags"
 >;
 export type Sort = { key: SortKey; desc: boolean };
 

@@ -28,6 +28,7 @@ This is why a great game of 4 hours goes before a great game of 100, which can w
 - **Up next** shows what you are doing now and what to start after it, in order of priority.
 - **Order between entries** keeps the second season out of Up next until you finish the first one.
 - **Release dates** hold back what is not out yet. If you follow something that comes out each week or month, its row says "New today" on that day.
+- **Tags** classify the entries in your own words, such as a genre or a mood, so Up next can show only what fits the moment.
 - **Recommended by** keeps the name or the link of who recommended an entry, so you know who to thank or blame.
 - **Title search** opens your browser on the site that you chose for the backlog, such as HowLongToBeat, Letterboxd, or Goodreads, so you can look up the score and the duration.
 

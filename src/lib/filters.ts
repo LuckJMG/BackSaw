@@ -18,6 +18,7 @@ export type Filters = {
 	rating: Choice<EntryRating | null>;
 	// The keys of the names.
 	recommender: Choice<string>;
+	tags: Choice<string>;
 	score: Range<number>;
 	duration: Range<number>;
 	added: Range<string>;
@@ -31,6 +32,7 @@ export const NO_FILTERS: Filters = {
 	possession: { include: [], exclude: [] },
 	rating: { include: [], exclude: [] },
 	recommender: { include: [], exclude: [] },
+	tags: { include: [], exclude: [] },
 	score: { from: null, to: null },
 	duration: { from: null, to: null },
 	added: { from: null, to: null },
@@ -53,6 +55,26 @@ function isChosen<T>(value: T, { include, exclude }: Choice<T>): boolean {
 		(include.length === 0 || include.includes(value)) &&
 		!exclude.includes(value)
 	);
+}
+
+// An entry has several tags, so each included one must be there.
+export function matchesTags(
+	tags: string[],
+	{ include, exclude }: Choice<string>,
+): boolean {
+	return (
+		include.every((tag) => tags.includes(tag)) &&
+		!exclude.some((tag) => tags.includes(tag))
+	);
+}
+
+// Without the tags that are gone, because the user has no option to clear them.
+export function knownChoice(
+	{ include, exclude }: Choice<string>,
+	tags: string[],
+): Choice<string> {
+	const isKnown = (tag: string) => tags.includes(tag);
+	return { include: include.filter(isKnown), exclude: exclude.filter(isKnown) };
 }
 
 function numberInRange(
@@ -101,6 +123,7 @@ export function matchesFilters(
 			: filters.possession.include.length === 0) &&
 		isChosen(shownRating(entry), filters.rating) &&
 		isChosen(recommenderKey(entry.recommender ?? ""), filters.recommender) &&
+		matchesTags(entry.tags, filters.tags) &&
 		numberInRange(entry.score, filters.score) &&
 		numberInRange(entry.duration, filters.duration) &&
 		dateInRange(entry.added, filters.added) &&

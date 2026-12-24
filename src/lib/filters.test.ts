@@ -3,6 +3,7 @@ import type { DbEntry } from "./db";
 import {
 	countFilters,
 	type Filters,
+	knownChoice,
 	matchesFilters,
 	NO_FILTERS,
 } from "./filters";
@@ -122,4 +123,17 @@ test("a recommender matches with a link and in any form of the name", () => {
 	expect(matches(over, { recommender: not("jose") })).toBe(false);
 	expect(matches({}, { recommender: only("jose") })).toBe(false);
 	expect(matches({}, { recommender: not("jose") })).toBe(true);
+});
+
+test("an entry needs all the included tags and none of the excluded ones", () => {
+	const over = { tags: ["RPG", "Short"] };
+	expect(matches(over, { tags: only("RPG", "Short") })).toBe(true);
+	expect(matches(over, { tags: only("RPG", "Co-op") })).toBe(false);
+	expect(matches(over, { tags: not("Co-op", "Short") })).toBe(false);
+	expect(matches({}, { tags: not("Short") })).toBe(true);
+});
+
+test("a tag that is gone does not filter", () => {
+	const choice = { include: ["RPG", "Gone"], exclude: ["Old"] };
+	expect(knownChoice(choice, ["RPG"])).toEqual(only("RPG"));
 });

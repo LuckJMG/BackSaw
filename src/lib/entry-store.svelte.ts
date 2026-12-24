@@ -66,6 +66,16 @@ export class EntryStore {
 		this.#write(previous.map((e) => ({ ...e, rank: rankOf(e) })));
 	}
 
+	// Gives each entry of the map its new tags.
+	saveTags(tags: ReadonlyMap<number, string[]>) {
+		const previous = (this.entries ?? []).filter((e) => tags.has(e.id));
+		if (previous.length === 0) return;
+		this.#offerUndo({ previous, field: "tags" });
+		this.#write(
+			previous.map((e) => ({ ...e, tags: tags.get(e.id) ?? e.tags })),
+		);
+	}
+
 	#offerUndo(undo: Change) {
 		this.invalid = null;
 		this.undo = undo;

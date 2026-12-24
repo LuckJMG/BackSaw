@@ -22,6 +22,7 @@ const EMPTY = {
 	repeats: "never" as EntryRepeats,
 	missing: false,
 	recommender: "",
+	tags: [] as string[],
 };
 </script>
 
@@ -42,6 +43,7 @@ import RecommenderField from "#lib/components/recommender-field.svelte";
 import ReleaseFields from "#lib/components/release-fields.svelte";
 import ReviewEditor from "#lib/components/review-editor.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
+import TagField from "#lib/components/tag-field.svelte";
 import TitleSearch from "#lib/components/title-search.svelte";
 import { afterStatus } from "#lib/changes.ts";
 import { today } from "#lib/dates.ts";
@@ -56,6 +58,7 @@ import {
 import { loadDraft, saveDraft } from "#lib/drafts.ts";
 import { nextTitle } from "#lib/order.ts";
 import { checkPositive } from "#lib/score.ts";
+import { tagNames } from "#lib/tags.ts";
 import { reviewToStore } from "#lib/text.ts";
 import { checkTitle } from "#lib/title.ts";
 
@@ -110,7 +113,7 @@ function reset() {
 }
 
 function startNext(entry: DbEntry) {
-	const { score, duration, interest } = entry;
+	const { score, duration, interest, tags } = entry;
 	if (isDraft()) {
 		// The user already began this one.
 		if (form.after === entry.id) {
@@ -121,7 +124,7 @@ function startNext(entry: DbEntry) {
 		waitingDraft ??= $state.snapshot(form);
 	}
 	const title = nextTitle(entry.title);
-	form = { ...EMPTY, title, score, duration, interest, after: entry.id };
+	form = { ...EMPTY, title, score, duration, interest, tags, after: entry.id };
 	start = $state.snapshot(form);
 	hasOldDraft = false;
 	orderOpen = true;
@@ -272,11 +275,12 @@ async function submit() {
 			<ReviewEditor class="min-h-24" value={form.review ?? backlog.template ?? ""} onInput={(text) => (form.review = text)} />
 		{/if}
 		<FoldSection label={form.status === "active"
-				? "Recommendation, order, and next release"
+				? "Recommendation, tags, order, and next release"
 				: isEnded(form.status)
-					? "Recommendation, order, and score"
-					: "Recommendation and order"} storageKey={ORDER_KEY} bind:open={orderOpen}>
+					? "Recommendation, tags, order, and score"
+					: "Recommendation, tags, and order"} storageKey={ORDER_KEY} bind:open={orderOpen}>
 			<RecommenderField bind:value={form.recommender} />
+			<TagField value={form.tags} options={tagNames(entries)} onChange={(tags) => (form.tags = tags)} />
 			<div class="col-span-full">
 				<EntryPicker
 					label="After"

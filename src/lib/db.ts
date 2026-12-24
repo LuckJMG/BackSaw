@@ -95,6 +95,8 @@ export type EntryInput = {
 	recommender: string | null;
 	// Its place in the ranking of the backlog, with the best one first. See ranking.ts.
 	rank: number | null;
+	// The names that the user writes to classify it. See tags.ts.
+	tags: string[];
 };
 
 export type DbEntry = EntryInput & { id: number };

@@ -21,6 +21,7 @@ import ReleaseFields from "#lib/components/release-fields.svelte";
 import ReviewEditor from "#lib/components/review-editor.svelte";
 import Select from "#lib/components/select.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
+import TagField from "#lib/components/tag-field.svelte";
 import TitleSearch from "#lib/components/title-search.svelte";
 import { today } from "#lib/dates.ts";
 import {
@@ -53,6 +54,7 @@ import {
 } from "#lib/runs.ts";
 import { checkPositive } from "#lib/score.ts";
 import { isComposing, isDialogOpen, shortcut } from "#lib/shortcuts.ts";
+import { tagNames } from "#lib/tags.ts";
 import { reviewToStore } from "#lib/text.ts";
 import { checkTitle } from "#lib/title.ts";
 
@@ -233,6 +235,10 @@ function onkeydown(e: KeyboardEvent) {
 			save({ recommender: text.trim() || null });
 		}}
 	/>
+{/snippet}
+
+{#snippet tags()}
+	<TagField value={entry.tags} options={tagNames(entries)} onChange={(tags) => save({ tags })} />
 {/snippet}
 
 {#snippet next()}
@@ -492,15 +498,17 @@ function onkeydown(e: KeyboardEvent) {
 			<div data-new-place={showsReview ? undefined : ""} class={["max-w-76", wide && !showsReview && "@3xl:col-start-2"]}>
 				<!-- What does not help at this moment of the entry waits here. -->
 				{#if isEnded(entry.status)}
-					<FoldSection label="Recommendation, order, score, and dates" storageKey="endedFields" alwaysOpen={wide && !showsReview}>
+					<FoldSection label="Recommendation, tags, score, and dates" storageKey="endedFields" alwaysOpen={wide && !showsReview}>
 						{@render recommendation()}
+						{@render tags()}
 						{@render after()}
 						{@render scoreAndDuration()}
 						{@render addedDate()}
 					</FoldSection>
 				{:else}
-					<FoldSection label="Recommendation, order, dates, and runs" storageKey="pendingFields" alwaysOpen={wide && !showsReview}>
+					<FoldSection label="Recommendation, tags, order, and dates" storageKey="pendingFields" alwaysOpen={wide && !showsReview}>
 						{@render recommendation()}
+						{@render tags()}
 						{@render after()}
 						{#if entry.status === "active"}
 							<!-- A date that passed stays, so that the user can start a rhythm from it. -->

@@ -14,6 +14,8 @@ import DeleteBacklogDialog from "#lib/components/delete-backlog-dialog.svelte";
 import EntryDialog from "#lib/components/entry-dialog.svelte";
 import EntryPanel from "#lib/components/entry-panel.svelte";
 import ErrorMessage from "#lib/components/error-message.svelte";
+import FilterButtons from "#lib/components/filter-buttons.svelte";
+import { isStoredOpen } from "#lib/components/fold-section.svelte";
 import History from "#lib/components/history.svelte";
 import Ranking from "#lib/components/ranking.svelte";
 import RankingDialog from "#lib/components/ranking-dialog.svelte";
@@ -23,7 +25,7 @@ import { type Backlog, type DbEntry, deleteEntries, isEnded } from "#lib/db.ts";
 import { saveDraft } from "#lib/drafts.ts";
 import { EntryStore } from "#lib/entry-store.svelte.ts";
 import { errorText } from "#lib/errors.ts";
-import { NO_FILTERS } from "#lib/filters.ts";
+import { knownChoice, NO_FILTERS } from "#lib/filters.ts";
 import { refocus, returnFocus } from "#lib/focus.ts";
 import { duration, finishTransitions, messageMotion } from "#lib/motion.ts";
 import { Order, orderNews } from "#lib/order.ts";
@@ -32,6 +34,7 @@ import { loadWidth, PANEL_MOTION, PANELS } from "#lib/panels.ts";
 import { besideGone, shownIds, tabStopTitle, titleOf } from "#lib/selection.ts";
 import { MOD, shortcut } from "#lib/shortcuts.ts";
 import type { Sort } from "#lib/sort.ts";
+import { tagNames } from "#lib/tags.ts";
 
 type Props = {
 	backlog: Backlog;
@@ -65,6 +68,10 @@ let all = $state<AllEntries>();
 let rankingDialog: RankingDialog;
 let query = $state("");
 let filters = $state.raw(NO_FILTERS);
+// The tags that filter Up next, apart from the filters of All.
+let tagChoice = $state.raw(NO_FILTERS.tags);
+const TAGS_KEY = "upNextFilters";
+let tagsOpen = $state(isStoredOpen(TAGS_KEY));
 let sort = $state<Sort | null>({ key: "title", desc: false });
 let page = $state(1);
 let editOpen = $state(false);
@@ -77,6 +84,15 @@ let added = $state<string | null>(null);
 let addedTimer: ReturnType<typeof setTimeout> | undefined;
 
 const selected = $derived(entries?.find((e) => e.id === selectedId) ?? null);
+
+// Only the tags that an entry of Up next has.
+const upNextTags = $derived.by(() => {
+	const order = new Order(entries ?? []);
+	return tagNames(
+		(entries ?? []).filter((e) => !isEnded(e.status) && !order.waitsFor(e)),
+	);
+});
+const upNextChoice = $derived(knownChoice(tagChoice, upNextTags));
 
 // A new status or a change of the runs can move the next entry in or out of Up next, which the user did not ask for.
 const news = $derived.by(() => {
@@ -288,7 +304,7 @@ function onkeydown(e: KeyboardEvent) {
 			<PlusIcon />
 			Add entry
 		</button>
-		<div class="w-full">
+		<div class="flex w-full items-center gap-1 @lg:gap-2">
 		<div class="inline-flex gap-0.5 rounded-md bg-selected p-0.5" role="group" aria-label="View">
 			{#each VIEWS as name, i (name)}
 				<button
@@ -302,6 +318,18 @@ function onkeydown(e: KeyboardEvent) {
 				</button>
 			{/each}
 		</div>
+		<!-- A user without tags has nothing to filter here. -->
+		{#if view === "Up next" && upNextTags.length > 0}
+			<div class="ml-auto flex gap-1 @lg:gap-2">
+				<FilterButtons
+					compact
+					count={upNextChoice.include.length + upNextChoice.exclude.length}
+					bind:open={tagsOpen}
+					storageKey={TAGS_KEY}
+					onClear={() => (tagChoice = NO_FILTERS.tags)}
+				/>
+			</div>
+		{/if}
 		</div>
 	</header>
 
@@ -313,6 +341,10 @@ function onkeydown(e: KeyboardEvent) {
 				{selectedId}
 				onSelect={select}
 				onStatus={(id, status) => store.save([id], { status })}
+				tags={upNextTags}
+				choice={upNextChoice}
+				filtersOpen={tagsOpen}
+				onChoose={(choice) => (tagChoice = choice)}
 			/>
 		{:else if view === "History"}
 			<History {entries} {selectedId} onSelect={select} />
@@ -335,6 +367,7 @@ function onkeydown(e: KeyboardEvent) {
 				covered={isCovered}
 				onSelect={select}
 				onChange={(ids, change) => store.save(ids, change)}
+				onTags={(tags) => store.saveTags(tags)}
 				onDelete={askToDelete}
 				bind:query
 				bind:filters
@@ -455,11 +488,15 @@ function onkeydown(e: KeyboardEvent) {
 			blocker || view === "All" || (view === "Ranking" && isEnded(entry.status));
 		if (!inView) view = isEnded(entry.status) ? "History" : "Up next";
 		await tick();
-		// The search, the filters, or the page can hide it.
-		const isHidden = view === "All" && !shownIds().includes(entry.id);
+		// The search, the filters, the tags, or the page can hide it.
+		const isHidden = !shownIds().includes(entry.id);
 		const notes = [
 			blocker && ` It waits for "${blocker.title}".`,
-			isHidden && " This page of All does not show it.",
+			isHidden && view === "All" && " This page of All does not show it.",
+			isHidden &&
+				view === "Up next" &&
+				!blocker &&
+				" The selected tags hide it.",
 		].filter(Boolean);
 		added = `Added "${entry.title}"${notes.length > 0 ? "." : ""}${notes.join("")}`;
 		clearTimeout(addedTimer);

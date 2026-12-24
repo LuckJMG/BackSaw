@@ -28,3 +28,17 @@ test("a change of one entry does not count it", () => {
 		"Score saved",
 	);
 });
+
+test("a group says the tag that it got or lost, but not a new name", () => {
+	const change = (before: string[], after: string[]) =>
+		changeMessage(
+			{
+				previous: [1, 2].map((id) => entry({ id, tags: before })),
+				field: "tags",
+			},
+			[1, 2].map((id) => entry({ id, tags: after })),
+		);
+	expect(change(["RPG"], ["RPG", "Short"])).toBe('"Short" added to 2 entries');
+	expect(change(["RPG"], [])).toBe('"RPG" removed from 2 entries');
+	expect(change(["Rol"], ["RPG"])).toBe("Tags saved for 2 entries");
+});

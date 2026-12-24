@@ -1,6 +1,7 @@
-use rusqlite::{params, Connection, ErrorCode, Transaction};
+use rusqlite::{params, Connection, ErrorCode, Row, Transaction};
+use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fmt::Display;
 use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
@@ -54,7 +55,7 @@ impl BacklogInput {
 
 // The version of the export file. An export from before version 1 of BackSaw has none, which is 0.
 // Increase it when an older app would lose or misread something in the file.
-const FILE_VERSION: u32 = 1;
+const FILE_VERSION: u32 = 2;
 
 // Apart from the envelope, because the rest of a newer file can have a different shape.
 #[derive(Deserialize)]
@@ -118,6 +119,9 @@ pub struct EntryInput {
     pub recommender: Option<String>,
     // Its place in the ranking of the backlog, where a lower one is better. Only their order counts.
     pub rank: Option<i64>,
+    // The names that the user writes to classify it. An export from before this field has none.
+    #[serde(default)]
+    pub tags: Vec<String>,
 }
 
 fn never() -> String {
@@ -158,6 +162,17 @@ impl EntryInput {
         }
         if !REPEATS.contains(&self.repeats.as_str()) {
             return Err(unknown_option_err("repeat", &self.repeats, REPEATS));
+        }
+        let mut tags = HashSet::new();
+        for tag in &self.tags {
+            if tag.trim().is_empty() {
+                return Err("Write a name for each tag.".to_string());
+            }
+            if !tags.insert(tag) {
+                return Err(format!(
+                    "The tag \"{tag}\" is there two times, remove one of them."
+                ));
+            }
         }
         let run_dates = self.earlier.iter().flat_map(|r| [&r.started, &r.ended]);
         for date in [&self.added, &self.started, &self.ended, &self.released]
@@ -207,7 +222,8 @@ const REPEATS: &[&str] = &["never", "week", "two-weeks", "month"];
 
 // Each one takes a data file to the next version, and `user_version` counts the ones that ran.
 // Users have files of every published version, so add one at the end and never change an old one.
-const MIGRATIONS: &[&str] = &["CREATE TABLE IF NOT EXISTS backlogs (
+const MIGRATIONS: &[&str] = &[
+    "CREATE TABLE IF NOT EXISTS backlogs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE COLLATE NOCASE,
     unit TEXT,
@@ -242,13 +258,16 @@ CREATE TABLE IF NOT EXISTS entries (
 );
 -- A delete looks for the entries of a backlog and for the ones after an entry.
 CREATE INDEX IF NOT EXISTS entries_backlog ON entries(backlog_id);
-CREATE INDEX IF NOT EXISTS entries_after ON entries(after)"];
+CREATE INDEX IF NOT EXISTS entries_after ON entries(after)",
+    // JSON, like the earlier runs.
+    "ALTER TABLE entries ADD COLUMN tags TEXT NOT NULL DEFAULT '[]'",
+];
 
 const SELECT_BACKLOGS: &str =
     "SELECT id, name, unit, icon, template, site FROM backlogs ORDER BY position, id";
-const SELECT_ENTRIES: &str = "SELECT id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released, missing, recommender, rank, repeats FROM entries WHERE backlog_id = ?1 ORDER BY id";
-const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released, missing, recommender, rank, repeats) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18)";
-const UPDATE: &str = "UPDATE entries SET title = ?2, rating = ?3, status = ?4, score = ?5, duration = ?6, interest = ?7, review = ?8, added = ?9, started = ?10, ended = ?11, earlier = ?12, after = ?13, released = ?14, missing = ?15, recommender = ?16, rank = ?17, repeats = ?18 WHERE id = ?1";
+const SELECT_ENTRIES: &str = "SELECT id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released, missing, recommender, rank, repeats, tags FROM entries WHERE backlog_id = ?1 ORDER BY id";
+const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released, missing, recommender, rank, repeats, tags) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19)";
+const UPDATE: &str = "UPDATE entries SET title = ?2, rating = ?3, status = ?4, score = ?5, duration = ?6, interest = ?7, review = ?8, added = ?9, started = ?10, ended = ?11, earlier = ?12, after = ?13, released = ?14, missing = ?15, recommender = ?16, rank = ?17, repeats = ?18, tags = ?19 WHERE id = ?1";
 
 fn unknown_option_err(field: &str, value: &str, options: &[&str]) -> String {
     format!(
@@ -283,13 +302,14 @@ fn sql_err(e: rusqlite::Error) -> String {
     }
 }
 
-fn runs_to_json(runs: &[Run]) -> Result<String, String> {
-    serde_json::to_string(runs).map_err(unexpected)
+fn to_json(value: &impl Serialize) -> Result<String, String> {
+    serde_json::to_string(value).map_err(unexpected)
 }
 
-fn runs_from_json(json: &str) -> rusqlite::Result<Vec<Run>> {
-    serde_json::from_str(json).map_err(|e| {
-        rusqlite::Error::FromSqlConversionFailure(11, rusqlite::types::Type::Text, Box::new(e))
+fn from_json<T: DeserializeOwned>(row: &Row, column: &str) -> rusqlite::Result<T> {
+    let index = row.as_ref().column_index(column)?;
+    serde_json::from_str(&row.get::<_, String>(index)?).map_err(|e| {
+        rusqlite::Error::FromSqlConversionFailure(index, rusqlite::types::Type::Text, Box::new(e))
     })
 }
 
@@ -326,13 +346,14 @@ fn write_entry(
             input.added,
             input.started,
             input.ended,
-            runs_to_json(&input.earlier)?,
+            to_json(&input.earlier)?,
             input.after,
             input.released,
             input.missing,
             input.recommender,
             input.rank,
             input.repeats,
+            to_json(&input.tags)?,
         ],
     )
     .map_err(sql_err)
@@ -497,13 +518,14 @@ fn list(conn: &Connection, backlog_id: i64) -> Result<Vec<Entry>, String> {
                     added: r.get("added")?,
                     started: r.get("started")?,
                     ended: r.get("ended")?,
-                    earlier: runs_from_json(&r.get::<_, String>("earlier")?)?,
+                    earlier: from_json(r, "earlier")?,
                     after: r.get("after")?,
                     released: r.get("released")?,
                     missing: r.get("missing")?,
                     recommender: r.get("recommender")?,
                     rank: r.get("rank")?,
                     repeats: r.get("repeats")?,
+                    tags: from_json(r, "tags")?,
                 },
             })
         })
@@ -862,6 +884,7 @@ mod tests {
             missing: true,
             recommender: Some("Ana".to_string()),
             rank: Some(2),
+            tags: vec!["co-op".to_string()],
         }
     }
 
@@ -922,6 +945,14 @@ mod tests {
                 }],
                 ..valid()
             },
+            EntryInput {
+                tags: vec![" ".into()],
+                ..valid()
+            },
+            EntryInput {
+                tags: vec!["co-op".into(), "co-op".into()],
+                ..valid()
+            },
         ];
         for input in invalid {
             assert!(input.verify().is_err());
@@ -963,6 +994,21 @@ mod tests {
         assert_eq!(entry.ended, None);
         assert_eq!(entry.review.as_deref(), Some("R"));
         assert!(entry.earlier.is_empty());
+        assert!(entry.tags.is_empty());
+    }
+
+    #[test]
+    fn a_data_file_of_version_1_has_no_tags() {
+        let mut c = Connection::open_in_memory().unwrap();
+        c.execute_batch(MIGRATIONS[0]).unwrap();
+        c.execute_batch(
+            "INSERT INTO backlogs (id, name) VALUES (1, 'Games');
+            INSERT INTO entries (backlog_id, title) VALUES (1, 'Hades');
+            PRAGMA user_version = 1",
+        )
+        .unwrap();
+        migrate(&mut c, MIGRATIONS).unwrap();
+        assert!(list(&c, 1).unwrap()[0].input.tags.is_empty());
     }
 
     #[test]
@@ -996,6 +1042,7 @@ mod tests {
         assert!(listed[0].input.missing);
         assert_eq!(listed[0].input.recommender.as_deref(), Some("Ana"));
         assert_eq!(listed[0].input.rank, Some(2));
+        assert_eq!(listed[0].input.tags, ["co-op"]);
         assert_eq!(listed[0].input.earlier[0].ended.as_deref(), Some("2019"));
         assert!(list(&c, books).unwrap().is_empty());
     }
@@ -1155,6 +1202,13 @@ mod tests {
             import(&mut c, &bad).err().unwrap(),
             "\"Hades\" in \"Games\": The score must be more than 0."
         );
+        let twice = export(&c)
+            .unwrap()
+            .replace("\"co-op\"", "\"co-op\", \"co-op\"");
+        assert_eq!(
+            import(&mut c, &twice).err().unwrap(),
+            "\"Hades\" in \"Games\": The tag \"co-op\" is there two times, remove one of them."
+        );
         let missing = import(&mut c, r#"{"games":[]}"#).err().unwrap();
         assert!(
             missing.starts_with("BackSaw cannot read this file"),
@@ -1257,19 +1311,19 @@ mod tests {
         let games = add_backlog_named(&c, "Games");
         insert(&c, games, valid()).unwrap();
         // A copy that a failed update left.
-        std::fs::write(dir.join("backsaw-v1.db"), "partial").unwrap();
+        std::fs::write(dir.join("backsaw-v2.db"), "partial").unwrap();
 
         // The most dangerous change, because the entries belong to the table that goes away.
         let replace_table = "CREATE TABLE new AS SELECT * FROM backlogs;
             DROP TABLE backlogs; ALTER TABLE new RENAME TO backlogs";
-        let bad = [MIGRATIONS[0], "DROP TABLE entries; not sql"];
+        let bad = [MIGRATIONS, &["DROP TABLE entries; not sql"]].concat();
         assert!(migrate(&mut c, &bad).is_err());
-        migrate(&mut c, &[MIGRATIONS[0], replace_table]).unwrap();
+        migrate(&mut c, &[MIGRATIONS, &[replace_table]].concat()).unwrap();
         assert_eq!(list(&c, games).unwrap().len(), 1);
         drop(c);
 
         assert!(open_file(&file).err().unwrap().contains("newer version"));
-        let copy = open_file(&dir.join("backsaw-v1.db")).unwrap();
+        let copy = open_file(&dir.join("backsaw-v2.db")).unwrap();
         assert_eq!(list(&copy, games).unwrap().len(), 1);
         drop(copy);
         std::fs::remove_dir_all(&dir).unwrap();
@@ -1332,7 +1386,7 @@ mod tests {
 
     #[test]
     fn a_newer_file_says_to_update() {
-        let e = import(&mut conn(), r#"{"version":2,"lists":[]}"#).err();
+        let e = import(&mut conn(), r#"{"version":3,"lists":[]}"#).err();
         assert!(e.unwrap().contains("update the app"));
     }
 

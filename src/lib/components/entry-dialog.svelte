@@ -30,7 +30,9 @@ import { untrack } from "svelte";
 import Checkbox from "#lib/components/checkbox.svelte";
 import DateField from "#lib/components/date-field.svelte";
 import EntryPicker from "#lib/components/entry-picker.svelte";
-import FoldSection from "#lib/components/fold-section.svelte";
+import FoldSection, {
+	isStoredOpen,
+} from "#lib/components/fold-section.svelte";
 import HaveItField from "#lib/components/have-it-field.svelte";
 import InterestLabel from "#lib/components/interest-label.svelte";
 import Modal from "#lib/components/modal.svelte";
@@ -87,8 +89,8 @@ let form = $state({ ...EMPTY, ...loadDraft<typeof EMPTY>("entry", backlogId) });
 let start = $state.raw({ ...EMPTY });
 // A draft that waits while the user adds the next entry of a different one.
 let waitingDraft = $state.raw<typeof EMPTY | null>(null);
-const isOrderOpen = () => localStorage.getItem("orderFields") === "open";
-let orderOpen = $state(isOrderOpen());
+const ORDER_KEY = "orderFields";
+let orderOpen = $state(isStoredOpen(ORDER_KEY));
 let hasOldDraft = $state(false);
 let bulk = $state(false);
 // The title of the last entry, while the dialog stays open and covers the message of the view.
@@ -104,7 +106,7 @@ function reset() {
 	form = waitingDraft ?? { ...start };
 	hasOldDraft = waitingDraft !== null;
 	waitingDraft = null;
-	orderOpen = form.after !== null || isOrderOpen();
+	orderOpen = form.after !== null || isStoredOpen(ORDER_KEY);
 }
 
 function startNext(entry: DbEntry) {
@@ -271,7 +273,7 @@ async function submit() {
 				? "Recommendation, order, and next release"
 				: isEnded(form.status)
 					? "Recommendation, order, and score"
-					: "Recommendation and order"} storageKey="orderFields" bind:open={orderOpen}>
+					: "Recommendation and order"} storageKey={ORDER_KEY} bind:open={orderOpen}>
 			<RecommenderField bind:value={form.recommender} />
 			<div class="col-span-full">
 				<EntryPicker

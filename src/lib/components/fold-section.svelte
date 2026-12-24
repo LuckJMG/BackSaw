@@ -1,3 +1,8 @@
+<script module lang="ts">
+export const isStoredOpen = (storageKey: string) =>
+	localStorage.getItem(storageKey) === "open";
+</script>
+
 <script lang="ts">
 import ChevronRightIcon from "@lucide/svelte/icons/chevron-right";
 import type { Snippet } from "svelte";
@@ -18,7 +23,7 @@ let { label, storageKey, open = $bindable(), children }: Props = $props();
 
 const id = $props.id();
 // svelte-ignore state_referenced_locally (the key of a section does not change)
-open ??= localStorage.getItem(storageKey) === "open";
+open ??= isStoredOpen(storageKey);
 let content = $state<HTMLElement>();
 
 function toggle() {

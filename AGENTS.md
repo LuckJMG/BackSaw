@@ -11,7 +11,7 @@ The owner made these decisions. Ask before you change one.
 - The rating scale is fixed at 1 to 7: Blasphemy, Horrible, Bad, Neutral, Good, Excellent, Masterpiece. More steps make near-duplicate labels. Do not make the scale configurable.
 - Entries are generic. Do not add a field or a rule for one type of media. The user decides how to classify entries.
 - Priority and ranking belong to one backlog and live inside it. There is no global one.
-- The app has no view for statistics. Before you add a number, ask what it helps the user remember, organize, or plan.
+- The app has no statistics, and does not store data only to analyze it later. It is only to manage the backlog. A user who wants statistics can export the backlogs and use a different tool. Before you add a number, ask what it helps the user remember, organize, or plan.
 - Duration is an amount of time or progress with no fixed unit, such as hours, minutes, or pages. The user can set a unit for each backlog. Do not assume hours in code or labels.
 - The UI uses own components, so that the app gets its own personality without generic code. Do not add shadcn-svelte, bits-ui, or a different component library.
 - Add a dependency only if the app cannot work well without it.

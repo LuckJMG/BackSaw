@@ -204,6 +204,10 @@
 - Rejected: a mark for the parts that the user watched, because the app would become a tracker of episodes.
 - Agent choices: no time, "Never" as the first value, and the same order in the list on the day of a release.
 
+## Statistics and tags
+- Decision (user, 2026-12-24): no statistics in the app. A user who wants them exports the backlogs and analyzes the data in a tool made for that. Reason: the app is only to manage the backlog. This also removes the postponed statistics by recommender.
+- Consequence: no tags for now, because the user wanted them for statistics. If the user needs to choose by the situation, such as "coop", tags as a filter of Up next can come back.
+
 ## Personal ranking
 - Decisions (user, 2026-12-23): the ranking can contradict the rating, dropped entries are in it, and an entry needs no rating. Reason: it is a separate system, and a user can drop something because it is very bad.
 - Decisions (user, 2026-12-23): "Not placed yet" goes above the ranking and goes away when it is empty. The question is "Is A better than B?", about the entry to place. The binary search goes to the end.

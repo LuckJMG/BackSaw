@@ -193,7 +193,7 @@ A run is one time that the user goes through an entry. An entry stays in History
 
 This view orders what the user tried, from the best to the worst. It is apart from the rating, so the two can disagree: the rating says how good an entry was, and the ranking says which one the user prefers. Every entry of History can have a place, also a dropped one and one without a rating.
 
-- The entries without a place go first, in the group "Not placed yet", because they are what is left to do. It shows the last three that ended, so that it does not hide the ranking, and goes away when it is empty. Nothing else reminds the user of them.
+- The entries without a place go first, in the group "Not placed yet", because they are what is left to do. It shows the last three that ended or that the user added, so that it does not hide the ranking, and goes away when it is empty. Nothing else reminds the user of them.
 - "Place" opens a dialog that asks "Is Hades better than Celeste?" until only one position is left. The entry to place stays first in every question, so that the user reads only one new title. There is no answer for a tie, because the app would then have to invent an order.
 - The question shows only the titles, because a rating would influence the answer. "Better" is above "Worse", as in the list, and the up and down arrow keys answer.
 - Each entry saves its place after its last question. "Back" returns to the question before, also to the one of the entry before it. If the user closes the dialog, only the current entry stays as it was.

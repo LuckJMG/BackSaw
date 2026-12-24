@@ -80,3 +80,15 @@ test("the ranking shows only entries that ended once", () => {
 	expect(unplaced.map((e) => e.id)).toEqual([4]);
 	expect(rankedIds(entries)).toEqual([2, 3, 1]);
 });
+
+test("the last entry that ended or came to the backlog is the first one to place", () => {
+	const ended = (id: number, added: string, ended: string | null) =>
+		entry({ id, status: "finished", added, ended });
+	const { unplaced } = splitByRank([
+		ended(1, "2024-01-01", "2026-12-20"),
+		ended(2, "2025-01-01", null),
+		ended(3, "2026-12-24", "2019"),
+		ended(4, "2026-12-24", null),
+	]);
+	expect(unplaced.map((e) => e.id)).toEqual([4, 3, 1, 2]);
+});

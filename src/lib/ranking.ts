@@ -22,11 +22,19 @@ export function rankedIds(entries: DbEntry[]): number[] {
 		.map((e) => e.id);
 }
 
+// An entry that ended long ago can be new in the backlog.
+const lastDate = ({ ended, added }: DbEntry) =>
+	[ended ?? "", added ?? ""].toSorted()[1];
+
 export function splitByRank(entries: DbEntry[]) {
 	const ended = endedEntries(entries);
 	return {
 		placed: ended.filter((e) => e.rank !== null).toSorted(byRank),
-		unplaced: ended.filter((e) => e.rank === null),
+		unplaced: ended
+			.filter((e) => e.rank === null)
+			.toSorted(
+				(a, b) => lastDate(b).localeCompare(lastDate(a)) || b.id - a.id,
+			),
 	};
 }
 

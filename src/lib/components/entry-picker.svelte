@@ -55,8 +55,10 @@ function onkeydown(e: KeyboardEvent) {
 	if (step && !open) show();
 	else if (step)
 		current = Math.max(0, Math.min(found.length - 1, current + step));
-	else if (e.key === "Enter" && open) pick(found[current]);
-	else if (e.key === "Escape" && open) {
+	else if (e.key === "Enter" && open) {
+		if (current < 0 && value) onChange(null);
+		pick(found[current]);
+	} else if (e.key === "Escape" && open) {
 		// Escape closes only the list, not the panel or the dialog around it.
 		e.stopPropagation();
 		open = false;
@@ -87,10 +89,11 @@ function onkeydown(e: KeyboardEvent) {
 				oninput={() => {
 					show();
 					query = input.value;
-					current = 0;
+					// An empty field removes the entry, so Enter must not pick the first one of the list.
+					current = query.trim() === "" ? -1 : 0;
 				}}
 				onblur={() => {
-					// An empty field removes the entry. Any other text is only a search.
+					// Any other text is only a search.
 					if (query?.trim() === "" && value) onChange(null);
 					open = false;
 					query = null;

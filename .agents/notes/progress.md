@@ -261,3 +261,4 @@
 - Rejected presets: music, web novels, board games, podcasts, and courses. The user can use "Other…".
 - Findings (2026-12-23): Letterboxd shows an average of 5 and the minutes. IMDb shows a movie as "2h 49m", so it is only for series. Letterboxd answers with an error to a slash or a backslash in a title, so the app sends a space.
 - Agent choices: the backlog keeps the address and not the name of the preset, and no shortcut opens the search.
+- Decision (user, 2026-12-24): a high interest is 1.25 and not 1.2, so that it cancels the 0.8 of an entry that the user does not have. Low stays at 0.8, the inverse of high.

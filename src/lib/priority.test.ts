@@ -30,6 +30,16 @@ test("what the user does not have goes first only if it is much better", () => {
 	expect(first(9)).toBe(1);
 });
 
+test("a high interest makes up for what the user does not have", () => {
+	for (let duration = 1; duration <= 100; duration++) {
+		const wanted = entry({ id: 1, duration, interest: "high", missing: true });
+		const owned = entry({ id: 2, duration });
+		// Equal entries keep the order of the list.
+		expect(byPriority([wanted, owned])[0]).toBe(wanted);
+		expect(byPriority([owned, wanted])[0]).toBe(owned);
+	}
+});
+
 test("an entry without a score or a duration goes last", () => {
 	const out = byPriority([
 		entry({ id: 1, score: null }),

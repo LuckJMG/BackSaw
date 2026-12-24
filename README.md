@@ -19,7 +19,7 @@ You create a backlog for each kind of thing and choose how to measure its durati
 
 $$\text{priority} = \frac{\text{score}}{\text{duration}} \times \text{interest} \times \text{availability}$$
 
-This is why a great game of 4 hours goes before a great game of 100, which can wait for your next vacation. The interest is your say in the matter, and it is 1.2 if it is high, 1 if it is neutral, and 0.8 if it is low. The availability is 1 if you have the entry and 0.8 if you do not have it yet, so what is already on your shelf usually goes first.
+This is why a great game of 4 hours goes before a great game of 100, which can wait for your next vacation. The interest is your say in the matter, and it is 1.25 if it is high, 1 if it is neutral, and 0.8 if it is low. The availability is 1 if you have the entry and 0.8 if you do not have it yet, so what is already on your shelf usually goes first. A high interest makes up for not having it.
 
 ## Features
 

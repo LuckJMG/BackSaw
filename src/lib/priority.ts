@@ -4,7 +4,8 @@ import { futureRelease } from "./release";
 
 const INTEREST_MULTIPLIER: Record<EntryInterest, number> = {
 	neutral: 1.0,
-	high: 1.2,
+	// The inverse of low and of what the user does not have, so that they cancel each other.
+	high: 1.25,
 	low: 0.8,
 };
 
@@ -26,11 +27,10 @@ export function whyUnranked(e: DbEntry, now: string): string | null {
 // Zero is the end of the order, because a score is always more than 0.
 function priority(e: DbEntry): number {
 	if (e.score === null || e.duration === null) return 0;
-	return (
-		(e.score / e.duration) *
-		INTEREST_MULTIPLIER[e.interest] *
-		(e.missing ? MISSING_MULTIPLIER : 1)
-	);
+	// The two factors go first, because with the score a rounding error can break their tie.
+	const factor =
+		INTEREST_MULTIPLIER[e.interest] * (e.missing ? MISSING_MULTIPLIER : 1);
+	return (e.score / e.duration) * factor;
 }
 
 // The entries to start first come first.

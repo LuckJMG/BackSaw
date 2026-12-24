@@ -623,16 +623,31 @@ fn import(conn: &mut Connection, json: &str) -> Result<Vec<Backlog>, String> {
         }
         inserted.push(backlog);
     }
-    // Only now, because an import that fails must not touch the copy of the last one.
-    if let Some(copy) = import_copy(&tx) {
-        write_file(&copy, &before).map_err(|e| {
-            eprintln!("The copy failed: {e}");
-            "BackSaw cannot keep a copy of your backlogs, free some space and try again."
-                .to_string()
-        })?;
+    let Some(copy) = import_copy(&tx) else {
+        tx.commit().map_err(sql_err)?;
+        return Ok(inserted);
+    };
+    let copy_err = |e: std::io::Error| {
+        eprintln!("The copy failed: {e}");
+        "BackSaw cannot keep a copy of your backlogs, free some space and try again.".to_string()
+    };
+    // The copy of the last import waits here, because an undo that fails must not lose it.
+    let last = copy.with_extension("old");
+    let had_copy = copy.exists();
+    if had_copy {
+        std::fs::rename(&copy, &last).map_err(copy_err)?;
     }
-    tx.commit().map_err(sql_err)?;
-    Ok(inserted)
+    let result = write_file(&copy, &before)
+        .map_err(copy_err)
+        .and_then(|()| tx.commit().map_err(sql_err));
+    // The import is done or its error is known, so a problem with these files changes nothing.
+    let _ = match (&result, had_copy) {
+        (Ok(()), true) => std::fs::remove_file(&last),
+        (Ok(()), false) => Ok(()),
+        (Err(_), true) => std::fs::rename(&last, &copy),
+        (Err(_), false) => std::fs::remove_file(&copy),
+    };
+    result.map(|()| inserted)
 }
 
 fn export(conn: &Connection) -> Result<String, String> {
@@ -1266,6 +1281,33 @@ mod tests {
         assert!(import(&mut c, r#"{"backlogs":[{"name":" ","entries":[]}]}"#).is_err());
         assert_eq!(names(undo_last_import(&mut c).unwrap()), "Games");
         assert_eq!(names(undo_last_import(&mut c).unwrap()), "Books");
+        drop(c);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_failed_undo_keeps_the_copy() {
+        let dir = std::env::temp_dir().join(format!("backsaw-copy-test-{}", std::process::id()));
+        let mut c = open_file(&dir.join("backsaw.db")).unwrap();
+        add_backlog_named(&c, "Games");
+        // The broken reference makes only the commit fail, as a full disk can.
+        c.execute_batch(
+            "CREATE TABLE parent (id INTEGER PRIMARY KEY);
+            CREATE TABLE child (id REFERENCES parent(id) DEFERRABLE INITIALLY DEFERRED);
+            CREATE TRIGGER broken AFTER INSERT ON backlogs BEGIN INSERT INTO child VALUES (1); END",
+        )
+        .unwrap();
+        let books = r#"{"version":1,"backlogs":[{"name":"Books","entries":[]}]}"#;
+        assert!(import(&mut c, books).is_err());
+        assert!(!import_copy(&c).unwrap().exists());
+
+        c.execute_batch("INSERT INTO parent VALUES (1)").unwrap();
+        import(&mut c, books).unwrap();
+        c.execute_batch("PRAGMA foreign_keys = OFF; DELETE FROM parent; DELETE FROM child; PRAGMA foreign_keys = ON")
+            .unwrap();
+        assert!(undo_last_import(&mut c).is_err());
+        let copy = std::fs::read_to_string(import_copy(&c).unwrap()).unwrap();
+        assert!(copy.contains("Games"));
         drop(c);
         std::fs::remove_dir_all(&dir).unwrap();
     }

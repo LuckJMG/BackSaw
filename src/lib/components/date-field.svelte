@@ -55,6 +55,11 @@ function change() {
 				{disabled}
 				autocomplete="off"
 				{value}
+				{@attach (input) => {
+					// When the app changes the value, an old error must not stay.
+					value;
+					input.setCustomValidity("");
+				}}
 				oninput={() => input.setCustomValidity("")}
 				onchange={change}
 			/>

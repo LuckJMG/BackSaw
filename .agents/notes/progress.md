@@ -95,6 +95,8 @@
 - Requirement: the calendar goes from years to months to days, and the user can stop at any step.
 - Requirement: a filter can also exclude a value, with a second click.
 - Requirement: the panel buttons do not move when the panel expands.
+- Requirement (user, 2026-12-24): the layout of the expanded entry uses its space, and is not the one of the small panel.
+- Agent choices (2026-12-24): the fields at the left and the review at the right. A pending entry without a review shows the section in the second column.
 - Decision: the identifier uses the name `luckjmg`.
 - Decision: a screenshot at any moment of use must make sense. It is a design rule in `DESIGN.md`.
 - Requirement: Settings stays visible with the sidebar closed. Animations exist, and the user can turn them off or change the speed. All rows of History have the same height. The user can order the backlogs by hand.

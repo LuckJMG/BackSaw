@@ -16,15 +16,22 @@ type Props = {
 	storageKey: string;
 	// Opens it without a change to what the app remembers.
 	open?: boolean;
+	// Shows the content without the button, where there is space for it.
+	alwaysOpen?: boolean;
 	children: Snippet;
 };
 
-let { label, storageKey, open = $bindable(), children }: Props = $props();
+let { label, storageKey, open = $bindable(), alwaysOpen = false, children }: Props = $props();
 
 const id = $props.id();
 // svelte-ignore state_referenced_locally (the key of a section does not change)
 open ??= isStoredOpen(storageKey);
 let content = $state<HTMLElement>();
+
+// The end of `alwaysOpen` must not lose a value that is not saved.
+$effect.pre(() => {
+	if (!alwaysOpen && content?.querySelector("input:invalid")) open = true;
+});
 
 function toggle() {
 	// A closed section would lose a value that is not saved, so it stays open and shows the reason.
@@ -39,18 +46,25 @@ function toggle() {
 </script>
 
 <section>
-	<button
-		type="button"
-		class="btn btn-ghost -ml-3"
-		aria-expanded={open}
-		aria-controls={open ? id : undefined}
-		onclick={toggle}
-	>
-		<ChevronRightIcon class={["transition-transform", open && "rotate-90"]} />
-		{label}
-	</button>
-	{#if open}
-		<div {id} bind:this={content} class="grid grid-cols-2 gap-4 pt-2" transition:slide={{ duration: duration(150) }}>
+	{#if !alwaysOpen}
+		<button
+			type="button"
+			class="btn btn-ghost -ml-3"
+			aria-expanded={open}
+			aria-controls={open ? id : undefined}
+			onclick={toggle}
+		>
+			<ChevronRightIcon class={["transition-transform", open && "rotate-90"]} />
+			{label}
+		</button>
+	{/if}
+	{#if open || alwaysOpen}
+		<div
+			{id}
+			bind:this={content}
+			class={["grid grid-cols-2 gap-4", !alwaysOpen && "pt-2"]}
+			transition:slide={{ duration: duration(150) }}
+		>
 			{@render children()}
 		</div>
 	{/if}

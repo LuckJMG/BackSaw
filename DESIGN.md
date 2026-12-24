@@ -225,6 +225,7 @@ A selected entry opens in a panel at the right of the list, for a look and for q
 
 - The buttons of the panel stay in the same place when it expands or collapses. The delete button is at the end of the entry, away from the buttons that only change the view.
 - The fields and their buttons are 304 px wide at most, which is the space of the first width. Only the title and the review use more, because the other values are short.
+- The expanded entry has two columns if the main area has 768 px or more. The fields keep their 304 px at the left, and the review takes the rest, up to 672 px, so that both are in sight. The title and the rating go above both columns. An entry without a review shows the fields of the section in the second column, with no button to close them. A narrower area keeps one column.
 - When the panel opens or closes, the list changes its width at the same pace, and the columns that do not fit fold at the same time. When the panel expands, it slides over the list with a border and a shadow, so that its edge is clear.
 - The list keeps 384 px next to the panel. If there is no space for both, the panel covers the end of the list and has a shadow.
 - A narrow list hides what the open entry already shows. In Up next, it hides the score. In All, it hides the score, the duration, the interest, and the dates, and in History, the status.
@@ -241,6 +242,7 @@ The panel first shows what helps at the current moment of the entry. The rest is
 
 - The label of the section names the main fields that it holds, because a word such as "More" hides them. It fits in one line of the panel.
 - The earlier runs that exist are always in sight.
+- An expanded entry without a review always shows the section, because it has the space.
 - The app remembers if the section is open, apart for ended entries and for the others.
 - The section does not close while a field in it has a value that is not valid.
 

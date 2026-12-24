@@ -15,7 +15,7 @@ const only = <T>(...include: T[]) => ({ include, exclude: [] });
 const not = <T>(...exclude: T[]) => ({ include: [], exclude });
 
 const matches = (over: Partial<DbEntry>, filters: Partial<Filters>) =>
-	matchesFilters(entry(over), { ...NO_FILTERS, ...filters });
+	matchesFilters(entry(over), { ...NO_FILTERS, ...filters }, "2026-12-24");
 
 test("a date or a status can come from an earlier run", () => {
 	const over: Partial<DbEntry> = {
@@ -85,4 +85,26 @@ test("date ranges work with partial dates", () => {
 	expect(ended("2024-12-31", null, "2024-06")).toBe(false);
 	expect(ended("2023", "2024", null)).toBe(false);
 	expect(ended(null, "2024", null)).toBe(false);
+});
+
+test("what the user has filters only the pending entries", () => {
+	const future: Partial<DbEntry> = { missing: true, released: "2027-03" };
+	expect(matches({}, { possession: only("yes") })).toBe(true);
+	expect(matches({ missing: true }, { possession: only("no") })).toBe(true);
+	expect(matches(future, { possession: only("no") })).toBe(false);
+	expect(matches(future, { possession: only("not-out") })).toBe(true);
+	expect(matches({ status: "finished" }, { possession: only("yes") })).toBe(
+		false,
+	);
+	expect(matches({ status: "finished" }, { possession: not("yes") })).toBe(
+		true,
+	);
+});
+
+test("a recommender matches with a link and in any form of the name", () => {
+	const over = { recommender: "José: https://example.com" };
+	expect(matches(over, { recommender: only("jose") })).toBe(true);
+	expect(matches(over, { recommender: not("jose") })).toBe(false);
+	expect(matches({}, { recommender: only("jose") })).toBe(false);
+	expect(matches({}, { recommender: not("jose") })).toBe(true);
 });

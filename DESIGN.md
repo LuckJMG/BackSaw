@@ -208,7 +208,10 @@ This view has every entry of the backlog, to explore them. It keeps its search, 
 
 - Search finds a title as a person remembers it, so it ignores accents, case, symbols, and the order of the words. If no title matches, it accepts one typo in each word of four letters or more.
 - A click on a column title sorts by that column.
-- The Filter button opens a filter for each field above the list, and shows how many fields filter it. The app remembers if the filters are open. The first click on an option includes it, the second one excludes it, and the third one clears it. A line crosses an excluded option.
+- The Filter button opens the filters above the list, and shows how many fields filter it. The app remembers if the filters are open. The first click on an option includes it, the second one excludes it, and the third one clears it. A line crosses an excluded option.
+- A range has only "From" and "To", and no way to exclude, because each side already leaves out the rest.
+- "I have it" filters only the pending entries, with "Yes", "No", and "Not out yet". An included option hides all the other entries.
+- "Recommended by" has the names of the backlog, with the most used ones first. It shows six, and "more" shows the rest. Without names, the filter does not appear.
 
 A checkbox appears in the row under the pointer, to select several entries. With Shift, a click selects all the rows from the last one. The checkbox of the column titles selects every entry that the filters show, on all the pages.
 

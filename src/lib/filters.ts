@@ -1,3 +1,4 @@
+import { futureRelease } from "./dates";
 import {
 	type DbEntry,
 	type EntryInterest,
@@ -5,17 +6,24 @@ import {
 	type EntryStatus,
 	isEnded,
 } from "./db";
+import { recommenderKey } from "./recommender";
 import { shownStatus } from "./runs";
 
 export type Choice<T> = { include: T[]; exclude: T[] };
 type Range<T> = { from: T | null; to: T | null };
 
+export const POSSESSIONS = ["yes", "no", "not-out"] as const;
+export type Possession = (typeof POSSESSIONS)[number];
+
 // An empty choice or an empty range does not filter.
 export type Filters = {
 	status: Choice<EntryStatus>;
 	interest: Choice<EntryInterest>;
+	possession: Choice<Possession>;
 	// Null is an entry without a rating.
 	rating: Choice<EntryRating | null>;
+	// The keys of the names.
+	recommender: Choice<string>;
 	score: Range<number>;
 	duration: Range<number>;
 	added: Range<string>;
@@ -26,7 +34,9 @@ export type Filters = {
 export const NO_FILTERS: Filters = {
 	status: { include: [], exclude: [] },
 	interest: { include: [], exclude: [] },
+	possession: { include: [], exclude: [] },
 	rating: { include: [], exclude: [] },
+	recommender: { include: [], exclude: [] },
 	score: { from: null, to: null },
 	duration: { from: null, to: null },
 	added: { from: null, to: null },
@@ -74,7 +84,16 @@ function dateInRange(
 	);
 }
 
-export function matchesFilters(entry: DbEntry, filters: Filters): boolean {
+function possessionOf(entry: DbEntry, now: string): Possession {
+	if (!entry.missing) return "yes";
+	return futureRelease(entry, now) ? "not-out" : "no";
+}
+
+export function matchesFilters(
+	entry: DbEntry,
+	filters: Filters,
+	now: string,
+): boolean {
 	const runs = [entry, ...entry.earlier];
 	return (
 		isChosen(shownStatus(entry), filters.status) &&
@@ -82,7 +101,12 @@ export function matchesFilters(entry: DbEntry, filters: Filters): boolean {
 		(isEnded(entry.status)
 			? filters.interest.include.length === 0
 			: isChosen(entry.interest, filters.interest)) &&
+		// Only a pending entry can say that the user does not have it.
+		(entry.status === "pending"
+			? isChosen(possessionOf(entry, now), filters.possession)
+			: filters.possession.include.length === 0) &&
 		isChosen(entry.rating, filters.rating) &&
+		isChosen(recommenderKey(entry.recommender ?? ""), filters.recommender) &&
 		numberInRange(entry.score, filters.score) &&
 		numberInRange(entry.duration, filters.duration) &&
 		dateInRange(entry.added, filters.added) &&

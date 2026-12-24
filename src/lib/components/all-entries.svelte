@@ -14,7 +14,7 @@ import RatingChip from "#lib/components/rating-chip.svelte";
 import RunCount from "#lib/components/run-count.svelte";
 import SelectionBar from "#lib/components/selection-bar.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
-import { formatDate } from "#lib/dates.ts";
+import { formatDate, today } from "#lib/dates.ts";
 import { type DbEntry, type EntryInput, isEnded } from "#lib/db.ts";
 import {
 	countFilters,
@@ -24,6 +24,7 @@ import {
 } from "#lib/filters.ts";
 import { refocus } from "#lib/focus.ts";
 import { duration } from "#lib/motion.ts";
+import { recommenderNames } from "#lib/recommender.ts";
 import { endedRuns, shownStatus } from "#lib/runs.ts";
 import { formatDuration, formatScore, scoreDigits } from "#lib/score.ts";
 import { searchTitles } from "#lib/search.ts";
@@ -129,9 +130,10 @@ let searchInput = $state<HTMLInputElement>();
 let filterButton = $state<HTMLButtonElement>();
 let filtersOpen = $state(localStorage.getItem("filters") === "open");
 
+const now = today();
 const rows = $derived(
 	sortEntries(
-		searchTitles(entries, query).filter((e) => matchesFilters(e, filters)),
+		searchTitles(entries, query).filter((e) => matchesFilters(e, filters, now)),
 		sort,
 	),
 );
@@ -139,6 +141,9 @@ const digits = $derived(scoreDigits(entries.map((e) => e.score)));
 // A character needs about 0.5 rem, and `unfold` leaves 6 rem for the text of a column.
 const durationLength = $derived(
 	Math.max(...entries.map((e) => formatDuration(e.duration, unit).length)),
+);
+const recommenders = $derived(
+	recommenderNames(entries.flatMap((e) => e.recommender ?? [])),
 );
 const filterCount = $derived(countFilters(filters));
 const lastPage = $derived(Math.max(1, Math.ceil(rows.length / PER_PAGE)));
@@ -263,7 +268,7 @@ function setFilters(next: Filters) {
 {/if}
 {#if filtersOpen}
 	<div transition:slide={{ duration: duration(150) }}>
-		<EntryFilters {filters} {unit} onChange={setFilters} />
+		<EntryFilters {filters} {unit} {recommenders} onChange={setFilters} />
 	</div>
 {/if}
 

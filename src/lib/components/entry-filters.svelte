@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { Snippet } from "svelte";
+import { type Snippet, tick } from "svelte";
 import DateField from "#lib/components/date-field.svelte";
 import InterestLabel from "#lib/components/interest-label.svelte";
 import RatingChip from "#lib/components/rating-chip.svelte";
@@ -12,11 +12,18 @@ import {
 	type EntryStatus,
 	RATING_VALUES,
 } from "#lib/db.ts";
-import type { Choice, Filters } from "#lib/filters.ts";
+import {
+	type Choice,
+	type Filters,
+	POSSESSIONS,
+	type Possession,
+} from "#lib/filters.ts";
+import { recommenderKey } from "#lib/recommender.ts";
 
 type Props = {
 	filters: Filters;
 	unit: string | null;
+	recommenders: string[];
 	onChange: (filters: Filters) => void;
 };
 
@@ -26,10 +33,16 @@ type ChoicesProps<T> = {
 	choice: Choice<T>;
 	render: Snippet<[T]>;
 	onChoose: (choice: Choice<T>) => void;
+	more?: Snippet;
 };
 
-let { filters, unit, onChange }: Props = $props();
+let { filters, unit, recommenders, onChange }: Props = $props();
 
+const POSSESSION_LABELS: Record<Possession, string> = {
+	yes: "Yes",
+	no: "No",
+	"not-out": "Not out yet",
+};
 const RATINGS: (EntryRating | null)[] = [null, ...RATING_VALUES];
 const NUMBERS = $derived([
 	{ key: "score", label: "Score" },
@@ -40,6 +53,29 @@ const DATES = [
 	{ key: "ended", label: "Ended" },
 	{ key: "added", label: "Added" },
 ] as const;
+
+const FEW_NAMES = 6;
+const names = $derived(
+	new Map(recommenders.map((name) => [recommenderKey(name), name])),
+);
+const nameKeys = $derived([...names.keys()]);
+let allNames = $state(hasHiddenChoice());
+const shownKeys = $derived(allNames ? nameKeys : nameKeys.slice(0, FEW_NAMES));
+
+function hasHiddenChoice(): boolean {
+	const { include, exclude } = filters.recommender;
+	return nameKeys
+		.slice(FEW_NAMES)
+		.some((key) => include.includes(key) || exclude.includes(key));
+}
+
+// The button disappears, so the focus goes to the first name that it showed.
+async function showAllNames(button: HTMLElement) {
+	const group = button.parentElement;
+	allNames = true;
+	await tick();
+	group?.querySelectorAll("button")[FEW_NAMES]?.focus();
+}
 
 // Each click goes to the next state: include, exclude, then no filter.
 function next<T>({ include, exclude }: Choice<T>, item: T): Choice<T> {
@@ -53,13 +89,29 @@ function next<T>({ include, exclude }: Choice<T>, item: T): Choice<T> {
 
 {#snippet status(value: EntryStatus)}<StatusLabel status={value} />{/snippet}
 {#snippet interest(value: EntryInterest)}<InterestLabel interest={value} />{/snippet}
+{#snippet possession(value: Possession)}{POSSESSION_LABELS[value]}{/snippet}
 {#snippet rating(value: EntryRating | null)}
 	{#if value}<RatingChip rating={value} />{:else}Not rated{/if}
 {/snippet}
 
-{#snippet choices<T>({ label, options, choice, render, onChoose }: ChoicesProps<T>)}
+{#snippet recommender(key: string)}
+	<span class="block max-w-48 truncate">{names.get(key)}</span>
+{/snippet}
+{#snippet moreNames()}
+	{#if shownKeys.length < nameKeys.length}
+		<button
+			type="button"
+			class="btn btn-ghost px-2"
+			onclick={(e) => showAllNames(e.currentTarget)}
+		>
+			{nameKeys.length - shownKeys.length} more
+		</button>
+	{/if}
+{/snippet}
+
+{#snippet choices<T>({ label, options, choice, render, onChoose, more }: ChoicesProps<T>)}
 	<div class="flex gap-2" role="group" aria-label={label}>
-		<span class="w-24 shrink-0 py-1.5 text-muted" aria-hidden="true">{label}</span>
+		<span class="w-32 shrink-0 py-1.5 text-muted" aria-hidden="true">{label}</span>
 		<div class="flex flex-wrap gap-1">
 			{#each options as option (option)}
 				{const included = $derived(choice.include.includes(option))}
@@ -83,6 +135,7 @@ function next<T>({ include, exclude }: Choice<T>, item: T): Choice<T> {
 					{/if}
 				</button>
 			{/each}
+			{@render more?.()}
 		</div>
 	</div>
 {/snippet}
@@ -103,16 +156,33 @@ function next<T>({ include, exclude }: Choice<T>, item: T): Choice<T> {
 		onChoose: (interest) => onChange({ ...filters, interest }),
 	})}
 	{@render choices({
+		label: "I have it",
+		options: POSSESSIONS,
+		choice: filters.possession,
+		render: possession,
+		onChoose: (possession) => onChange({ ...filters, possession }),
+	})}
+	{@render choices({
 		label: "Rating",
 		options: RATINGS,
 		choice: filters.rating,
 		render: rating,
 		onChoose: (rating) => onChange({ ...filters, rating }),
 	})}
+	{#if nameKeys.length > 0}
+		{@render choices({
+			label: "Recommended by",
+			options: shownKeys,
+			choice: filters.recommender,
+			render: recommender,
+			onChoose: (recommender) => onChange({ ...filters, recommender }),
+			more: moreNames,
+		})}
+	{/if}
 	<div class="grid gap-x-8 gap-y-2 @2xl:grid-cols-2">
 		{#each NUMBERS as { key, label } (key)}
 			<div class="flex items-center gap-2">
-				<span class="w-24 shrink-0 text-muted">{label}</span>
+				<span class="w-32 shrink-0 text-muted">{label}</span>
 				{#each ["from", "to"] as const as end (end)}
 					<input
 						type="number"
@@ -132,7 +202,7 @@ function next<T>({ include, exclude }: Choice<T>, item: T): Choice<T> {
 		{/each}
 		{#each DATES as { key, label } (key)}
 			<div class="flex items-center gap-2">
-				<span class="w-24 shrink-0 text-muted">{label}</span>
+				<span class="w-32 shrink-0 text-muted">{label}</span>
 				{#each ["from", "to"] as const as end (end)}
 					<div class="min-w-0 flex-1">
 						<DateField

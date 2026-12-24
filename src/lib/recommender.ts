@@ -34,13 +34,18 @@ export function withName(text: string, name: string): string {
 	return written ? `${name} ${written}` : name;
 }
 
-// Each name once, with the most used one first. The variants of a name that differ only in
-// capitals, accents, or symbols are one, with the form that the user writes most.
+// The variants of a name that differ only in capitals, accents, or symbols have one key.
+export function recommenderKey(text: string): string {
+	const name = writtenName(text);
+	return plain(name) || name;
+}
+
+// Each name once, with the most used one first, in the form that the user writes most.
 export function recommenderNames(texts: string[]): string[] {
 	const people = new Map<string, Map<string, number>>();
 	for (const name of texts.map(writtenName)) {
 		if (!name) continue;
-		const key = plain(name) || name;
+		const key = recommenderKey(name);
 		const forms = people.get(key) ?? new Map<string, number>();
 		people.set(key, forms.set(name, (forms.get(name) ?? 0) + 1));
 	}

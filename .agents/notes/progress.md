@@ -187,6 +187,7 @@
 - Decision (user, 2026-12-23): a link is hidden behind the name, such as the name of the channel of a video.
 - Decision (user, 2026-12-23): the first version has only the field. Suggestions of names, a filter, and statistics by name wait until the user knows if they fill the field often.
 - Decision (user, 2026-12-24): the field suggests the names that the user already wrote, so that they do not have to remember the exact form. The filter still waits.
+- Later decision (user, 2026-12-24): the filter exists now. See "Filters for the new fields".
 - Agent choices: the names come from all the backlogs, and the app never corrects the text by itself.
 - Agent choice: one text and not two fields, because a second one would be almost always empty. The name can be read from the text later.
 
@@ -207,6 +208,12 @@
 ## Statistics and tags
 - Decision (user, 2026-12-24): no statistics in the app. A user who wants them exports the backlogs and analyzes the data in a tool made for that. Reason: the app is only to manage the backlog. This also removes the postponed statistics by recommender.
 - Consequence: no tags for now, because the user wanted them for statistics. If the user needs to choose by the situation, such as "coop", tags as a filter of Up next can come back.
+
+## Filters for the new fields
+- Decision (user, 2026-12-24): All gets the filters "I have it" and "Recommended by". The names come only from the open backlog.
+- Rejected: a way to exclude a range or a word. "From" and "To" already cover "less than" and "more than", and the search is to find a title that the user remembers.
+- Rejected: filters for the release date, "Repeats", "After", and the place in the ranking, because they do not help to find an entry. This replaces "all fields can filter the list".
+- Consequence: a recommendation that is only a link has no name, so no option finds it.
 
 ## Personal ranking
 - Decisions (user, 2026-12-23): the ranking can contradict the rating, dropped entries are in it, and an entry needs no rating. Reason: it is a separate system, and a user can drop something because it is very bad.

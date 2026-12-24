@@ -162,12 +162,7 @@ async function submit() {
 				bind:value={form.name}
 				placeholder="Games, Books, Movies…"
 				autocomplete="off"
-				aria-invalid={error !== null}
-				aria-describedby={error ? `${id}-error` : undefined}
 			/>
-			{#if error}
-				<p id="{id}-error" role="alert" class="text-sm text-danger">{error}</p>
-			{/if}
 		</div>
 		<div class="flex flex-col gap-2 text-sm">
 			<Select label="Search site" value={form.site} options={SITE_OPTIONS} onChange={pickSite}>
@@ -233,6 +228,9 @@ async function submit() {
 					A review starts with this text. The reviews that you already wrote do not change.
 				</p>
 			</div>
+		{/if}
+		{#if error}
+			<p role="alert" class="text-sm text-danger">{error}</p>
 		{/if}
 		<div class="flex justify-end gap-2">
 			{#if onDelete}

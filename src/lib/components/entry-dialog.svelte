@@ -56,6 +56,7 @@ import {
 import { nextTitle } from "#lib/order.ts";
 import { checkPositive } from "#lib/score.ts";
 import { reviewToStore } from "#lib/text.ts";
+import { checkTitle } from "#lib/title.ts";
 
 type Props = {
 	backlog: Backlog;
@@ -199,7 +200,7 @@ async function submit() {
 					name="title"
 					bind:value={form.title}
 					required
-					pattern=".*\S.*"
+					{@attach checkTitle(() => form.title)}
 					autocomplete="off"
 				/>
 			</TitleSearch>

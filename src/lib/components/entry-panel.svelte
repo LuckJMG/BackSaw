@@ -52,6 +52,7 @@ import {
 import { checkPositive } from "#lib/score.ts";
 import { isComposing, isDialogOpen, shortcut } from "#lib/shortcuts.ts";
 import { reviewToStore } from "#lib/text.ts";
+import { checkTitle } from "#lib/title.ts";
 
 const PAUSE_MS = 800;
 // The longest time that the text stays unsaved while the user types with no pause.
@@ -317,7 +318,7 @@ function onkeydown(e: KeyboardEvent) {
 					name="title"
 					value={entry.title}
 					required
-					pattern=".*\S.*"
+					{@attach checkTitle(() => entry.title)}
 					autocomplete="off"
 					onchange={(e) => saveField(e, (input) => ({ title: input.value.trim() }))}
 				/>

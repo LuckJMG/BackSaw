@@ -6,6 +6,8 @@ type Props = {
 	open: boolean;
 	title: string;
 	confirmLabel: string;
+	// Only a delete gets the solid danger button.
+	danger?: boolean;
 	// Runs after the dialog closes, because it can change the text of the dialog.
 	onConfirm: () => void;
 	children: Snippet;
@@ -15,6 +17,7 @@ let {
 	open = $bindable(false),
 	title,
 	confirmLabel,
+	danger = false,
 	onConfirm,
 	children,
 }: Props = $props();
@@ -45,7 +48,7 @@ let confirmed = false;
 		</button>
 		<button
 			type="button"
-			class="btn btn-danger"
+			class={["btn", danger ? "btn-danger" : "btn-primary"]}
 			onclick={() => {
 				confirmed = true;
 				open = false;

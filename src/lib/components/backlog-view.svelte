@@ -433,6 +433,7 @@ function onkeydown(e: KeyboardEvent) {
 	bind:open={deleteEntryOpen}
 	title={entriesToDelete.length === 1 ? "Delete entry?" : `Delete ${entriesToDelete.length} entries?`}
 	confirmLabel="Delete"
+	danger
 	onConfirm={async () => {
 		const ids = entriesToDelete.map((entry) => entry.id);
 		store.error = null;

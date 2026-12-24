@@ -22,7 +22,8 @@ pub fn run() {
                     &window.gtk_window()?,
                     None::<&gtk::Widget>,
                 );
-                window_size::restore(window)?;
+                // A lost size must not stop the start of the app.
+                let _ = window_size::restore(window);
             }
             Ok(())
         })

@@ -42,7 +42,7 @@ import {
 	sayRelease,
 } from "#lib/release.ts";
 import { cancelRun, endedRuns, startAgain } from "#lib/runs.ts";
-import { checkScore } from "#lib/score.ts";
+import { checkPositive } from "#lib/score.ts";
 import { isComposing, isDialogOpen, shortcut } from "#lib/shortcuts.ts";
 import { reviewToStore } from "#lib/text.ts";
 
@@ -200,7 +200,7 @@ function onkeydown(e: KeyboardEvent) {
 			name="score"
 			type="number"
 			step="any"
-			{@attach checkScore(() => entry.score)}
+			{@attach checkPositive("score", () => entry.score)}
 			value={entry.score}
 			onchange={(e) => saveField(e, (input) => ({ score: numberOf(input) }))}
 		/>
@@ -211,7 +211,8 @@ function onkeydown(e: KeyboardEvent) {
 			class="field font-normal"
 			name="duration"
 			type="number"
-			min="1"
+			step="any"
+			{@attach checkPositive("duration", () => entry.duration)}
 			value={entry.duration}
 			onchange={(e) => saveField(e, (input) => ({ duration: numberOf(input) }))}
 		/>

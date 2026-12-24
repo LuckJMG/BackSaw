@@ -54,7 +54,7 @@ import {
 	isEnded,
 } from "#lib/db.ts";
 import { nextTitle } from "#lib/order.ts";
-import { checkScore } from "#lib/score.ts";
+import { checkPositive } from "#lib/score.ts";
 import { reviewToStore } from "#lib/text.ts";
 
 type Props = {
@@ -217,7 +217,7 @@ async function submit() {
 					name="score"
 					type="number"
 					step="any"
-					{@attach checkScore(() => form.score)}
+					{@attach checkPositive("score", () => form.score)}
 					bind:value={form.score}
 				/>
 			</label>
@@ -227,7 +227,8 @@ async function submit() {
 					class="field font-normal"
 					name="duration"
 					type="number"
-					min="1"
+					step="any"
+					{@attach checkPositive("duration", () => form.duration)}
 					bind:value={form.duration}
 				/>
 			</label>

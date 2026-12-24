@@ -91,7 +91,7 @@ pub struct EntryInput {
     pub rating: Option<i64>,
     pub status: String,
     pub score: Option<f64>,
-    pub duration: Option<i64>,
+    pub duration: Option<f64>,
     pub interest: String,
     // An export from before the rename has "comments".
     #[serde(alias = "comments")]
@@ -149,7 +149,7 @@ impl EntryInput {
         if self.score.is_some_and(|score| score <= 0.0) {
             return Err("The score must be more than 0.".to_string());
         }
-        if self.duration.is_some_and(|duration| duration <= 0) {
+        if self.duration.is_some_and(|duration| duration <= 0.0) {
             return Err("The duration must be more than 0.".to_string());
         }
         if !INTERESTS.contains(&self.interest.as_str()) {
@@ -224,7 +224,7 @@ CREATE TABLE IF NOT EXISTS entries (
     status TEXT NOT NULL DEFAULT 'pending',
     -- Null until the user knows it.
     score REAL,
-    duration INTEGER,
+    duration REAL,
     interest TEXT NOT NULL DEFAULT 'neutral',
     review TEXT,
     added TEXT,
@@ -836,7 +836,7 @@ mod tests {
             rating: Some(7),
             status: "pending".to_string(),
             score: Some(8.7),
-            duration: Some(30),
+            duration: Some(7.5),
             interest: "neutral".to_string(),
             review: Some("great".to_string()),
             added: Some("2024-03-15".to_string()),
@@ -881,7 +881,7 @@ mod tests {
                 ..valid()
             },
             EntryInput {
-                duration: Some(0),
+                duration: Some(0.0),
                 ..valid()
             },
             EntryInput {
@@ -977,6 +977,7 @@ mod tests {
         assert_eq!(listed[0].id, added.id);
         assert_eq!(listed[0].input.title, "Hades");
         assert_eq!(listed[0].input.rating, Some(7));
+        assert_eq!(listed[0].input.duration, Some(7.5));
         assert_eq!(listed[0].input.released.as_deref(), Some("2027-03"));
         assert_eq!(listed[0].input.repeats, "week");
         assert!(listed[0].input.missing);

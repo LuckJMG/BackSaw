@@ -233,11 +233,6 @@ async function submit() {
 					bind:value={form.duration}
 				/>
 			</label>
-			{#if form.status === "pending"}
-				<p class="col-span-full -mt-2 text-xs text-muted">
-					Without a score and a duration, the entry waits at the end of Up next.
-				</p>
-			{/if}
 			{#if isEnded(form.status)}
 				<DateField label="Ended" value={form.ended} onChange={(ended) => (form.ended = ended)} />
 			{/if}

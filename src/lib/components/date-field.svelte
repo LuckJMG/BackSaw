@@ -9,6 +9,8 @@ type Props = {
 	label: string;
 	// Hides the label from view, for a field whose place shows its meaning.
 	labelHidden?: boolean;
+	// Puts the label before the field, in one line.
+	inline?: boolean;
 	placeholder?: string;
 	disabled?: boolean;
 	value: string | null;
@@ -18,6 +20,7 @@ type Props = {
 let {
 	label,
 	labelHidden = false,
+	inline = false,
 	placeholder = "YYYY-MM-DD",
 	disabled = false,
 	value,
@@ -42,7 +45,12 @@ function change() {
 </script>
 
 <!-- A native date input does not accept a year alone. -->
-<div class="flex min-w-0 flex-col gap-2 font-medium">
+<div
+	class={[
+		"min-w-0 gap-2 font-medium",
+		inline ? "grid flex-1 grid-cols-[auto_minmax(0,1fr)] items-center" : "flex flex-col",
+	]}
+>
 	<label for={id} class={labelHidden ? "sr-only" : undefined}>{label}</label>
 	<Popover bind:open class="w-64 p-2">
 		{#snippet trigger()}

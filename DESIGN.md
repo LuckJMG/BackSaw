@@ -173,7 +173,7 @@ Tabs below the name of the backlog switch between its views. They have their own
 
 ### Up next
 
-This view shows what to do now. Active entries come first, with their symbol and no position. Pending entries follow in order of priority, with their position before the title. The pending entries that cannot have a position go last, in the group "Not ranked yet", because the app must not invent a priority. Each row says what is missing, such as "No duration", or the release date. The ones that the user can complete now go first, and the releases follow by date. When the date comes, the entry moves to its place with no message.
+This view shows what to do now. Active entries come first, with their symbol and no position. Pending entries follow in order of priority, with their position before the title. The pending entries that cannot have a position go last, in the group "Not ranked yet", because the app must not invent a priority. Each row says what is missing, such as "No duration", or the release date, which takes the place of "Don't have it". The ones that the user can complete now go first, and the releases follow by date. When the date comes, the entry moves to its place with no message.
 
 Each row shows the score, the duration, and the interest, because they decide the order. An entry that the user does not have yet says "Don't have it" after its title, in `muted`, because it ranks lower. The mark goes away together with the score when the list is narrow, because it would hide the title. It stays in the list, so that the user sees what is worth getting. All does not show this mark, because its order does not depend on it and its titles have little space. The titles of the columns of numbers go once, above the first group.
 
@@ -227,8 +227,8 @@ The panel first shows what helps at the current moment of the entry. The rest is
 
 | Entry | In sight | In the section |
 |---|---|---|
-| Pending | Status with a "Start" button, score, duration, interest, "I have it", review if it has one | Recommendation, entry before it, added and release dates, "Add next", "Add earlier run" |
-| Active | Rating, place in the ranking if it has an earlier run, status, score, duration, dates of the run, interest, review | Recommendation, entry before it, added and release dates, "Add next", "Add earlier run" |
+| Pending | Status with a "Start" button, score, duration, interest, "I have it" with the release date, review if it has one | Recommendation, entry before it, added date, "Add next", "Add earlier run" |
+| Active | Rating, place in the ranking if it has an earlier run, status, score, duration, dates of the run, interest, review | Recommendation, entry before it, added date, "Add next", "Add earlier run" |
 | Ended | Rating, place in the ranking, status, dates of the run, "Add next", "Start again", "Add earlier run", review | Recommendation, entry before it, score, duration, added date |
 
 - The label of the section names the main fields that it holds, because a word such as "More" hides them. It fits in one line of the panel.
@@ -239,6 +239,8 @@ The panel first shows what helps at the current moment of the entry. The rest is
 ### I have it
 
 "I have it" is a checkbox for a pending entry. It is on by default, so the user clears it only for the exceptions, and the rows of those entries say "Don't have it" in Up next. The label is what the user would say, so it needs no explanation next to it. Any other status turns it on again, because the user has what they started, and Undo brings the old value back.
+
+Without the check, the optional release date appears in the same line, because what is not out yet is something that the user does not have. The line keeps its height, so nothing below moves. The check removes the date, because it decides nothing then, and Undo brings it back. The label is "Release", because it is true before and after the date, and a longer one cuts the date in a narrow panel.
 
 The name does not mention a purchase, because an entry can also come from a library, a friend, or a subscription.
 
@@ -279,7 +281,7 @@ Started and Ended go side by side, because they belong together. While an entry 
 
 A date field accepts text, and its button opens a calendar that goes from the years to the months and the days. Each step saves the date, so the user can stop at the year or at the month.
 
-A release date with only a year or a month counts from its first day. An entry that shows too early is easy to correct, but one that stays hidden is not. Until that day, the panel of a pending entry says "Not released until Mar 2027" below its title, because the field itself is in the section. It keeps its "Start" button.
+A release date with only a year or a month counts from its first day. An entry that shows too early is easy to correct, but one that stays hidden is not. Until that day, the entry keeps its "Start" button.
 
 ### Runs
 
@@ -306,9 +308,9 @@ A backlog can have a template for its reviews. The dialog shows it only when the
 
 A new entry uses a dialog, because it has only short values. Only the title is required, so that the user can write down an idea at once and look for the score and the duration later. After the dialog adds it, a message with its title appears for 4 seconds. With "Add several", the dialog stays open after each entry.
 
-The interest goes after the score and the duration, as in the panel and in the lists. The status decides which fields the dialog shows. The rating and the review appear if the entry is not pending, and the end date appears if it ended. The interest goes away if it ended, because it decides nothing then. "I have it" appears only if it is pending.
+The interest goes after the score and the duration, as in the panel and in the lists. The status decides which fields the dialog shows. The rating and the review appear if the entry is not pending, and the end date appears if it ended. The interest goes away if it ended, because it decides nothing then. "I have it" appears only if it is pending. If the user checks it by mistake, the release date comes back without the check.
 
-A closed section holds the recommendation, the entry that goes before the new one, and the release date, and the app remembers if it is open. "Add next" opens it. With "Add several", each entry then goes after the last one. The recommendation stays for the next one too, because several entries can come from one list.
+A closed section holds the recommendation and the entry that goes before the new one, and the app remembers if it is open. "Add next" opens it. With "Add several", each entry then goes after the last one. The recommendation stays for the next one too, because several entries can come from one list.
 
 If the user closes the dialog of an entry or of a backlog without saving, the dialog keeps the text as a draft until the app closes. Each backlog has its own drafts. A dialog that opens with a draft shows a "Discard draft" button, which brings back the first values.
 

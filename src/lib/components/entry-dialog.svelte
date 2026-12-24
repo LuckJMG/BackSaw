@@ -130,6 +130,7 @@ $effect(() => {
 async function submit() {
 	submitting = true;
 	error = null;
+	const missing = form.status === "pending" && form.missing;
 	try {
 		const entry = await addEntry(backlog.id, {
 			...form,
@@ -144,7 +145,8 @@ async function submit() {
 			// The entry can have ended long ago, so only the user knows the date.
 			ended: isEnded(form.status) ? form.ended : null,
 			earlier: [],
-			missing: form.status === "pending" && form.missing,
+			missing,
+			released: missing ? form.released : null,
 			recommender: form.recommender.trim() || null,
 			rank: null,
 		});
@@ -238,7 +240,12 @@ async function submit() {
 			</OptionGroup>
 		{/if}
 		{#if form.status === "pending"}
-			<HaveItField bind:missing={form.missing} />
+			<HaveItField
+				missing={form.missing}
+				released={form.released}
+				onMissing={(missing) => (form.missing = missing)}
+				onReleased={(released) => (form.released = released)}
+			/>
 		{:else}
 			<div>
 				<p class="font-medium" aria-hidden="true">Rating</p>
@@ -249,7 +256,7 @@ async function submit() {
 		{#if form.status !== "pending" || form.review !== null}
 			<ReviewEditor class="min-h-24" value={form.review ?? backlog.template ?? ""} onInput={(text) => (form.review = text)} />
 		{/if}
-		<FoldSection label="Recommendation, order, and release date" storageKey="orderFields" bind:open={orderOpen}>
+		<FoldSection label="Recommendation and order" storageKey="orderFields" bind:open={orderOpen}>
 			<label class="col-span-full flex flex-col gap-2 font-medium">
 				Recommended by
 				<input
@@ -268,7 +275,6 @@ async function submit() {
 					onChange={(after) => (form.after = after)}
 				/>
 			</div>
-			<DateField label="Release date" value={form.released} onChange={(released) => (form.released = released)} />
 		</FoldSection>
 		{#if error}
 			<p role="alert" class="text-danger">{error}</p>

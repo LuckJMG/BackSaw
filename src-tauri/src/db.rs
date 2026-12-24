@@ -105,7 +105,7 @@ pub struct EntryInput {
     // The entry that the user wants to end before this one. An export holds its position in the
     // list of entries, from 0, because the ids change in an import.
     pub after: Option<i64>,
-    // The date when it comes out. Without one, the user can start it now.
+    // The date when it comes out. Only an entry that the user does not have holds one.
     pub released: Option<String>,
     // The user does not have it yet. An export from before this field has no such entries.
     #[serde(default)]
@@ -609,6 +609,14 @@ fn import(conn: &mut Connection, json: &str) -> Result<Vec<Backlog>, String> {
         }
         inserted.push(backlog);
     }
+    // In an older export, an entry that the user has can hold a release date. What is not out yet
+    // is something that the user does not have, and the other dates decide nothing.
+    tx.execute_batch(
+        "UPDATE entries SET missing = 1
+            WHERE status = 'pending' AND released > date('now', 'localtime');
+        UPDATE entries SET released = NULL WHERE missing = 0",
+    )
+    .map_err(sql_err)?;
     // Only now, because an import that fails must not touch the copy of the last one.
     if let Some(copy) = import_copy(&tx) {
         write_file(&copy, &before).map_err(|e| {
@@ -1213,6 +1221,41 @@ mod tests {
         assert_eq!(list(&copy, games).unwrap().len(), 1);
         drop(copy);
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn an_import_keeps_a_release_date_only_if_the_user_does_not_have_the_entry() {
+        let mut c = conn();
+        let games = add_backlog_named(&c, "Games");
+        for (status, released, missing) in [
+            ("pending", "2999-03", false),
+            ("pending", "2017", false),
+            ("pending", "2017", true),
+            ("active", "2999", false),
+        ] {
+            let mut input = valid();
+            input.status = status.to_string();
+            input.released = Some(released.to_string());
+            input.missing = missing;
+            insert(&c, games, input).unwrap();
+        }
+        let json = export(&c).unwrap();
+        let games = import(&mut c, &json).unwrap()[0].id;
+        let found: Vec<_> = list(&c, games)
+            .unwrap()
+            .into_iter()
+            .map(|e| (e.input.missing, e.input.released))
+            .collect();
+        let date = |s: &str| Some(s.to_string());
+        assert_eq!(
+            found,
+            [
+                (true, date("2999-03")),
+                (false, None),
+                (true, date("2017")),
+                (false, None)
+            ]
+        );
     }
 
     #[test]

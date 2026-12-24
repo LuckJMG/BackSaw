@@ -1,6 +1,7 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import RunCount from "#lib/components/run-count.svelte";
+import { futureRelease, today } from "#lib/dates.ts";
 import { type DbEntry, isEnded } from "#lib/db.ts";
 import { followOpen } from "#lib/selection.ts";
 import { firstSentence } from "#lib/text.ts";
@@ -64,7 +65,8 @@ const extract = $derived(review && firstSentence(review));
 			{#if waitingCount > 0}
 				<span class="shrink-0 font-normal text-muted tabular-nums">+{waitingCount} more</span>
 			{/if}
-			{#if entry.missing && entry.status === "pending"}
+			<!-- Before the release, its date already says it. -->
+			{#if entry.missing && entry.status === "pending" && !futureRelease(entry, today())}
 				<span class="hidden shrink-0 font-normal text-muted @xl:inline">Don't have it</span>
 			{/if}
 		</button>

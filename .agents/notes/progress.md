@@ -188,6 +188,12 @@
 - Decision (user, 2026-12-23): the first version has only the field. Suggestions of names, a filter, and statistics by name wait until the user knows if they fill the field often.
 - Agent choice: one text and not two fields, because a second one would be almost always empty. The name can be read from the text later.
 
+## Release date inside "I have it"
+- Decision (user, 2026-12-24): the release date is no longer its own field. It appears next to "I have it" when the user clears it, and goes away with the check. Reason: it was very specific, and both fields answer if the user can start the entry now.
+- Consequence: an entry that the user has cannot keep its release date. An import turns the entries with an old future date into entries that the user does not have, and removes the other dates.
+- Decision (user, 2026-12-24): no migrations until version 1 is final. The schema changes directly.
+- Open (2026-12-24): a calendar for each backlog, and a "Next" date for active entries with weekly or monthly parts. The user did not decide.
+
 ## Personal ranking
 - Decisions (user, 2026-12-23): the ranking can contradict the rating, dropped entries are in it, and an entry needs no rating. Reason: it is a separate system, and a user can drop something because it is very bad.
 - Decisions (user, 2026-12-23): "Not placed yet" goes above the ranking and goes away when it is empty. The question is "Is A better than B?", about the entry to place. The binary search goes to the end.

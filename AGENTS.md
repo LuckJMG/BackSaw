@@ -34,7 +34,7 @@ Build one feature at a time, and add only the structure that the feature needs. 
 - `score` and `duration` can be empty. A pending entry without both of them has no priority, and goes in the group "Not ranked yet" of Up next. Never invent the missing value.
 - `rating`: the opinion of the user afterwards. It does not feed the priority.
 - `finished`: the user reached the end. `completed`: the user did everything in it (100%).
-- `released`: the date when an entry comes out, also in the future, with the same partial forms as the other dates. A pending entry with a future one also goes in "Not ranked yet". The app sends no notification.
+- `released`: the date when an entry comes out, also in the future, with the same partial forms as the other dates. Only an entry with `missing` holds one, and whatever clears `missing` clears it. An entry with a future one also goes in "Not ranked yet". The app sends no notification.
 - `missing`: the user does not have the entry yet, and the interface says "Don't have it" in the rows of Up next. The form asks the opposite, "I have it", which is on by default. The priority is lower, by 0.8, because what the user has goes first unless the other one is much better. It says nothing about the interest. Any status other than pending clears it.
 - `recommender`: who or what recommended the entry, and the interface says "Recommended by". It is one text with a name, a link, or both, and `src/lib/recommender.ts` splits it. It does not feed the priority.
 - `added`, `started`, `ended`: dates that the app sets when the status changes, and that the user can correct. Each one can be empty, a year, a year and a month, or a full date. Never invent the missing part.
@@ -51,7 +51,7 @@ Build one feature at a time, and add only the structure that the feature needs. 
 - All SQL lives in `src-tauri/src/db.rs`. The frontend reaches it only through the `invoke()` wrappers in `src/lib/db.ts`. Do not use `tauri-plugin-sql`.
 - In `db.rs`, put the logic in a function over `Connection` and keep the command as a thin wrapper, so that tests can use in-memory SQLite.
 - The statuses, the interests, the rating range, and the entry fields exist in both `db.rs` and `src/lib/db.ts`. Change both together. No check compares them.
-- To change the schema, add a migration at the end of `MIGRATIONS` in `db.rs`. Never change one that is in a release, because users have files of that version. Before the update, the app copies the file to `backsaw-v<number>.db` in the same folder.
+- Until version 1 is out, change the schema in the first migration directly, and do not write a migration. After that, add a migration at the end of `MIGRATIONS` in `db.rs`. Never change one that is in a release, because users have files of that version. Before the update, the app copies the file to `backsaw-v<number>.db` in the same folder.
 - After a schema change, add examples of the new feature to `samples/backlogs.json` and run `just samples` yourself. The owner does not want to do it by hand.
 - The app runs in WebView2, WKWebView, and WebKitGTK. A feature that works only in Chromium breaks macOS and Linux. Use Baseline Widely available features until the owner chooses a target.
 - Read `DESIGN.md` before you change the UI. Do not add a color, a size, or a form that it does not define.

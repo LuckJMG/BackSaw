@@ -19,7 +19,7 @@ import ReviewEditor from "#lib/components/review-editor.svelte";
 import Select from "#lib/components/select.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
 import TitleSearch from "#lib/components/title-search.svelte";
-import { formatDate, futureRelease, today } from "#lib/dates.ts";
+import { today } from "#lib/dates.ts";
 import {
 	type DbEntry,
 	ENTRY_INTERESTS,
@@ -96,7 +96,6 @@ const showsReview = $derived(
 
 const order = $derived(new Order(entries));
 const waitsFor = $derived(order.waitsFor(entry));
-const release = $derived(futureRelease(entry, today()));
 const recommender = $derived(
 	entry.recommender ? parseRecommender(entry.recommender) : null,
 );
@@ -316,16 +315,13 @@ function onkeydown(e: KeyboardEvent) {
 				/>
 			</TitleSearch>
 		</div>
-		{#if waitsFor || release || recommender}
+		{#if waitsFor || recommender}
 			<div class="-mt-3 text-muted">
 				{#if waitsFor}
 					<p>
 						Waits for
 						<button type="button" class="text-left wrap-anywhere underline hover:text-text" onclick={() => onOpen(waitsFor.id)}>{waitsFor.title}</button>
 					</p>
-				{/if}
-				{#if release}
-					<p>Not released until {formatDate(release)}</p>
 				{/if}
 				{#if recommender}
 					{const { name, address } = $derived(recommender)}
@@ -428,7 +424,12 @@ function onkeydown(e: KeyboardEvent) {
 			</OptionGroup>
 		{/if}
 		{#if entry.status === "pending"}
-			<HaveItField bind:missing={() => entry.missing, (missing) => save({ missing })} />
+			<HaveItField
+				missing={entry.missing}
+				released={entry.released}
+				onMissing={(missing) => save(missing ? { missing } : { missing, released: null })}
+				onReleased={(released) => save({ released })}
+			/>
 		{/if}
 		{#if entry.earlier.length > 0}
 			<EarlierRuns
@@ -485,7 +486,6 @@ function onkeydown(e: KeyboardEvent) {
 				{@render recommendation()}
 				{@render after()}
 				{@render addedDate()}
-				<DateField label="Release date" value={entry.released} onChange={(released) => save({ released })} />
 				<div class="flex min-w-0 flex-col justify-end gap-2">
 					{@render next()}
 				</div>

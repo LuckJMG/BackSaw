@@ -1074,7 +1074,8 @@
 					"ended": null,
 					"earlier": [],
 					"after": null,
-					"released": "2099"
+					"released": "2099",
+					"missing": true
 				},
 				{
 					"title": "Una serie con el mes",
@@ -1089,7 +1090,8 @@
 					"ended": null,
 					"earlier": [],
 					"after": null,
-					"released": "2099-03"
+					"released": "2099-03",
+					"missing": true
 				},
 				{
 					"title": "Better Call Saul",
@@ -1132,7 +1134,8 @@
 					"started": null,
 					"ended": null,
 					"after": null,
-					"released": "2026-11-20"
+					"released": "2026-11-20",
+					"missing": true
 				},
 				{
 					"title": "Severance T3",

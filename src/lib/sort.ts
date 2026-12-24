@@ -1,9 +1,4 @@
-import {
-	type DbEntry,
-	ENTRY_STATUSES,
-	type EntryInterest,
-	isEnded,
-} from "./db";
+import { type DbEntry, ENTRY_INTERESTS, ENTRY_STATUSES, isEnded } from "./db";
 import { shownRating, shownStarted, shownStatus } from "./runs";
 
 export type SortKey = Exclude<
@@ -20,19 +15,15 @@ export type SortKey = Exclude<
 >;
 export type Sort = { key: SortKey; desc: boolean };
 
-const INTEREST_RANK: Record<EntryInterest, number> = {
-	high: 0,
-	neutral: 1,
-	low: 2,
-};
-
 // One for all, because `localeCompare` makes a new one for each pair.
 const collator = new Intl.Collator(undefined, { numeric: true });
 
 function sortValue(entry: DbEntry, key: SortKey): string | number | undefined {
 	if (key === "status") return ENTRY_STATUSES.indexOf(shownStatus(entry));
 	if (key === "interest")
-		return isEnded(entry.status) ? undefined : INTEREST_RANK[entry.interest];
+		return isEnded(entry.status)
+			? undefined
+			: ENTRY_INTERESTS.indexOf(entry.interest);
 	if (key === "rating") return shownRating(entry) ?? undefined;
 	if (key === "started") return shownStarted(entry) ?? undefined;
 	return entry[key] ?? undefined;
@@ -55,7 +46,7 @@ export function sortEntries(entries: DbEntry[], sort: Sort | null): DbEntry[] {
 
 // Each click on a header goes to the first direction, the opposite one, then no sort.
 export function nextSort(current: Sort | null, key: SortKey): Sort | null {
-	const firstDesc = !["title", "status", "interest"].includes(key);
+	const firstDesc = !["title", "status"].includes(key);
 	if (current?.key !== key) return { key, desc: firstDesc };
 	return current.desc === firstDesc ? { key, desc: !firstDesc } : null;
 }

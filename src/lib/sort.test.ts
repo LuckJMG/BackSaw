@@ -49,6 +49,18 @@ test("status sorts by rank and titles sort numbers by value", () => {
 	expect(ids(entries, "title", false)).toEqual([3, 2, 1]);
 });
 
+test("the first click on Interest puts high first and ended entries last", () => {
+	const entries = [
+		entry({ id: 1, status: "finished", interest: "high" }),
+		entry({ id: 2, interest: "low" }),
+		entry({ id: 3, interest: "high" }),
+		entry({ id: 4, interest: "neutral" }),
+	];
+	const first = nextSort(null, "interest");
+	expect(first?.desc).toBe(true);
+	expect(sortEntries(entries, first).map((e) => e.id)).toEqual([3, 4, 2, 1]);
+});
+
 test("a header cycles through both directions and no sort", () => {
 	const cycle = (key: SortKey) => {
 		const steps: (Sort | null)[] = [nextSort(null, key)];

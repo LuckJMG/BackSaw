@@ -54,6 +54,8 @@ type Props = {
 	entries: DbEntry[];
 	unit: string | null;
 	selectedId: number | null;
+	// The expanded entry covers the list, and the user does not see the selection then.
+	covered: boolean;
 	onSelect: (id: number) => void;
 	onChange: (ids: number[], change: Partial<EntryInput>) => void;
 	onDelete: (ids: number[]) => void;
@@ -68,6 +70,7 @@ let {
 	entries,
 	unit,
 	selectedId,
+	covered,
 	onSelect,
 	onChange,
 	onDelete,
@@ -186,9 +189,7 @@ const withInterest = $derived(
 );
 const allChosen = $derived(rows.length > 0 && chosen.length === rows.length);
 
-// The expanded entry covers the list, and the user does not see the selection then.
-const takesKeys = () =>
-	chosen.length > 0 && !document.querySelector("main")?.inert;
+const takesKeys = $derived(chosen.length > 0 && !covered);
 
 // The search takes the place of the bar with the selection.
 const refocusSearch = () => refocus(() => searchInput);
@@ -221,7 +222,7 @@ function setFilters(next: Filters) {
 <!-- The document gets the key before the window, where the open entry handles it. -->
 <svelte:document
 	onkeydown={(e) => {
-		if (!takesKeys() || shortcut(e) !== "Escape") return;
+		if (!takesKeys || shortcut(e) !== "Escape") return;
 		e.preventDefault();
 		clearPicked();
 	}}
@@ -229,7 +230,7 @@ function setFilters(next: Filters) {
 <svelte:window
 	onkeydowncapture={(e) => {
 		// Before the open entry, because the selection is the last thing that the user made.
-		if (!takesKeys() || shortcut(e) !== "Delete") return;
+		if (!takesKeys || shortcut(e) !== "Delete") return;
 		e.preventDefault();
 		onDelete(chosen);
 	}}

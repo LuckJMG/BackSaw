@@ -86,6 +86,7 @@ const news = $derived.by(() => {
 // The space for the list changes at once, so that its columns fold from the start.
 // The list itself then moves to its new width at the pace of the panel.
 const panelOpen = $derived(selected !== null);
+const isCovered = $derived(expanded && panelOpen);
 let space: HTMLElement;
 let main: HTMLElement;
 let addButton: HTMLButtonElement;
@@ -211,7 +212,7 @@ function onkeydown(e: KeyboardEvent) {
 <main
 	bind:this={main}
 	class="h-full overflow-x-hidden overflow-y-auto px-8 py-4"
-	inert={expanded && selected !== null}
+	inert={isCovered}
 >
 	<!-- The tabs have their own line, because a narrow list has no space for them next to the name. -->
 	<header class="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -282,6 +283,7 @@ function onkeydown(e: KeyboardEvent) {
 				{entries}
 				unit={backlog.unit}
 				{selectedId}
+				covered={isCovered}
 				onSelect={select}
 				onChange={(ids, change) => store.save(ids, change)}
 				onDelete={askToDelete}

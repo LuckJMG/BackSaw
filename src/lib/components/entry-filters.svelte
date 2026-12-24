@@ -152,7 +152,7 @@ function next<T>({ include, exclude }: Choice<T>, item: T): Choice<T> {
 					title={included ? "Click to exclude" : excluded ? "Click to clear" : "Click to include"}
 					onclick={() => onChoose(next(choice, option))}
 				>
-					<span class={excluded ? "opacity-70" : undefined}>{@render render(option)}</span>
+					{@render render(option)}
 					{#if included || excluded}
 						<span class="sr-only">{included ? "included" : "excluded"}</span>
 					{/if}

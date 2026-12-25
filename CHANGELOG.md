@@ -4,8 +4,14 @@ This file lists the changes of each version of BackSaw that matter to the people
 
 ## Unreleased
 
+### Added
+
+- "Recommended by" takes several names and links. An entry that two or more recommended goes up in Up next, and its row says how many.
+
 ### Changed
 
+- An export can have several recommendations for one entry, so version 1.1.0 cannot import it. This version still opens your data and your exports from before.
+- In All, two names in the filter "Recommended by" show only the entries that both recommended.
 - The list of "After" starts with the entries of the same series, with the part before this one at the top.
 
 ### Fixed

@@ -15,7 +15,7 @@ import {
 	type EntryStatus,
 	STATUS_LABELS,
 } from "#lib/db.ts";
-import { type Choice, matchesTags } from "#lib/filters.ts";
+import { type Choice, matchesEach } from "#lib/filters.ts";
 import { refocus } from "#lib/focus.ts";
 import { duration } from "#lib/motion.ts";
 import { now } from "#lib/now.svelte.ts";
@@ -81,7 +81,7 @@ const unranked = $derived([
 		.filter((e) => futureRelease(e, now.day))
 		.toSorted((a, b) => (a.released ?? "").localeCompare(b.released ?? "")),
 ]);
-const matches = $derived((e: DbEntry) => matchesTags(e.tags, choice));
+const matches = $derived((e: DbEntry) => matchesEach(e.tags, choice));
 // The place among all the entries, which the tags do not change.
 const positions = $derived(new Map(ranked.map((e, i) => [e.id, i + 1])));
 const items = $derived([

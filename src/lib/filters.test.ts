@@ -118,8 +118,10 @@ test("what the user has filters only the pending entries", () => {
 });
 
 test("a recommender matches with a link and in any form of the name", () => {
-	const over = { recommender: "José: https://example.com" };
+	const over = { recommenders: ["José: https://example.com", "Ana"] };
 	expect(matches(over, { recommender: only("jose") })).toBe(true);
+	expect(matches(over, { recommender: only("jose", "ana") })).toBe(true);
+	expect(matches(over, { recommender: only("jose", "luis") })).toBe(false);
 	expect(matches(over, { recommender: not("jose") })).toBe(false);
 	expect(matches({}, { recommender: only("jose") })).toBe(false);
 	expect(matches({}, { recommender: not("jose") })).toBe(true);

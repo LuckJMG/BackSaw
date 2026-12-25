@@ -17,9 +17,9 @@ BackSaw is a desktop app for games, books, movies, series, or anything else that
 
 You create a backlog for each kind of thing and choose how to measure its duration, for example in hours or pages. An entry needs only a title, so you can write it down before you forget it. Later you add a duration and a score, which you take from a site that you trust, and BackSaw calculates the priority:
 
-$$\text{priority} = \frac{\text{score}}{\text{duration}} \times \text{interest} \times \text{availability}$$
+$$\text{priority} = \frac{\text{score}}{\text{duration}} \times \text{interest} \times \text{availability} \times \text{recommendations}$$
 
-This is why a great game of 4 hours goes before a great game of 100, which can wait for your next vacation. The interest is your say in the matter, and it is 1.25 if it is high, 1 if it is neutral, and 0.8 if it is low. The availability is 1 if you have the entry and 0.8 if you do not have it yet, so what is already on your shelf usually goes first. A high interest makes up for not having it.
+This is why a great game of 4 hours goes before a great game of 100, which can wait for your next vacation. The interest is your say in the matter, and it is 1.25 if it is high, 1 if it is neutral, and 0.8 if it is low. The availability is 1 if you have the entry and 0.8 if you do not have it yet, so what is already on your shelf usually goes first. A high interest makes up for not having it. The recommendations count when they agree: 1.1 if two people or things recommended the entry, 1.2 if three or more did, and 1 if not.
 
 ## Features
 
@@ -29,7 +29,7 @@ This is why a great game of 4 hours goes before a great game of 100, which can w
 - **Order between entries** keeps the second season out of Up next until you finish the first one.
 - **Release dates** hold back what is not out yet. If you follow something that comes out each week or month, its row says "New today" on that day.
 - **Tags** classify the entries in your own words, such as a genre or a mood, so Up next can show only what fits the moment.
-- **Recommended by** keeps the name or the link of who recommended an entry, so you know who to thank or blame.
+- **Recommended by** keeps the names or the links of everyone who recommended an entry, so you know who to thank or blame. An entry with two or more goes up in the list.
 - **Title search** opens your browser on the site that you chose for the backlog, such as HowLongToBeat, Letterboxd, or Goodreads, so you can look up the score and the duration.
 
 ### Remember what you tried

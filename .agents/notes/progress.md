@@ -197,6 +197,10 @@
 - Later decision (user, 2026-12-24): the filter exists now. See "Filters for the new fields".
 - Agent choices: the names come from all the backlogs, and the app never corrects the text by itself.
 - Agent choice: one text and not two fields, because a second one would be almost always empty. The name can be read from the text later.
+- Later decisions (user, 2026-12-24): an entry can have several recommenders, as chips with the behavior of the tags. The recommenders feed the priority: 1.1 with two, and 1.2 with three or more. This replaces "it does not feed the priority". The rows of Up next say "Recommended by 2". Two included names in the filter of All ask for both.
+- Reasons: one recommender says only where the entry came from, so the order of before does not change. The limit of 1.2 stays below a high interest, because the voice of the user counts more, and does not make up for the 0.8 of an entry that the user does not have.
+- Rejected: a click on a chip to edit it, because the tags do not have it. A weight for each person. A split of the old texts at the commas, because it would break names such as "Un top de RPG, de Kotaku".
+- Risk: a user who sets a high interest because many recommended the entry counts it two times, which gives 1.5.
 
 ## Release date inside "I have it"
 - Decision (user, 2026-12-24): the release date is no longer its own field. It appears next to "I have it" when the user clears it, and goes away with the check. Reason: it was very specific, and both fields answer if the user can start the entry now.

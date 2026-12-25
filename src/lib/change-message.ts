@@ -11,7 +11,7 @@ const FIELD_NAMES: Partial<Record<keyof EntryInput, string>> = {
 	released: "release date",
 	repeats: "release",
 	missing: '"I have it"',
-	recommender: "recommendation",
+	recommenders: "recommendation",
 	rank: "ranking",
 	// The names of the date fields, which the error of an invalid date also shows.
 	added: "added date",

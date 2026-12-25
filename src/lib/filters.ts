@@ -57,14 +57,14 @@ function isChosen<T>(value: T, { include, exclude }: Choice<T>): boolean {
 	);
 }
 
-// An entry has several tags, so each included one must be there.
-export function matchesTags(
-	tags: string[],
+// An entry has several tags and recommenders, so each included one must be there.
+export function matchesEach(
+	names: string[],
 	{ include, exclude }: Choice<string>,
 ): boolean {
 	return (
-		include.every((tag) => tags.includes(tag)) &&
-		!exclude.some((tag) => tags.includes(tag))
+		include.every((name) => names.includes(name)) &&
+		!exclude.some((name) => names.includes(name))
 	);
 }
 
@@ -122,8 +122,8 @@ export function matchesFilters(
 			? isChosen(possessionOf(entry, now), filters.possession)
 			: filters.possession.include.length === 0) &&
 		isChosen(shownRating(entry), filters.rating) &&
-		isChosen(recommenderKey(entry.recommender ?? ""), filters.recommender) &&
-		matchesTags(entry.tags, filters.tags) &&
+		matchesEach(entry.recommenders.map(recommenderKey), filters.recommender) &&
+		matchesEach(entry.tags, filters.tags) &&
 		numberInRange(entry.score, filters.score) &&
 		numberInRange(entry.duration, filters.duration) &&
 		dateInRange(entry.added, filters.added) &&

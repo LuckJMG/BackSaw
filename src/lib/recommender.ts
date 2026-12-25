@@ -34,6 +34,20 @@ export function withName(text: string, name: string): string {
 	return written ? `${name} ${written}` : name;
 }
 
+// Each person or thing is there once. A new link of the same name replaces the one that it had.
+export function addRecommender(value: string[], text: string): string[] {
+	const added = text.trim();
+	if (!added) return value;
+	const key = recommenderKey(added);
+	const { address } = split(added);
+	const i = value.findIndex((other) =>
+		key ? recommenderKey(other) === key : split(other).address === address,
+	);
+	if (i < 0) return [...value, added];
+	if (!key || !address) return value;
+	return value.with(i, withName(added, writtenName(value[i])));
+}
+
 // The variants of a name that differ only in capitals, accents, or symbols have one key.
 export function recommenderKey(text: string): string {
 	const name = writtenName(text);

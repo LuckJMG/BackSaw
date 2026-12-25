@@ -10,7 +10,7 @@ export type SortKey = Exclude<
 	| "released"
 	| "repeats"
 	| "missing"
-	| "recommender"
+	| "recommenders"
 	| "rank"
 	| "tags"
 >;

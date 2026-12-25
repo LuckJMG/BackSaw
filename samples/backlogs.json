@@ -1,5 +1,5 @@
 {
-	"version": 2,
+	"version": 3,
 	"backlogs": [
 		{
 			"name": "Games",
@@ -59,7 +59,9 @@
 					"ended": null,
 					"after": null,
 					"released": null,
-					"recommender": "Un tráiler https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+					"recommenders": [
+						"Un tráiler https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+					],
 					"rank": 7,
 					"tags": ["Coop", "Acción"]
 				},
@@ -134,7 +136,7 @@
 						}
 					],
 					"after": null,
-					"recommender": "Ana",
+					"recommenders": ["Ana"],
 					"released": null,
 					"rank": 3,
 					"tags": ["Metroidvania", "Portátil"]
@@ -174,7 +176,7 @@
 					"started": "2026-03-02",
 					"ended": "2026-04-18",
 					"after": null,
-					"recommender": "Ana",
+					"recommenders": ["Ana"],
 					"released": null,
 					"rank": 1,
 					"tags": ["Historia"]
@@ -206,7 +208,7 @@
 					"ended": null,
 					"after": null,
 					"released": null,
-					"recommender": "Pedro",
+					"recommenders": ["Pedro"],
 					"tags": ["RPG", "Historia"]
 				},
 				{
@@ -262,7 +264,7 @@
 					"after": null,
 					"released": null,
 					"rank": 4,
-					"recommender": "Luis",
+					"recommenders": ["Luis"],
 					"tags": ["Acción", "Portátil"]
 				},
 				{
@@ -323,7 +325,7 @@
 					"started": null,
 					"ended": null,
 					"after": null,
-					"recommender": "Ana",
+					"recommenders": ["Ana"],
 					"released": null,
 					"tags": ["Portátil", "Corto"]
 				},
@@ -340,7 +342,7 @@
 					"ended": null,
 					"after": null,
 					"released": null,
-					"recommender": "Mi hermana",
+					"recommenders": ["Mi hermana", "Pedro", "Un top de RPG"],
 					"tags": ["RPG", "Mundo abierto"]
 				},
 				{
@@ -369,7 +371,7 @@
 					"started": null,
 					"ended": null,
 					"after": null,
-					"recommender": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+					"recommenders": ["https://www.youtube.com/watch?v=dQw4w9WgXcQ"],
 					"released": null,
 					"missing": true,
 					"tags": ["Puzles", "Corto", "Portátil"]
@@ -418,7 +420,12 @@
 					"ended": null,
 					"after": null,
 					"released": null,
-					"recommender": "Un top de RPG",
+					"recommenders": [
+						"Un top de RPG",
+						"Ana",
+						"Mi hermana",
+						"Skill Up https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+					],
 					"tags": ["RPG", "Historia"]
 				},
 				{
@@ -434,7 +441,7 @@
 					"ended": null,
 					"after": null,
 					"released": null,
-					"recommender": "Skill Up",
+					"recommenders": ["Skill Up"],
 					"tags": ["Relajante", "Portátil", "Coop"]
 				},
 				{
@@ -449,7 +456,10 @@
 					"started": null,
 					"ended": null,
 					"after": null,
-					"recommender": "Dunkey https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+					"recommenders": [
+						"Dunkey https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+						"Luis"
+					],
 					"released": null,
 					"tags": ["Puzles", "Portátil"]
 				},
@@ -798,7 +808,7 @@
 					"started": null,
 					"ended": null,
 					"after": null,
-					"recommender": "Un top de ciencia ficción",
+					"recommenders": ["Un top de ciencia ficción"],
 					"released": null,
 					"tags": ["Ciencia ficción"]
 				},
@@ -815,7 +825,7 @@
 					"ended": null,
 					"after": 1,
 					"released": null,
-					"recommender": "Ana",
+					"recommenders": ["Ana"],
 					"tags": ["Clásico", "Corto"]
 				},
 				{
@@ -830,7 +840,7 @@
 					"started": null,
 					"ended": null,
 					"after": null,
-					"recommender": "Un top de ciencia ficción",
+					"recommenders": ["Un top de ciencia ficción"],
 					"released": null,
 					"tags": ["Aprender", "Ciencia"]
 				},
@@ -846,7 +856,7 @@
 					"started": null,
 					"ended": null,
 					"after": null,
-					"recommender": "Un top de ciencia ficción",
+					"recommenders": ["Un top de ciencia ficción"],
 					"released": null,
 					"tags": ["Aprender", "Historia"]
 				}
@@ -1066,7 +1076,7 @@
 					"ended": null,
 					"after": null,
 					"released": null,
-					"recommender": "ana"
+					"recommenders": ["ana"]
 				},
 				{
 					"title": "Arcane",
@@ -1109,7 +1119,7 @@
 					"ended": null,
 					"earlier": [],
 					"after": null,
-					"recommender": "Mi hermana",
+					"recommenders": ["Mi hermana"],
 					"released": null
 				},
 				{

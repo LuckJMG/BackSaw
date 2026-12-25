@@ -113,9 +113,7 @@ const showsReview = $derived(
 const order = $derived(new Order(entries));
 const waitsFor = $derived(order.waitsFor(entry));
 const release = $derived(nextRelease(entry, now.day));
-const recommender = $derived(
-	entry.recommender ? parseRecommender(entry.recommender) : null,
-);
+const recommenders = $derived(entry.recommenders.map(parseRecommender));
 const placed = $derived(splitByRank(entries).placed);
 const place = $derived(placed.findIndex((e) => e.id === entry.id) + 1);
 let linkError = $state<string | null>(null);
@@ -230,10 +228,10 @@ function onkeydown(e: KeyboardEvent) {
 
 {#snippet recommendation()}
 	<RecommenderField
-		value={entry.recommender ?? ""}
-		onChange={(text) => {
+		value={entry.recommenders}
+		onChange={(recommenders) => {
 			linkError = null;
-			save({ recommender: text.trim() || null });
+			save({ recommenders });
 		}}
 	/>
 {/snippet}
@@ -324,7 +322,7 @@ function onkeydown(e: KeyboardEvent) {
 				/>
 			</TitleSearch>
 		</div>
-		{#if waitsFor || release || recommender}
+		{#if waitsFor || release || recommenders.length > 0}
 			<div class="-mt-3 text-muted">
 				{#if waitsFor}
 					<p>
@@ -339,25 +337,32 @@ function onkeydown(e: KeyboardEvent) {
 							: ""}
 					</p>
 				{/if}
-				{#if recommender}
-					{const { name, address } = $derived(recommender)}
-					<p class="flex gap-1" title={name}>
+				{#if recommenders.length > 0}
+					<!-- One name stays in the line, and several take the lines that they need. -->
+					<p class={["flex gap-x-1", recommenders.length > 1 && "flex-wrap"]}>
 						<span class="shrink-0">Recommended by</span>
-						{#if address}
-							<button
-								type="button"
-								class="truncate underline hover:text-text"
-								title={address}
-								onclick={async () => {
-									linkError = null;
-									linkError = await openLink(address);
-								}}
-							>
-								{name}
-							</button>
-						{:else}
-							<span class="truncate">{name}</span>
-						{/if}
+						{#each recommenders as { name, address }, i (i)}
+							{const isLast = $derived(i === recommenders.length - 1)}
+							<span class="flex max-w-full min-w-0">
+								{#if isLast && i > 0}<span class="mr-1">and</span>{/if}
+								{#if address}
+									<button
+										type="button"
+										class="truncate underline hover:text-text"
+										title={address}
+										onclick={async () => {
+											linkError = null;
+											linkError = await openLink(address);
+										}}
+									>
+										{name}
+									</button>
+								{:else}
+									<span class="truncate" title={name}>{name}</span>
+								{/if}
+								{#if !isLast && recommenders.length > 2}<span>,</span>{/if}
+							</span>
+						{/each}
 					</p>
 					{#if linkError}
 						<p role="alert" class="text-danger">{linkError}</p>

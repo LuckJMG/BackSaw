@@ -1,5 +1,10 @@
 import { expect, test } from "bun:test";
-import { parseRecommender, recommenderNames, withName } from "./recommender";
+import {
+	addRecommender,
+	parseRecommender,
+	recommenderNames,
+	withName,
+} from "./recommender";
 
 const VIDEO = "https://www.youtube.com/watch?v=abc123";
 
@@ -43,4 +48,22 @@ test("a suggested name keeps the link", () => {
 	expect(withName("an", "Ana")).toBe("Ana");
 	expect(withName(VIDEO, "Dunkey")).toBe(`Dunkey ${VIDEO}`);
 	expect(withName(`dun: ${VIDEO}`, "Dunkey")).toBe(`Dunkey ${VIDEO}`);
+});
+
+test("each recommender is there once, and a new link joins its name", () => {
+	expect(addRecommender(["Ana"], " Luis ")).toEqual(["Ana", "Luis"]);
+	expect(addRecommender(["Ana"], "  ")).toEqual(["Ana"]);
+	expect(addRecommender([`Ana ${VIDEO}`], "aná")).toEqual([`Ana ${VIDEO}`]);
+	expect(addRecommender(["Ana", "Luis"], `ana ${VIDEO}`)).toEqual([
+		`Ana ${VIDEO}`,
+		"Luis",
+	]);
+	expect(addRecommender(["Ana https://old.com"], `Ana ${VIDEO}`)).toEqual([
+		`Ana ${VIDEO}`,
+	]);
+	expect(addRecommender([`Ana ${VIDEO}`], VIDEO)).toEqual([`Ana ${VIDEO}`]);
+	expect(addRecommender([VIDEO], "https://a.com")).toEqual([
+		VIDEO,
+		"https://a.com",
+	]);
 });

@@ -91,8 +91,8 @@ export type EntryInput = {
 	repeats: EntryRepeats;
 	// The user does not have it yet. The rows of Up next say "Don't have it".
 	missing: boolean;
-	// Who or what recommended it: a name, a link, or both. See recommender.ts.
-	recommender: string | null;
+	// Who or what recommended it. Each one is a name, a link, or both. See recommender.ts.
+	recommenders: string[];
 	// Its place in the ranking of the backlog, with the best one first. See ranking.ts.
 	rank: number | null;
 	// The names that the user writes to classify it. See tags.ts.

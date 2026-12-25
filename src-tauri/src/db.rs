@@ -1,6 +1,6 @@
 use rusqlite::{params, Connection, ErrorCode, Row, Transaction};
 use serde::de::DeserializeOwned;
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::fmt::Display;
 use std::io::{ErrorKind, Write};
@@ -55,7 +55,7 @@ impl BacklogInput {
 
 // The version of the export file. An export from before version 1 of BackSaw has none, which is 0.
 // Increase it when an older app would lose or misread something in the file.
-const FILE_VERSION: u32 = 2;
+const FILE_VERSION: u32 = 3;
 
 // Apart from the envelope, because the rest of a newer file can have a different shape.
 #[derive(Deserialize)]
@@ -115,13 +115,32 @@ pub struct EntryInput {
     // The user does not have it yet. An export from before this field has no such entries.
     #[serde(default)]
     pub missing: bool,
-    // Who or what recommended it: a name, a link, or both.
-    pub recommender: Option<String>,
+    // Who or what recommended it. Each one is a name, a link, or both.
+    #[serde(
+        default,
+        alias = "recommender",
+        deserialize_with = "one_or_many_recommenders"
+    )]
+    pub recommenders: Vec<String>,
     // Its place in the ranking of the backlog, where a lower one is better. Only their order counts.
     pub rank: Option<i64>,
     // The names that the user writes to classify it. An export from before this field has none.
     #[serde(default)]
     pub tags: Vec<String>,
+}
+
+// An export of version 2 or before has one text or null.
+fn one_or_many_recommenders<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<String>, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Recommenders {
+        One(Option<String>),
+        Many(Vec<String>),
+    }
+    Ok(match Recommenders::deserialize(d)? {
+        Recommenders::One(text) => text.into_iter().filter(|t| !t.trim().is_empty()).collect(),
+        Recommenders::Many(texts) => texts,
+    })
 }
 
 fn never() -> String {
@@ -171,6 +190,17 @@ impl EntryInput {
             if !tags.insert(tag) {
                 return Err(format!(
                     "The tag \"{tag}\" is there two times, remove one of them."
+                ));
+            }
+        }
+        let mut recommenders = HashSet::new();
+        for recommender in &self.recommenders {
+            if recommender.trim().is_empty() {
+                return Err("Write a name or a link for each recommendation.".to_string());
+            }
+            if !recommenders.insert(recommender) {
+                return Err(format!(
+                    "The recommendation \"{recommender}\" is there two times, remove one of them."
                 ));
             }
         }
@@ -261,13 +291,17 @@ CREATE INDEX IF NOT EXISTS entries_backlog ON entries(backlog_id);
 CREATE INDEX IF NOT EXISTS entries_after ON entries(after)",
     // JSON, like the earlier runs.
     "ALTER TABLE entries ADD COLUMN tags TEXT NOT NULL DEFAULT '[]'",
+    // The one text of before is the first of several, also in JSON.
+    "ALTER TABLE entries ADD COLUMN recommenders TEXT NOT NULL DEFAULT '[]';
+UPDATE entries SET recommenders = json_array(recommender) WHERE trim(recommender) <> '';
+ALTER TABLE entries DROP COLUMN recommender",
 ];
 
 const SELECT_BACKLOGS: &str =
     "SELECT id, name, unit, icon, template, site FROM backlogs ORDER BY position, id";
-const SELECT_ENTRIES: &str = "SELECT id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released, missing, recommender, rank, repeats, tags FROM entries WHERE backlog_id = ?1 ORDER BY id";
-const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released, missing, recommender, rank, repeats, tags) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19)";
-const UPDATE: &str = "UPDATE entries SET title = ?2, rating = ?3, status = ?4, score = ?5, duration = ?6, interest = ?7, review = ?8, added = ?9, started = ?10, ended = ?11, earlier = ?12, after = ?13, released = ?14, missing = ?15, recommender = ?16, rank = ?17, repeats = ?18, tags = ?19 WHERE id = ?1";
+const SELECT_ENTRIES: &str = "SELECT id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released, missing, recommenders, rank, repeats, tags FROM entries WHERE backlog_id = ?1 ORDER BY id";
+const INSERT: &str = "INSERT INTO entries (backlog_id, title, rating, status, score, duration, interest, review, added, started, ended, earlier, after, released, missing, recommenders, rank, repeats, tags) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19)";
+const UPDATE: &str = "UPDATE entries SET title = ?2, rating = ?3, status = ?4, score = ?5, duration = ?6, interest = ?7, review = ?8, added = ?9, started = ?10, ended = ?11, earlier = ?12, after = ?13, released = ?14, missing = ?15, recommenders = ?16, rank = ?17, repeats = ?18, tags = ?19 WHERE id = ?1";
 
 fn unknown_option_err(field: &str, value: &str, options: &[&str]) -> String {
     format!(
@@ -350,7 +384,7 @@ fn write_entry(
             input.after,
             input.released,
             input.missing,
-            input.recommender,
+            to_json(&input.recommenders)?,
             input.rank,
             input.repeats,
             to_json(&input.tags)?,
@@ -522,7 +556,7 @@ fn list(conn: &Connection, backlog_id: i64) -> Result<Vec<Entry>, String> {
                     after: r.get("after")?,
                     released: r.get("released")?,
                     missing: r.get("missing")?,
-                    recommender: r.get("recommender")?,
+                    recommenders: from_json(r, "recommenders")?,
                     rank: r.get("rank")?,
                     repeats: r.get("repeats")?,
                     tags: from_json(r, "tags")?,
@@ -534,7 +568,7 @@ fn list(conn: &Connection, backlog_id: i64) -> Result<Vec<Entry>, String> {
 }
 
 fn recommenders(conn: &Connection) -> Result<Vec<String>, String> {
-    conn.prepare("SELECT recommender FROM entries WHERE recommender IS NOT NULL ORDER BY id")
+    conn.prepare("SELECT value FROM entries, json_each(recommenders) ORDER BY entries.id, key")
         .and_then(|mut stmt| stmt.query_map([], |r| r.get(0))?.collect())
         .map_err(sql_err)
 }
@@ -882,7 +916,7 @@ mod tests {
             released: Some("2027-03".to_string()),
             repeats: "week".to_string(),
             missing: true,
-            recommender: Some("Ana".to_string()),
+            recommenders: vec!["Ana".to_string(), "Luis https://example.com".to_string()],
             rank: Some(2),
             tags: vec!["co-op".to_string()],
         }
@@ -946,6 +980,14 @@ mod tests {
                 ..valid()
             },
             EntryInput {
+                recommenders: vec![" ".into()],
+                ..valid()
+            },
+            EntryInput {
+                recommenders: vec!["Ana".into(), "Ana".into()],
+                ..valid()
+            },
+            EntryInput {
                 tags: vec![" ".into()],
                 ..valid()
             },
@@ -995,20 +1037,40 @@ mod tests {
         assert_eq!(entry.review.as_deref(), Some("R"));
         assert!(entry.earlier.is_empty());
         assert!(entry.tags.is_empty());
+        assert!(entry.recommenders.is_empty());
     }
 
     #[test]
-    fn a_data_file_of_version_1_has_no_tags() {
+    fn import_accepts_one_recommender() {
+        for (old, new) in [("\"Ana\"", vec!["Ana"]), ("null", vec![])] {
+            let mut c = conn();
+            let json = format!(
+                r#"{{"version":2,"backlogs":[{{"name":"A","entries":[{{"title":"T","status":"pending","interest":"low","recommender":{old}}}]}}]}}"#
+            );
+            let id = import(&mut c, &json).unwrap()[0].id;
+            assert_eq!(list(&c, id).unwrap()[0].input.recommenders, new);
+        }
+    }
+
+    #[test]
+    fn a_data_file_of_version_1_gets_the_new_fields() {
         let mut c = Connection::open_in_memory().unwrap();
         c.execute_batch(MIGRATIONS[0]).unwrap();
         c.execute_batch(
             "INSERT INTO backlogs (id, name) VALUES (1, 'Games');
-            INSERT INTO entries (backlog_id, title) VALUES (1, 'Hades');
+            INSERT INTO entries (backlog_id, title, recommender) VALUES
+                (1, 'Hades', 'Ana \"A\" https://example.com'), (1, 'Celeste', NULL);
             PRAGMA user_version = 1",
         )
         .unwrap();
         migrate(&mut c, MIGRATIONS).unwrap();
-        assert!(list(&c, 1).unwrap()[0].input.tags.is_empty());
+        let entries = list(&c, 1).unwrap();
+        assert!(entries[0].input.tags.is_empty());
+        assert_eq!(
+            entries[0].input.recommenders,
+            ["Ana \"A\" https://example.com"]
+        );
+        assert!(entries[1].input.recommenders.is_empty());
     }
 
     #[test]
@@ -1040,7 +1102,7 @@ mod tests {
         assert_eq!(listed[0].input.released.as_deref(), Some("2027-03"));
         assert_eq!(listed[0].input.repeats, "week");
         assert!(listed[0].input.missing);
-        assert_eq!(listed[0].input.recommender.as_deref(), Some("Ana"));
+        assert_eq!(listed[0].input.recommenders, valid().recommenders);
         assert_eq!(listed[0].input.rank, Some(2));
         assert_eq!(listed[0].input.tags, ["co-op"]);
         assert_eq!(listed[0].input.earlier[0].ended.as_deref(), Some("2019"));
@@ -1050,17 +1112,17 @@ mod tests {
     #[test]
     fn recommenders_come_from_all_the_backlogs() {
         let c = conn();
-        for (backlog, recommender) in [
-            ("Games", Some("Ana")),
-            ("Books", Some("Luis")),
-            ("Movies", None),
+        for (backlog, names) in [
+            ("Games", vec!["Pedro", "Ana"]),
+            ("Books", vec!["Luis"]),
+            ("Movies", vec![]),
         ] {
             let id = add_backlog_named(&c, backlog);
             let mut input = valid();
-            input.recommender = recommender.map(str::to_string);
+            input.recommenders = names.into_iter().map(str::to_string).collect();
             insert(&c, id, input).unwrap();
         }
-        assert_eq!(recommenders(&c).unwrap(), ["Ana", "Luis"]);
+        assert_eq!(recommenders(&c).unwrap(), ["Pedro", "Ana", "Luis"]);
     }
 
     #[test]
@@ -1311,7 +1373,7 @@ mod tests {
         let games = add_backlog_named(&c, "Games");
         insert(&c, games, valid()).unwrap();
         // A copy that a failed update left.
-        std::fs::write(dir.join("backsaw-v2.db"), "partial").unwrap();
+        std::fs::write(dir.join("backsaw-v3.db"), "partial").unwrap();
 
         // The most dangerous change, because the entries belong to the table that goes away.
         let replace_table = "CREATE TABLE new AS SELECT * FROM backlogs;
@@ -1323,7 +1385,7 @@ mod tests {
         drop(c);
 
         assert!(open_file(&file).err().unwrap().contains("newer version"));
-        let copy = open_file(&dir.join("backsaw-v2.db")).unwrap();
+        let copy = open_file(&dir.join("backsaw-v3.db")).unwrap();
         assert_eq!(list(&copy, games).unwrap().len(), 1);
         drop(copy);
         std::fs::remove_dir_all(&dir).unwrap();
@@ -1386,7 +1448,7 @@ mod tests {
 
     #[test]
     fn a_newer_file_says_to_update() {
-        let e = import(&mut conn(), r#"{"version":3,"lists":[]}"#).err();
+        let e = import(&mut conn(), r#"{"version":4,"lists":[]}"#).err();
         assert!(e.unwrap().contains("update the app"));
     }
 

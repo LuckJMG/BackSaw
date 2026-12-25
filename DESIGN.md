@@ -180,7 +180,7 @@ This view shows what to do now. Active entries come first, with their symbol and
 
 An active entry with a next release says it before its score: "New today", "New tomorrow", the day of the week in the next six days, or the date. "New today" uses `text` with weight 500 and the others use `muted`, because only that one is something to do now. The order does not change.
 
-Each row shows the score, the duration, and the interest, because they decide the order. An entry that the user does not have yet says "Don't have it" after its title, in `muted`, because it ranks lower. The mark goes away together with the score when the list is narrow, because it would hide the title. It stays in the list, so that the user sees what is worth getting. All does not show this mark, because its order does not depend on it and its titles have little space. The titles of the columns of numbers go once, above the first group.
+Each row shows the score, the duration, and the interest, because they decide the order. An entry that the user does not have yet says "Don't have it" after its title, in `muted`, because it ranks lower. The mark goes away together with the score when the list is narrow, because it would hide the title. It stays in the list, so that the user sees what is worth getting. An entry with two or more recommenders says "Recommended by 2" in the same place and form, because it ranks higher. One recommender does not change the order, so its row says nothing. All does not show these marks, because its order does not depend on them and its titles have little space. The titles of the columns of numbers go once, above the first group.
 
 An entry can go after a different one, such as the second season of a series. It does not appear here until that one is finished or completed, and `+2 more` after the title of the first one is the number of entries that wait behind it. A dropped entry keeps the next one out, because the user stopped there. When a new status or a change of the runs brings an entry in, takes it out, or keeps it out, the message of the change says it.
 
@@ -218,7 +218,7 @@ This view has every entry of the backlog, to explore them. It keeps its search, 
 - A range has only "From" and "To", and no way to exclude, because each side already leaves out the rest.
 - "I have it" filters only the pending entries, with "Yes", "No", and "Not out yet". An included option hides all the other entries.
 - "Tags" goes away without tags. Two included tags ask for entries with both, unlike the other filters, because an entry has several tags. A tag that no entry has any more does not filter.
-- "Recommended by" has the names of the backlog, with the most used ones first. It shows six, and "more" shows the rest. Without names, the filter does not appear.
+- "Recommended by" has the names of the backlog, with the most used ones first. It shows six, and "more" shows the rest. Two included names ask for entries with both, as in the tags. Without names, the filter does not appear.
 
 A checkbox appears in the row under the pointer, to select several entries. With Shift, a click selects all the rows from the last one. The checkbox of the column titles selects every entry that the filters show, on all the pages.
 
@@ -274,11 +274,14 @@ A date and "Repeats" go side by side, in the two columns of the score and the du
 
 ### Recommended by
 
-One optional text says who or what recommended the entry: a name, a link, or both. It reminds the user why the entry is in the backlog.
+The field says who or what recommended the entry. Each recommender is a name, a link, or both. They remind the user why the entry is in the backlog, and several that agree raise its priority.
 
-- With a value, the panel says "Recommended by" and the name below the title, in every status. A long name ends with an ellipsis.
+- The field has the chips and the keys of the tags, because both hold several names. A name with a link has a line below it. To correct a name, the user removes it and writes it again.
+- Each person or thing is there once. If the user writes a name again with a link, the link goes to the chip that exists, and replaces an older one.
+- The panel says "Recommended by" and all the names below the title, in every status. Several names use the lines that they need, and each long name ends with an ellipsis.
+- The field stays in the closed section, although it changes the order, because the line below the title already shows its names.
 - A link shows its address only in its tooltip. The name is the link, or the name of the site if the user wrote only the address. The app does not look for the title of the page, because it does not connect to the internet for this.
-- The lists do not show it, because it does not decide the order.
+- Only Up next shows how many there are, because only its order depends on them.
 - The field suggests the names of all the backlogs, so that one person does not get two names. The most used one goes first. Forms that differ only in capitals, accents, or symbols are one suggestion, with the most used form, and the search accepts a typo.
 - The user can always write a new name. No suggestion is current until the user goes to it with an arrow key, so Enter keeps the text. The app does not correct the text, because the user must be able to fix a name.
 - A suggestion replaces only the name. If the text has a link, the link stays.

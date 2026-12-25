@@ -166,7 +166,7 @@ const digits = $derived(scoreDigits(entries.map((e) => e.score)));
 // `unfold` leaves 6 rem for the text of a column.
 const durationColumn = $derived(Math.min(6, durationWidth(entries, unit)));
 const recommenders = $derived(
-	recommenderNames(entries.flatMap((e) => e.recommender ?? [])),
+	recommenderNames(entries.flatMap((e) => e.recommenders)),
 );
 const filterCount = $derived(countFilters(usedFilters));
 const lastPage = $derived(Math.max(1, Math.ceil(rows.length / PER_PAGE)));

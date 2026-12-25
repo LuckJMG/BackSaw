@@ -21,7 +21,7 @@ const EMPTY = {
 	released: null as string | null,
 	repeats: "never" as EntryRepeats,
 	missing: false,
-	recommender: "",
+	recommenders: [] as string[],
 	tags: [] as string[],
 };
 </script>
@@ -87,11 +87,11 @@ let {
 const id = $props.id();
 // After the dialog goes away, the props can already hold the next backlog.
 const backlogId = untrack(() => backlog.id);
-let form = $state({ ...EMPTY, ...loadDraft<typeof EMPTY>("entry", backlogId) });
+let form = $state({ ...EMPTY, ...load("entry") });
 // The form without changes of the user. A form that differs from it is a draft.
 let start = $state.raw({ ...EMPTY });
 // A draft that waits while the user adds the next entry of a different one.
-let waitingDraft = $state.raw(loadDraft<typeof EMPTY>("waiting", backlogId));
+let waitingDraft = $state.raw(load("waiting"));
 const ORDER_KEY = "orderFields";
 let orderOpen = $state(isStoredOpen(ORDER_KEY));
 let hasOldDraft = $state(false);
@@ -101,6 +101,15 @@ let lastAdded = $state<string | null>(null);
 let error = $state<string | null>(null);
 let submitting = $state(false);
 let titleInput: HTMLInputElement;
+
+// A draft of version 1.1.0 or before has one recommender in a text.
+function load(kind: "entry" | "waiting") {
+	type Draft = typeof EMPTY & { recommender: string };
+	const draft = loadDraft<Draft>(kind, backlogId);
+	if (!draft) return null;
+	const { recommender, ...rest } = draft;
+	return recommender?.trim() ? { ...rest, recommenders: [recommender] } : rest;
+}
 
 const isDraft = () => JSON.stringify(form) !== JSON.stringify(start);
 
@@ -163,7 +172,6 @@ async function submit() {
 			// The other entry can be gone since the user wrote the draft.
 			after: entries.some((e) => e.id === form.after) ? form.after : null,
 			earlier: [],
-			recommender: form.recommender.trim() || null,
 			rank: null,
 		});
 		onAdded(entry);
@@ -267,7 +275,7 @@ async function submit() {
 				: isEnded(form.status)
 					? "Recommendation, tags, order, and score"
 					: "Recommendation, tags, and order"} storageKey={ORDER_KEY} bind:open={orderOpen}>
-			<RecommenderField bind:value={form.recommender} />
+			<RecommenderField value={form.recommenders} onChange={(recommenders) => (form.recommenders = recommenders)} />
 			<TagField value={form.tags} options={tagNames(entries)} onChange={(tags) => (form.tags = tags)} />
 			<div class="col-span-full">
 				<EntryPicker

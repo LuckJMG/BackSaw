@@ -3,6 +3,7 @@ import type { Snippet } from "svelte";
 import RunCount from "#lib/components/run-count.svelte";
 import { type DbEntry, isEnded } from "#lib/db.ts";
 import { now } from "#lib/now.svelte.ts";
+import { isRaised } from "#lib/priority.ts";
 import { futureRelease } from "#lib/release.ts";
 import { followOpen } from "#lib/selection.ts";
 import { firstSentence } from "#lib/text.ts";
@@ -72,9 +73,14 @@ const extract = $derived(review && firstSentence(review));
 			{#if waitingCount > 0}
 				<span class="shrink-0 font-normal text-muted tabular-nums">+{waitingCount} more</span>
 			{/if}
-			<!-- Before the release, its date already says it. -->
-			{#if entry.missing && entry.status === "pending" && !futureRelease(entry, now.day)}
-				<span class="hidden shrink-0 font-normal text-muted @xl:inline">Don't have it</span>
+			<!-- Before the release, its date already says it, and nothing changes its place. -->
+			{#if !isEnded(entry.status) && !futureRelease(entry, now.day)}
+				{#if entry.missing && entry.status === "pending"}
+					<span class="hidden shrink-0 font-normal text-muted @xl:inline">Don't have it</span>
+				{/if}
+				{#if isRaised(entry)}
+					<span class="hidden shrink-0 font-normal text-muted tabular-nums @xl:inline">Recommended by {entry.recommenders.length}</span>
+				{/if}
 			{/if}
 		</button>
 		{#if hasReview && review}

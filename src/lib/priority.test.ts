@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { byPriority, whyUnranked } from "./priority";
+import { byPriority, isRaised, whyUnranked } from "./priority";
 import { entry } from "./test-entry";
 
 test("the best score per unit of duration goes first", () => {
@@ -38,6 +38,28 @@ test("a high interest makes up for what the user does not have", () => {
 		expect(byPriority([wanted, owned])[0]).toBe(wanted);
 		expect(byPriority([owned, wanted])[0]).toBe(owned);
 	}
+});
+
+test("recommendations count from the second one to the third one", () => {
+	const by = (count: number, over: Parameters<typeof entry>[0] = {}) =>
+		entry({
+			recommenders: ["Ana", "Luis", "Eva", "Leo"].slice(0, count),
+			...over,
+		});
+	const beats = (a: ReturnType<typeof entry>, b: ReturnType<typeof entry>) =>
+		byPriority([b, a])[0] === a;
+	expect(beats(by(1), by(0))).toBe(false);
+	expect(beats(by(2), by(1))).toBe(true);
+	expect(beats(by(3), by(2))).toBe(true);
+	expect(beats(by(4), by(3))).toBe(false);
+	expect(beats(by(0, { interest: "high" }), by(4))).toBe(true);
+	expect(beats(by(0), by(4, { missing: true }))).toBe(true);
+	expect([0, 1, 2, 4].map((n) => isRaised(by(n)))).toEqual([
+		false,
+		false,
+		true,
+		true,
+	]);
 });
 
 test("an entry without a score or a duration goes last", () => {

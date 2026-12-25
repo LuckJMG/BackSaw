@@ -18,14 +18,12 @@ const setRepeats = (repeats: EntryRepeats) =>
 	onChange({ repeats, released: date });
 </script>
 
-<!-- The place of the second field stays empty without a date, so nothing moves when it appears. -->
+<!-- Only a full date can repeat, and the disabled field keeps the row complete. -->
 <div class="col-span-full grid grid-cols-2 gap-4">
 	<DateField {label} value={date} onChange={(released) => onChange({ released })} />
-	{#if canRepeat(date)}
-		<Select label="Repeats" value={repeats} options={ENTRY_REPEATS} onChange={setRepeats}>
-			{#snippet render(repeats)}
-				{REPEAT_LABELS[repeats]}
-			{/snippet}
-		</Select>
-	{/if}
+	<Select label="Repeats" disabled={!canRepeat(date)} value={repeats} options={ENTRY_REPEATS} onChange={setRepeats}>
+		{#snippet render(repeats)}
+			{REPEAT_LABELS[repeats]}
+		{/snippet}
+	</Select>
 </div>

@@ -241,10 +241,11 @@ The panel first shows what helps at the current moment of the entry. The rest is
 
 | Entry | In sight | In the section |
 |---|---|---|
-| Pending | Status with a "Start" button, score, duration, interest, "I have it" with the release date, review if it has one | Recommendation, tags, entry before it, added date, "Add next", "Add earlier run" |
-| Active | Rating, place in the ranking if it has an earlier run, status, score, duration, dates of the run, interest, review | Recommendation, tags, entry before it, next release, added date, "Add next", "Add earlier run" |
-| Ended | Rating, place in the ranking, status, dates of the run, "Add next", "Start again", "Add earlier run", review | Recommendation, tags, entry before it, score, duration, added date |
+| Pending | Status with a "Start" button, score, duration, interest, "I have it" with the release date, review if it has one | Recommendation, tags, entry before it, "Add next", added date, "Add earlier run" |
+| Active | Rating, place in the ranking if it has an earlier run, status, "Add next", score, duration, dates of the run, interest, review | Recommendation, tags, entry before it, next release, added date, "Add earlier run" |
+| Ended | Rating, place in the ranking, status, "Add next", dates of the run, "New run", review | Recommendation, tags, entry before it, score, duration, added date, "Add earlier run" |
 
+- A field or a button of half the width never has an empty place next to it. It shares its line with a field, a button, or the title of its section, or it takes the full width. A field that cannot have a value yet stays disabled in its place. Only "Delete entry" is alone, because it acts on the whole entry.
 - The label of the section names the main fields that it holds, because a word such as "More" hides them. It fits in one line of the panel.
 - The earlier runs that exist are always in sight.
 - An expanded entry without a review always shows the section, because it has the space.
@@ -264,7 +265,7 @@ The name does not mention a purchase, because an entry can also come from a libr
 A date and "Repeats" go side by side, in the two columns of the score and the duration. The user learns one pair of fields for a premiere and for the parts that come out later.
 
 - In a pending entry the label is "Release", and the pair is below "I have it". In an active one the label is "Next release", and the pair is in the section, because most active entries do not need it.
-- "Repeats" is Never, Every week, Every 2 weeks, or Every month. It starts with Never, so that the app does not invent a rhythm. It appears with a full date, and its place stays empty before that.
+- "Repeats" is Never, Every week, Every 2 weeks, or Every month. It starts with Never, so that the app does not invent a rhythm. It is disabled until the date is full, so that it does not appear or go away while the user writes the date.
 - A pending entry also has "Repeats", because the user knows the rhythm when they write the premiere. After "Start", the entry already has it.
 - The panel of an active entry says the release below the title, as in "New Sunday, every week".
 - The field of an active entry shows the next date, not the first one. To correct a pause, the user changes it once and the rhythm continues from there.
@@ -329,7 +330,7 @@ A release date with only a year or a month counts from its first day. An entry t
 
 ### Runs
 
-A replay stays in the same entry, with one review that the user updates. "Start again" starts a new run, and "Cancel run" goes back to the last one, also to its rating. An entry that did not end mentions the runs only in its section, unless it has an earlier one.
+A replay stays in the same entry, with one review that the user updates. "New run" adds a pending run, because the user can want a replay for later, and "Start" is one click away. "Cancel run" is in the line of the title "Earlier runs", and goes back to the last one, also to its rating. An entry that did not end mentions the runs only in its section, unless it has an earlier one.
 
 The earlier runs go below the fields of the current one. Each row has the status, the dates, and the rating of that time, and a click opens its fields.
 

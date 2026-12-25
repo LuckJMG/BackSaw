@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { Run } from "./db";
-import { asEnded, cancelRun, shownStatus, startAgain } from "./runs";
+import { asEnded, cancelRun, newRun, shownStatus } from "./runs";
 import { entry } from "./test-entry";
 
 const NOW = "2026-12-22";
@@ -20,11 +20,11 @@ test("a new run keeps the old one with its rating", () => {
 		ended: "2019-05",
 		rating: 5,
 	});
-	const change = startAgain(first, NOW);
+	const change = newRun(first);
 	expect(change).toEqual({
 		earlier: [run({ started: "2019", ended: "2019-05", rating: 5 })],
-		status: "active",
-		started: NOW,
+		status: "pending",
+		started: null,
 		ended: null,
 	});
 	expect(cancelRun({ ...first, ...change, rating: 3 })).toEqual({
@@ -41,7 +41,7 @@ test("a new run keeps the old one with its rating", () => {
 test("canceling brings back the run before it, also without dates", () => {
 	const earlier = [run({ status: "dropped", ended: "2019" })];
 	const first = entry({ status: "finished", earlier });
-	const again = { ...first, ...startAgain(first, NOW) };
+	const again = { ...first, ...newRun(first) };
 	expect({ ...again, ...cancelRun(again) }).toEqual(first);
 	expect(cancelRun(entry({ status: "active" }))).toBeNull();
 });

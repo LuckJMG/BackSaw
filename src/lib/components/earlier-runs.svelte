@@ -16,9 +16,10 @@ type Props = {
 	// The position of the run that shows its fields.
 	open: number | null;
 	onChange: (runs: Run[]) => void;
+	onCancel?: () => void;
 };
 
-let { runs, open = $bindable(), onChange }: Props = $props();
+let { runs, open = $bindable(), onChange, onCancel }: Props = $props();
 
 let list: HTMLElement;
 
@@ -30,7 +31,12 @@ function period({ started, ended }: Run): string {
 </script>
 
 <section>
-	<h3 class="mb-1 font-medium">Earlier runs</h3>
+	<div class="mb-1 flex items-center justify-between gap-2">
+		<h3 class="font-medium">Earlier runs</h3>
+		{#if onCancel}
+			<button type="button" class="btn btn-outline px-2" onclick={onCancel}>Cancel run</button>
+		{/if}
+	</div>
 	<ul bind:this={list} class="-mx-2 divide-y divide-line">
 		{#each runs as run, i (i)}
 			{const change = (part: Partial<Run>) =>
@@ -59,8 +65,7 @@ function period({ started, ended }: Run): string {
 					>
 						<RatingBar value={run.rating} onChange={(rating) => change({ rating })} />
 						<div class="grid grid-cols-2 gap-4">
-							<!-- The dates start a new row, because they belong together. -->
-							<div class="col-span-full w-1/2 pr-2">
+							<div class="min-w-0">
 								<Select
 									label="Status"
 									value={run.status}
@@ -72,6 +77,20 @@ function period({ started, ended }: Run): string {
 									{/snippet}
 								</Select>
 							</div>
+							<button
+								type="button"
+								class="btn btn-outline self-end px-2"
+								onclick={() => {
+									// The next run moves to this position.
+									const beside = Math.min(i, runs.length - 2);
+									open = null;
+									onChange(runs.toSpliced(i, 1));
+									refocus(() => list?.children[beside]?.querySelector("button"));
+								}}
+							>
+								<Trash2Icon class="text-danger" />
+								Delete run
+							</button>
 							<DateField
 								label="Started"
 								value={run.started}
@@ -79,20 +98,6 @@ function period({ started, ended }: Run): string {
 							/>
 							<DateField label="Ended" value={run.ended} onChange={(ended) => change({ ended })} />
 						</div>
-						<button
-							type="button"
-							class="btn btn-ghost -ml-3 self-start"
-							onclick={() => {
-								// The next run moves to this position.
-								const beside = Math.min(i, runs.length - 2);
-								open = null;
-								onChange(runs.toSpliced(i, 1));
-								refocus(() => list?.children[beside]?.querySelector("button"));
-							}}
-						>
-							<Trash2Icon class="text-danger" />
-							Delete run
-						</button>
 					</div>
 				{/if}
 			</li>

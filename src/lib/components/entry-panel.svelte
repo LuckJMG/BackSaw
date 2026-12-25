@@ -2,7 +2,6 @@
 import MaximizeIcon from "@lucide/svelte/icons/maximize-2";
 import MinimizeIcon from "@lucide/svelte/icons/minimize-2";
 import PlayIcon from "@lucide/svelte/icons/play";
-import PlusIcon from "@lucide/svelte/icons/plus";
 import RepeatIcon from "@lucide/svelte/icons/repeat";
 import Trash2Icon from "@lucide/svelte/icons/trash-2";
 import XIcon from "@lucide/svelte/icons/x";
@@ -23,7 +22,6 @@ import Select from "#lib/components/select.svelte";
 import StatusLabel from "#lib/components/status-label.svelte";
 import TagField from "#lib/components/tag-field.svelte";
 import TitleSearch from "#lib/components/title-search.svelte";
-import { today } from "#lib/dates.ts";
 import {
 	type DbEntry,
 	ENTRY_INTERESTS,
@@ -50,7 +48,7 @@ import {
 	endedRuns,
 	hasRating,
 	hasStarted,
-	startAgain,
+	newRun,
 } from "#lib/runs.ts";
 import { checkPositive } from "#lib/score.ts";
 import { isComposing, isDialogOpen, shortcut } from "#lib/shortcuts.ts";
@@ -121,7 +119,8 @@ let linkError = $state<string | null>(null);
 let openRun = $state<number | null>(null);
 let root: HTMLElement;
 let statusField: HTMLElement;
-let runButtons = $state<HTMLElement>();
+// "Start" or "New run". Only one of them shows at a time.
+let runButton = $state<HTMLElement>();
 // An import can bring a value that is not valid here, and the user did not lose that one.
 const edited = new Set<HTMLInputElement>();
 
@@ -159,7 +158,7 @@ onDestroy(review.flush);
 
 // For a button that goes away after its own click.
 const focusAction = () =>
-	refocus(() => (runButtons ?? statusField).querySelector("button"));
+	refocus(() => runButton ?? statusField.querySelector("button"));
 
 function onkeydown(e: KeyboardEvent) {
 	// Escape also cancels a text composition.
@@ -261,7 +260,6 @@ function onkeydown(e: KeyboardEvent) {
 			save({ earlier: [run, ...entry.earlier] });
 		}}
 	>
-		<PlusIcon />
 		Add earlier run
 	</button>
 {/snippet}
@@ -412,10 +410,11 @@ function onkeydown(e: KeyboardEvent) {
 					</div>
 					<!-- The next field starts a new row. -->
 					<div class="flex min-w-0 flex-col justify-end gap-2">
-						{#if isEnded(entry.status)}
+						{#if entry.status !== "pending"}
 							{@render next()}
-						{:else if entry.status === "pending"}
+						{:else}
 							<button
+								bind:this={runButton}
 								type="button"
 								class="btn btn-outline"
 								onclick={() => {
@@ -462,6 +461,11 @@ function onkeydown(e: KeyboardEvent) {
 					<EarlierRuns
 						runs={entry.earlier}
 						bind:open={openRun}
+						onCancel={isEnded(entry.status) ? undefined : () => {
+							openRun = null;
+							save(cancelRun(entry) ?? {});
+							focusAction();
+						}}
 						onChange={(earlier) => {
 							save({ earlier });
 							// Without earlier runs, the whole section goes away.
@@ -469,36 +473,19 @@ function onkeydown(e: KeyboardEvent) {
 						}}
 					/>
 				{/if}
-				<!-- "Start again" and "Cancel run" take the place of each other. -->
-				{#if isEnded(entry.status) || entry.earlier.length > 0}
-					<div bind:this={runButtons} class="grid grid-cols-2 gap-4">
-						{#if isEnded(entry.status)}
-							<button
-								type="button"
-								class="btn btn-outline px-2"
-								onclick={() => {
-									save(startAgain(entry, today()));
-									focusAction();
-								}}
-							>
-								<RepeatIcon />
-								Start again
-							</button>
-							{@render addEarlierRun()}
-						{:else}
-							<button
-								type="button"
-								class="btn btn-outline px-2"
-								onclick={() => {
-									openRun = null;
-									save(cancelRun(entry) ?? {});
-									focusAction();
-								}}
-							>
-								Cancel run
-							</button>
-						{/if}
-					</div>
+				{#if isEnded(entry.status)}
+					<button
+						bind:this={runButton}
+						type="button"
+						class="btn btn-outline"
+						onclick={() => {
+							save(newRun(entry));
+							focusAction();
+						}}
+					>
+						<RepeatIcon />
+						New run
+					</button>
 				{/if}
 			</div>
 			<div data-new-place={showsReview ? undefined : ""} class={["max-w-76", wide && !showsReview && "@3xl:col-start-2"]}>
@@ -510,21 +497,21 @@ function onkeydown(e: KeyboardEvent) {
 						{@render after()}
 						{@render scoreAndDuration()}
 						{@render addedDate()}
+						<div class="flex flex-col justify-end">{@render addEarlierRun()}</div>
 					</FoldSection>
 				{:else}
 					<FoldSection label="Recommendation, tags, order, and dates" storageKey="pendingFields" alwaysOpen={wide && !showsReview}>
 						{@render recommendation()}
 						{@render tags()}
 						{@render after()}
-						{#if entry.status === "active"}
+						{#if entry.status === "pending"}
+							<div class="col-span-full flex min-w-0 flex-col gap-2">{@render next()}</div>
+						{:else}
 							<!-- A date that passed stays, so that the user can start a rhythm from it. -->
 							<ReleaseFields label="Next release" date={release ?? entry.released} repeats={entry.repeats} onChange={save} />
 						{/if}
 						{@render addedDate()}
-						<div class="flex min-w-0 flex-col justify-end gap-2">
-							{@render next()}
-						</div>
-						{@render addEarlierRun()}
+						<div class="flex flex-col justify-end">{@render addEarlierRun()}</div>
 					</FoldSection>
 				{/if}
 			</div>

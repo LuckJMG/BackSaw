@@ -256,14 +256,15 @@ async function submit() {
 		{#if form.status === "pending"}
 			<HaveItField entry={form} onChange={(change) => Object.assign(form, change)} />
 		{:else}
-			<div>
-				<p class="mb-1 font-medium" aria-hidden="true">Rating</p>
-				<RatingBar value={form.rating} onChange={(rating) => (form.rating = rating)} />
-			</div>
-		{/if}
-		{#if isEnded(form.status)}
-			<div class="grid grid-cols-2 gap-4">
-				<DateField label="Ended" value={form.ended} onChange={(ended) => (form.ended = ended)} />
+			<!-- The first column has the width of the longest rating. -->
+			<div class={["grid gap-4", isEnded(form.status) && "grid-cols-[19rem_minmax(0,1fr)]"]}>
+				<div class="flex flex-col gap-2">
+					<p class="font-medium" aria-hidden="true">Rating</p>
+					<RatingBar value={form.rating} onChange={(rating) => (form.rating = rating)} />
+				</div>
+				{#if isEnded(form.status)}
+					<DateField label="Ended" value={form.ended} onChange={(ended) => (form.ended = ended)} />
+				{/if}
 			</div>
 		{/if}
 		<!-- A review that the user wrote stays in sight, because the entry gets it. -->

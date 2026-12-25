@@ -52,16 +52,17 @@ export function asEnded(entry: DbEntry): DbEntry | null {
 	return { ...entry, status: bestStatus(runs), ended: dates.at(-1) ?? null };
 }
 
-export function startAgain(entry: DbEntry, now: string): CurrentRun {
+// The new run waits as pending, because the user can want it for later.
+export function newRun(entry: DbEntry): CurrentRun {
 	return {
 		earlier: endedRuns(entry),
-		status: "active",
-		started: now,
+		status: "pending",
+		started: null,
 		ended: null,
 	};
 }
 
-// The opposite of startAgain: the last earlier run is the current one again.
+// The opposite of newRun: the last earlier run is the current one again.
 export function cancelRun(
 	entry: DbEntry,
 ): (CurrentRun & Pick<DbEntry, "rating">) | null {

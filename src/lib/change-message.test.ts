@@ -13,6 +13,14 @@ test("a new status names the entry and the end date that it lost", () => {
 	);
 });
 
+test("a new run names the new status, and an edit of the runs does not", () => {
+	const before = entry({ title: "Hades", status: "finished", ended: "2024" });
+	const now = entry({ title: "Hades", status: "pending" });
+	const change: Change = { previous: [before], field: "earlier" };
+	expect(changeMessage(change, [now])).toBe('"Hades" is now Pending');
+	expect(changeMessage(change, [before])).toBe("Runs saved");
+});
+
 test("a group says how many entries changed, but the ranking is one", () => {
 	const previous = [entry({ id: 1 }), entry({ id: 2 })];
 	const message = (field: Change["field"]) =>

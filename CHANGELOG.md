@@ -13,6 +13,9 @@ This file lists the changes of each version of BackSaw that matter to the people
 - An export can have several recommendations for one entry, so version 1.1.0 cannot import it. This version still opens your data and your exports from before.
 - In All, two names in the filter "Recommended by" show only the entries that both recommended.
 - The list of "After" starts with the entries of the same series, with the part before this one at the top.
+- "New run" takes the place of "Start again". The new run waits in Up next until you start it, so that you can plan a replay for later.
+- The fields and the buttons of an entry fill their lines. "Add next" is next to the status of an entry in progress, and "Add earlier run" is next to "Added".
+- "Repeats" is always next to the release date, and is disabled until the date is full.
 
 ### Fixed
 

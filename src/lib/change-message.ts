@@ -44,10 +44,14 @@ export function changeMessage(
 	const tag = field === "tags" && count > 1 && tagChange(previous, entries);
 	if (tag) return `${tag} ${count} entries`;
 	const group = count > 1 && field !== "rank" ? ` for ${count} entries` : "";
-	if (field !== "status") return saved + group;
 
 	const now = new Map(entries.map((e) => [e.id, e]));
 	const entry = count === 1 && now.get(previous[0].id);
+	// "New run" and "Cancel run" keep the end date in the runs.
+	if (field === "earlier" && entry && entry.status !== previous[0].status)
+		return `"${entry.title}" is now ${STATUS_LABELS[entry.status]}`;
+	if (field !== "status") return saved + group;
+
 	const text = entry
 		? `"${entry.title}" is now ${STATUS_LABELS[entry.status]}`
 		: saved + group;

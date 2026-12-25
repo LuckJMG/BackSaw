@@ -5,13 +5,21 @@ import Menu from "#lib/components/menu.svelte";
 
 type Props = {
 	label: string;
+	disabled?: boolean;
 	value: T;
 	options: readonly T[];
 	render: Snippet<[T]>;
 	onChange: (value: T) => void;
 };
 
-let { label, value, options, render, onChange }: Props = $props();
+let {
+	label,
+	value,
+	options,
+	disabled = false,
+	render,
+	onChange,
+}: Props = $props();
 
 const id = $props.id();
 </script>
@@ -26,11 +34,12 @@ const id = $props.id();
 		onPick={onChange}
 		triggerProps={{
 			id: `${id}-button`,
-			class: "field flex items-center justify-between gap-2 font-normal",
+			disabled,
+			class: "field flex items-center justify-between gap-2 font-normal disabled:text-muted",
 			"aria-labelledby": `${id}-label ${id}-button`,
 		}}
 	>
 		{@render render(value)}
-		<ChevronDownIcon class="size-4 shrink-0 text-muted" />
+		<ChevronDownIcon class="size-4 shrink-0 text-muted {disabled ? "opacity-50" : ""}" />
 	</Menu>
 </div>

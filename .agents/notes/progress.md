@@ -113,6 +113,8 @@
 - Decision (user, 2026-12-22): an ended entry shows the best result of its runs.
 - The user noted that the runs also show when an entry was finished and when it was completed, with no extra field.
 - Implemented (2026-12-22). Agent choices: a replay stays in History while it is active, the date and status filters look at the runs, and the user can add an earlier run by hand.
+- Later decision (user, 2026-12-25): "New run" replaces "Start again" and leaves the entry pending, so that a replay can wait. The user rejected two buttons, "Start again" and "Start later".
+- Decision (user, 2026-12-25): no button or field of half the width stays alone in its line. This moved "Cancel run", "Delete run", "Add earlier run", "Add next", and the end date of a new entry, and it keeps "Repeats" in sight while it is disabled. The cost is that "Add earlier run" of an ended entry is in the closed section.
 
 ## Markdown reviews
 

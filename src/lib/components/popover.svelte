@@ -75,7 +75,8 @@ function place(node: HTMLElement) {
 	}}
 	onresize={() => (open = false)}
 	onscrollcapture={(e) => {
-		if (!root.contains(e.target as Node)) open = false;
+		// The list next to the panel can scroll on its own when a saved date moves its row.
+		if ((e.target as Node).contains(root)) open = false;
 	}}
 />
 

@@ -22,6 +22,9 @@ type Props = {
 
 let { entries, onRank, onClosed }: Props = $props();
 
+// Nobody reads a question in this time, so an answer in it is a second press for the one before.
+const READ_MS = 400;
+
 const id = $props.id();
 let open = $state(false);
 let queue = $state.raw<number[]>([]);
@@ -31,6 +34,10 @@ let steps = $state.raw<Step[]>([]);
 let better = $state<HTMLElement>();
 
 const step = $derived(steps.at(-1));
+let askedAt = 0;
+$effect(() => {
+	if (step) askedAt = performance.now();
+});
 const titles = $derived(
 	step
 		? placement
@@ -61,6 +68,7 @@ export function start(ids: number[]) {
 function answer(isBetter: boolean) {
 	// An answer can come while the dialog closes.
 	if (!step || !open) return;
+	if (performance.now() - askedAt < READ_MS) return;
 	const next = placement.answer(step, isBetter);
 	if (next.ranking !== step.ranking) onRank(next.ranking);
 	// The last question stays until the dialog is closed.

@@ -200,7 +200,7 @@ This view orders what the user tried, from the best to the worst. It is apart fr
 
 - The entries without a place go first, in the group "Not placed yet", because they are what is left to do. It shows the last three that ended or that the user added, so that it does not hide the ranking, and "Show more" shows the rest. It goes away when it is empty. Nothing else reminds the user of them.
 - "Place" and "Place all" open a dialog that asks "Is Hades better than Celeste?" until only one position is left. The entry to place stays first in every question, so that the user reads only one new title. There is no answer for a tie, because the app would then have to invent an order.
-- The question shows only the titles, because a rating would influence the answer. "Better" is above "Worse", as in the list, and the up and down arrow keys answer.
+- The question shows only the titles, because a rating would influence the answer. "Better" is above "Worse", as in the list, and the up and down arrow keys answer. A question takes no answer in its first 400 ms, so that a second press does not answer one that the user did not read.
 - Each entry saves its place after its last question. "Back" returns to the question before, also to the one of the entry before it. If the user closes the dialog, only the current entry stays as it was.
 - To correct the order, the user drags a row, presses Alt with an arrow key, or uses "Place again", which appears in the row under the pointer. The rows drag here and not in Up next, because this order belongs to the user.
 - An entry that goes back to pending keeps its place, but the view hides it until it ends again. A wrong click therefore loses no answers.

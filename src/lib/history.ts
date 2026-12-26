@@ -7,7 +7,8 @@ export type HistoryRow = {
 	key: string;
 	// The status, the end date, and the rating are the ones of that year.
 	entry: DbEntry;
-	runCount: number;
+	// The positions of the runs of that year in endedRuns.
+	runs: number[];
 };
 
 type HistoryYear = {
@@ -22,7 +23,7 @@ function rowsOf(entry: DbEntry): HistoryRow[] {
 	const runs = endedRuns(entry);
 	return [...Map.groupBy(runs, yearOf)].map(([year, inYear]) => ({
 		key: `${entry.id} ${year}`,
-		runCount: inYear.length,
+		runs: inYear.map((run) => runs.indexOf(run)),
 		entry: {
 			...entry,
 			status: bestStatus(inYear),

@@ -23,6 +23,10 @@ let { runs, open = $bindable(), onChange, onCancel }: Props = $props();
 
 let list: HTMLElement;
 
+// A click in History can open a run that is out of sight.
+const show = (fields: HTMLElement) =>
+	fields.closest("li")?.scrollIntoView({ block: "nearest" });
+
 function period({ started, ended }: Run): string {
 	if (!started && !ended) return "No dates";
 	if (started === ended && started) return formatDate(started);
@@ -41,7 +45,7 @@ function period({ started, ended }: Run): string {
 		{#each runs as run, i (i)}
 			{const change = (part: Partial<Run>) =>
 				onChange(runs.with(i, { ...run, ...part }))}
-			<li>
+			<li data-selected={open === i || undefined} class={[open === i && "rounded-md bg-nav-selected"]}>
 				<button
 					type="button"
 					class="flex h-13 w-full items-center justify-between gap-2 rounded-md px-2 text-left -outline-offset-2 hover:bg-text/5"
@@ -61,7 +65,9 @@ function period({ started, ended }: Run): string {
 						class="flex flex-col gap-4 px-2 pt-2 pb-4"
 						role="group"
 						aria-label="Earlier run"
+						{@attach show}
 						transition:slide={{ duration: duration(150) }}
+						onintroend={(e) => show(e.currentTarget)}
 					>
 						<RatingBar value={run.rating} onChange={(rating) => change({ rating })} />
 						<div class="grid grid-cols-2 gap-4">

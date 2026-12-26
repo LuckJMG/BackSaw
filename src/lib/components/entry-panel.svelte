@@ -66,6 +66,7 @@ type Props = {
 	// The site that searches the title.
 	site: string | null;
 	expanded: boolean;
+	openRun: number | null;
 	// The layout for the expanded panel. It stays until the panel finishes the collapse.
 	wide: boolean;
 	onSave: (id: number, change: Partial<EntryInput>) => void;
@@ -85,6 +86,7 @@ let {
 	template,
 	site,
 	expanded = $bindable(false),
+	openRun = $bindable(null),
 	wide,
 	onSave,
 	onInvalid,
@@ -116,7 +118,6 @@ const placed = $derived(splitByRank(entries).placed);
 const place = $derived(placed.findIndex((e) => e.id === entry.id) + 1);
 let linkError = $state<string | null>(null);
 
-let openRun = $state<number | null>(null);
 let root: HTMLElement;
 let statusField: HTMLElement;
 // "Start" or "New run". Only one of them shows at a time.

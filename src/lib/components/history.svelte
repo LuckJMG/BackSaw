@@ -10,10 +10,11 @@ import { moveFocus, stepTarget, tabStop } from "#lib/selection.ts";
 type Props = {
 	entries: DbEntry[];
 	selectedId: number | null;
-	onSelect: (id: number) => void;
+	openRun: number | null;
+	onSelect: (id: number, run: number | null) => void;
 };
 
-let { entries, selectedId, onSelect }: Props = $props();
+let { entries, selectedId, openRun, onSelect }: Props = $props();
 
 const years = $derived(historyYears(entries));
 const rows = $derived(years.flatMap((year) => year.rows));
@@ -22,15 +23,20 @@ const keys = $derived(rows.map((row) => row.key));
 let lastKey = $state<string | null>(null);
 const openKey = $derived.by(() => {
 	const open = rows.filter((row) => row.entry.id === selectedId);
-	return (open.find((row) => row.key === lastKey) ?? open[0])?.key ?? null;
+	return (
+		(
+			open.find((row) =>
+				row.runs.includes(openRun ?? row.entry.earlier.length),
+			) ?? open[0]
+		)?.key ?? null
+	);
 });
 const stopKey = $derived(tabStop(keys, openKey, lastKey));
 
-function open({ key, entry }: HistoryRow) {
-	const isOtherYear = entry.id === selectedId && key !== openKey;
+function open({ key, entry, runs }: HistoryRow) {
 	lastKey = key;
-	// The entry is already open, and a second selection would close it.
-	if (!isOtherYear) onSelect(entry.id);
+	const run = runs.at(-1) ?? 0;
+	onSelect(entry.id, run < entry.earlier.length ? run : null);
 }
 </script>
 
@@ -53,11 +59,11 @@ function open({ key, entry }: HistoryRow) {
 				</div>
 				<ul class="-mx-2">
 					{#each year.rows as row, i (row.key)}
-						{const { entry, key, runCount } = $derived(row)}
+						{const { entry, key, runs } = $derived(row)}
 						<li onfocusin={() => (lastKey = key)}>
 							<EntryRow
 								{entry}
-								{runCount}
+								runCount={runs.length}
 								selected={key === openKey}
 								last={i === year.rows.length - 1}
 								isTabStop={key === stopKey}

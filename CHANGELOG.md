@@ -7,6 +7,7 @@ This file lists the changes of each version of BackSaw that matter to the people
 ### Changed
 
 - On Linux, "Export" and "Import" open the file window of your desktop, such as the one of KDE, and not always the one of GTK.
+- In History, a click on an earlier run of an entry opens that run in the panel, and marks it there and in the list.
 
 ## 1.2.0 - 2026-12-25
 

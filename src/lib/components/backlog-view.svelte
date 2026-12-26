@@ -56,6 +56,8 @@ const entries = $derived(store.entries);
 
 let view = $state<(typeof VIEWS)[number]>("Up next");
 let selectedId = $state<number | null>(null);
+// The position of the earlier run that the open entry shows. Null shows only the current run.
+let openRun = $state<number | null>(null);
 let expanded = $state(false);
 let wasExpanded = $state(false);
 let panel = $state<HTMLElement>();
@@ -201,9 +203,16 @@ onDestroy(() => {
 });
 
 // A second click on the open entry closes it.
-function select(id: number) {
-	if (id === selectedId) close();
-	else selectedId = id;
+// Only History knows the run of a row, so in the other views a second click always closes.
+function select(id: number, run?: number | null) {
+	if (id === selectedId && (run === undefined || run === openRun)) {
+		close();
+		return;
+	}
+	// The panel can still be down at the earlier run that it showed.
+	if (id === selectedId && run === null) panel?.scrollTo({ top: 0 });
+	selectedId = id;
+	openRun = run ?? null;
 }
 
 function close(focusId = selectedId) {
@@ -354,7 +363,7 @@ function onkeydown(e: KeyboardEvent) {
 				onChoose={(choice) => (tagChoice = choice)}
 			/>
 		{:else if view === "History"}
-			<History {entries} {selectedId} onSelect={select} />
+			<History {entries} {selectedId} {openRun} onSelect={select} />
 		{:else if view === "Ranking"}
 			<Ranking
 				{entries}
@@ -418,10 +427,12 @@ function onkeydown(e: KeyboardEvent) {
 				template={backlog.template}
 				site={backlog.site}
 				bind:expanded
+				bind:openRun
 				{wide}
 				onSave={(id, change) => store.save([id], change)}
 				onOpen={(id) => {
 					selectedId = id;
+					openRun = null;
 					focusRow(id);
 				}}
 				onPlace={() => rankingDialog.start([selected.id])}

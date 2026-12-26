@@ -51,18 +51,18 @@ test("a replay is in each year, with the values of that year", () => {
 		}),
 	]);
 	expect(
-		years.map(({ year, rows: [{ entry: e, runCount }] }) => [
+		years.map(({ year, rows: [{ entry: e, runs }] }) => [
 			year,
 			e.status,
 			e.ended,
 			e.rating,
 			e.review,
-			runCount,
+			runs,
 		]),
 	).toEqual([
-		["2026", "dropped", "2026-02", 3, "Now", 1],
-		["2024", "completed", "2024-08", 7, null, 2],
-		[null, "finished", null, 5, null, 1],
+		["2026", "dropped", "2026-02", 3, "Now", [3]],
+		["2024", "completed", "2024-08", 7, null, [1, 2]],
+		[null, "finished", null, 5, null, [0]],
 	]);
 	expect(new Set(years.map((year) => year.rows[0].key)).size).toBe(3);
 	expect(years.map(yearSummary)).toEqual([

@@ -45,7 +45,7 @@ function period({ started, ended }: Run): string {
 		{#each runs as run, i (i)}
 			{const change = (part: Partial<Run>) =>
 				onChange(runs.with(i, { ...run, ...part }))}
-			<li data-selected={open === i || undefined} class={[open === i && "rounded-md bg-nav-selected"]}>
+			<li data-selected={open === i || undefined} class={[open === i && "rounded-md bg-nav-selected [--step-empty:var(--step-empty-selected)]"]}>
 				<button
 					type="button"
 					class="flex h-13 w-full items-center justify-between gap-2 rounded-md px-2 text-left -outline-offset-2 hover:bg-text/5"

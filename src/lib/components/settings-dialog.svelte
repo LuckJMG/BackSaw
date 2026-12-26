@@ -75,6 +75,7 @@ async function exportJson() {
 	try {
 		const path = await choose(
 			save({
+				title: "Export",
 				defaultPath: "backsaw.json",
 				filters: [{ name: "JSON", extensions: ["json"] }],
 			}),
@@ -97,7 +98,10 @@ async function pickImportFile() {
 	busy = true;
 	try {
 		pendingImportPath = await choose(
-			openFileDialog({ filters: [{ name: "JSON", extensions: ["json"] }] }),
+			openFileDialog({
+				title: "Import",
+				filters: [{ name: "JSON", extensions: ["json"] }],
+			}),
 		);
 	} catch (e) {
 		pendingImportPath = null;

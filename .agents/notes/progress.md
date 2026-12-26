@@ -278,3 +278,7 @@
 - Findings (2026-12-23): Letterboxd shows an average of 5 and the minutes. IMDb shows a movie as "2h 49m", so it is only for series. Letterboxd answers with an error to a slash or a backslash in a title, so the app sends a space.
 - Agent choices: the backlog keeps the address and not the name of the preset, and no shortcut opens the search.
 - Decision (user, 2026-12-24): a high interest is 1.25 and not 1.2, so that it cancels the 0.8 of an entry that the user does not have. Low stays at 0.8, the inverse of high.
+
+## File window on Linux
+- Decision (user, 2026-12-25): the file window is the one of the desktop, through the XDG portal, and not the GTK one that Tauri uses by default. Without a portal, the plugin uses Zenity.
+- Finding (2026-12-25): KDE shows the name of its portal as the title if the app gives none, so each file window has a title.

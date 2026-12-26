@@ -2,6 +2,12 @@
 
 This file lists the changes of each version of BackSaw that matter to the people who use it. The versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Changed
+
+- On Linux, "Export" and "Import" open the file window of your desktop, such as the one of KDE, and not always the one of GTK.
+
 ## 1.2.0 - 2026-12-25
 
 ### Added
